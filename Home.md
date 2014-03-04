@@ -16,6 +16,8 @@ I choose:
 git config --global user.name "HVboom"
 git config --global user.email "GitHub@HVboom.ch"
 ```
+* Add the development tools `yum groupinstall 'Development Tools'`
+* Now we can compile [Node.js](http://lexsheehan.blogspot.ch/2013/03/how-to-install-nodejs-on-centos.html) necessary to use the rails asset pipeline
 
 ## Setup Ruby-On-Rails
 * Install [RVM](https://rvm.io) `\curl -sSL https://get.rvm.io | bash -s stable`
