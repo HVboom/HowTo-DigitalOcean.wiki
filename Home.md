@@ -7,5 +7,12 @@ I choose:
 * CentOS 6.5 (32 bit)
 * FQDN: RoR01.HVboom.ch (living on 188.226.165.110)
 
-Doing the basic setup to secure the VPS:
+Doing the basic setup to secure the VPS and install the basics:
 * Follow the instructions for the [Initial Server Setup](https://digitalocean.com/community/articles/initial-server-setup-with-centos-6)
+* Update everything to the latest package versions: `sudo yum update`
+* Add support for [Git](https://github.com/git/git) (see [Install Git](https://digitalocean.com/community/articles/how-to-install-git-on-a-centos-6-4-vps)) `sudo yum install git`
+    * Setup your Git name and email
+```Bash
+git config --global user.name "Your Name Here"
+git config --global user.email "your_email@example.com"
+```
