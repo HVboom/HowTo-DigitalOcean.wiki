@@ -18,6 +18,7 @@ git config --global user.email "GitHub@HVboom.ch"
 ```
 * Add the development tools `yum groupinstall 'Development Tools'`
 * Now we can compile [Node.js](http://lexsheehan.blogspot.ch/2013/03/how-to-install-nodejs-on-centos.html) necessary to use the rails asset pipeline
+    * The latest version is [node-v0.10.26.tar.gz](http://nodejs.org/download/)
 
 ## Setup Ruby-On-Rails
 * Install [RVM](https://rvm.io) `\curl -sSL https://get.rvm.io | bash -s stable`
