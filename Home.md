@@ -24,11 +24,24 @@ cd /usr/src
 sudo yum install wget
 sudo wget http://nodejs.org/dist/node-latest.tar.gz
 sudo tar zxvf node-latest.tar.gz
-cd node-v0.10.26
+cd node-v0.10.26  # change to whatever is the latest version
 sudo ./configure
 sudo make
 sudo make install
+node --version
 ```
 
 ## Setup Ruby-On-Rails
-* Install [RVM](https://rvm.io) `\curl -sSL https://get.rvm.io | bash -s stable`
+* Install [RVM](https://rvm.io) `\curl -L https://get.rvm.io | bash -s stable --autolibs=enabled`
+* Install latest [Ruby](https://www.ruby-lang.org/de/) version `rvm install ruby` and set it as default `rvm --default use ruby-2.1.1`
+
+## Setup a new application using the [Rails App Composer](https://github.com/RailsApps/rails_apps_composer)
+```Bash
+mkdir ZMT
+cd ZMT
+rvm use ruby-2.1.0@myapp --ruby-version --create
+gem install rails
+gem install rails_apps_composer
+gem install rvm # (only needed if creating a project-specific rvm gemset)
+rails_apps_composer new . -r core
+```
