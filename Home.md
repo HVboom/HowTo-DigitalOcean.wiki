@@ -30,6 +30,7 @@ sudo make
 sudo make install
 node --version
 ```
+* Install developer package of [SQLite](http://www.sqlite.org) `sudo yum install sqlite-devel`
 
 ## Setup Ruby-On-Rails
 * Install [RVM](https://rvm.io) `\curl -L https://get.rvm.io | bash -s stable --autolibs=enabled`
@@ -37,11 +38,11 @@ node --version
 
 ## Setup a new application using the [Rails App Composer](https://github.com/RailsApps/rails_apps_composer)
 ```Bash
-mkdir ZMT
-cd ZMT
-rvm use ruby-2.1.0@myapp --ruby-version --create
+mkdir LVZ
+cd LVZ
+rvm use ruby-2.1.1@LVZ --ruby-version --create
 gem install rails
 gem install rails_apps_composer
 gem install rvm # (only needed if creating a project-specific rvm gemset)
-rails_apps_composer new . -r core
-```
+rails_apps_composer new . -T # -T = skip unit tests
+```
