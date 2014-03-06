@@ -38,10 +38,10 @@ node --version
 
 ## Setup a new application using the [Rails App Composer](https://github.com/RailsApps/rails_apps_composer)
 ```Bash
-mkdir LVZ
-cd LVZ
-rvm use ruby-2.1.1@LVZ --ruby-version --create
-gem install rails
+mkdir LVZ-App
+cd LVZ-App
+rvm use ruby-2.1.1@LVZ-App --ruby-version --create
+gem install rails --pre # get 4.1rc
 gem install rails_apps_composer
 gem install rvm # (only needed if creating a project-specific rvm gemset)
 rails_apps_composer new . -T # -T = skip unit tests
