@@ -44,5 +44,81 @@ rvm use ruby-2.1.1@LVZ-App --ruby-version --create
 gem install rails --pre # get 4.1rc
 gem install rails_apps_composer
 gem install rvm # (only needed if creating a project-specific rvm gemset)
-rails_apps_composer new . -T # -T = skip unit tests
+rails_apps_composer new .
 ```
+
+### Used recipes and preferences to install the app:
+```
+Lvz App
+========================
+
+This application was generated with the rails_apps_composer gem:
+https://github.com/RailsApps/rails_apps_composer
+provided by the RailsApps Project:
+http://railsapps.github.io/
+
+________________________
+
+Recipes:
+
+* admin
+* controllers
+* email
+* email_dev
+* extras
+* frontend
+* gems
+* git
+* init
+* models
+* readme
+* routes
+* setup
+* testing
+* views
+
+Preferences:
+
+* git: true
+* dev_webserver: passenger
+* prod_webserver: passenger
+* database: sqlite
+* templates: haml
+* unit_test: rspec
+* integration: cucumber
+* continuous_testing: guard
+* fixtures: factory_girl
+* frontend: bootstrap3
+* email: smtp
+* authentication: devise
+* devise_modules: invitable
+* authorization: pundit
+* form_builder: none
+* starter_app: none
+* admin: rails_admin
+* quiet_assets: true
+* local_env_file: figaro
+* better_errors: true
+* ban_spiders: true
+* jsruntime: false
+* github: true
+* mailcatcher: true
+* mail_view: true
+
+________________________
+
+License
+```
+
+### Errors during the installation
+Following has to be fixed afterwards, because the recipe für the _Devise Confirmable_ option does not work correctly:
+
+File **app/services/create_admin_service.rb**
+* Add `user.confirm!` right after `user.admin!`
+
+File **db/seed.rb**
+* Remove the line `user.confirm!`
+
+Run `bundle exec rake db:seed` to add the missing first admin user
+
+Second issue I stumbled on was with the Github repository creation (part of the Extras recipe). Here the public key could not be saved: `Permission denied (publickey)`
