@@ -16,7 +16,12 @@ I choose:
 git config --global user.name "HVboom"
 git config --global user.email "GitHub@HVboom.ch"
 ```
-
+* Setup [SSH keys](https://help.github.com/articles/generating-ssh-keys) with a passphrase to access your [GitHub](https://github.com) account
+```Bash
+ssh-keygen -t rsa -C "GitHub@HVboom.ch"
+pbcopy < $HOME/.ssh/id_rsa.pub
+```
+* Running the SSH agent automatically
 ```Bash
 # file $HOME/.ssh_agent
 SSH_ENV="$HOME/.ssh/environment"
