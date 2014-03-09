@@ -19,6 +19,8 @@ git config --global user.email "GitHub@HVboom.ch"
 * Setup [SSH keys](https://help.github.com/articles/generating-ssh-keys) with a passphrase to access your [GitHub](https://github.com) account
 ```Bash
 ssh-keygen -t rsa -C "GitHub@HVboom.ch"
+# Test connection after copying the contents of the file $HOME/.ssh/id_rsa.pub to your GitHub account
+ssh -T git@github.com
 ```
 * Running the SSH agent automatically
 ```Bash
