@@ -70,6 +70,17 @@ sudo make install
 node --version
 ```
 * Install developer package of [SQLite](http://www.sqlite.org) `sudo yum install sqlite-devel`
+* Setup [Apache](https://www.digitalocean.com/community/articles/how-to-setup-a-rails-4-app-with-apache-and-passenger-on-centos-6)
+```Bash
+# install Apache package
+yum install httpd
+# start Apache on every reboot of your droplet
+chkconfig httpd on
+# enable virtual hosts by un-commenting "NameVirtualHost *:80" near the bottom 
+vi /etc/httpd/conf/httpd.conf
+# launch Apache
+service httpd start
+```
 
 ## Setup Ruby-On-Rails
 * Install [RVM](https://rvm.io) `\curl -L https://get.rvm.io | bash -s stable --autolibs=enabled`
