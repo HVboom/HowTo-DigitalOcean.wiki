@@ -37,7 +37,6 @@ function start_agent {
 }
 
 # Source SSH settings, if applicable
-
 if [ -f "${SSH_ENV}" ]; then
     . "${SSH_ENV}" > /dev/null
     #ps ${SSH_AGENT_PID} doesn't work under cywgin
@@ -161,4 +160,8 @@ File **db/seed.rb**
 
 Run `bundle exec rake db:seed` to add the missing first admin user
 
-Second issue I stumbled on was with the Github repository creation (part of the Extras recipe). Here the public key could not be saved: `Permission denied (publickey)`
+### Take full advantage of gem Hub by sourcing `source .alias_hub` following file, when entering your application directory
+```Bash
+echo "alias hub as git - use the best of both"
+eval "$(hub alias -s)"
+```
