@@ -44,6 +44,11 @@ fi
 ```
 
 ```Bash
+# file $HOME/.bashrc
+# Start the SSH agent for GitHub
+if [ -f .ssh_agent ]; then
+        . .ssh_agent
+fi
 ```
 * Add the development tools `yum groupinstall 'Development Tools'`
 * Now we can compile [Node.js](http://lexsheehan.blogspot.ch/2013/03/how-to-install-nodejs-on-centos.html) necessary to use the rails asset pipeline
