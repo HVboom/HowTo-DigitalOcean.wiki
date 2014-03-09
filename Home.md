@@ -160,8 +160,10 @@ File **db/seed.rb**
 
 Run `bundle exec rake db:seed` to add the missing first admin user
 
-### Take full advantage of gem Hub by sourcing `source .alias_hub` following file, when entering your application directory
+### Advantage of gem Hub
+* Take full advantage of gem Hub by sourcing `source $HOME/.alias_hub`, when entering your application directory
 ```Bash
+# file $HOME/.alias_hub
 echo "alias hub as git - use the best of both"
 eval "$(hub alias -s)"
 ```
