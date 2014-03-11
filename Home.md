@@ -55,12 +55,15 @@ if [ -f .ssh_agent ]; then
         . .ssh_agent
 fi
 ```
-* Add the development tools `yum groupinstall 'Development Tools'`
+* Add the development tools 
+```Bash
+sudo yum groupinstall 'Development Tools'
+sudo yum curl-devel httpd-devel wget
+```
 * Now we can compile [Node.js](http://lexsheehan.blogspot.ch/2013/03/how-to-install-nodejs-on-centos.html) necessary to use the rails asset pipeline
     * The latest version is [node-v0.10.26.tar.gz](http://nodejs.org/download/)
 ```Bash
 cd /usr/src
-sudo yum install wget
 sudo wget http://nodejs.org/dist/node-latest.tar.gz
 sudo tar zxvf node-latest.tar.gz
 cd node-v0.10.26  # change to whatever is the latest version
@@ -68,18 +71,26 @@ sudo ./configure
 sudo make
 sudo make install
 node --version
+
+# because the PATH variable used when starting the Apache server does not contain /usr/local/bin do a symlink into /usr/bin
+cd /usr/bin
+sudo ln -s /usr/local/bin/node .
 ```
 * Install developer package of [SQLite](http://www.sqlite.org) `sudo yum install sqlite-devel`
 * Setup [Apache](https://www.digitalocean.com/community/articles/how-to-setup-a-rails-4-app-with-apache-and-passenger-on-centos-6)
 ```Bash
 # install Apache package
-yum install httpd
+sudo yum install httpd
 # start Apache on every reboot of your droplet
-chkconfig httpd on
+sudo chkconfig httpd on
 # enable virtual hosts by un-commenting "NameVirtualHost *:80" near the bottom 
-vi /etc/httpd/conf/httpd.conf
+sudo vi /etc/httpd/conf/httpd.conf
 # launch Apache
-service httpd start
+sudo service https start
+
+# install Passenger
+gem install passenger
+
 ```
 
 ## Setup Ruby-On-Rails
