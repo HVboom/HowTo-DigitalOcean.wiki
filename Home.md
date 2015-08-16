@@ -33,7 +33,13 @@ I choose:
 * Follow the instructions for the [Initial Server Setup](https://www.digitalocean.com/community/tutorials/how-to-get-started-with-freebsd-10-1)
     * Login `ssh freebsd@HVboom.net`
     * Follow the instruction to change the default shell to _Bash_
-* Update everything to the latest package versions: `sudo pkg upgrade`
+* Update everything to the latest package versions: 
+
+    ```Bash
+    sudo pkg upgrade
+    sudo freebsd-update fetch install
+    sudo sudo shutdown -r now
+    ```
 
 #### Setup _Bash_ profile for all users
 
@@ -220,12 +226,15 @@ I choose:
     fi
     ```
 
-### Setup [Firewall[(https://www.digitalocean.com/community/tutorials/recommended-steps-for-new-freebsd-10-1-servers) (only the TCP part)
+### Setup [Firewall](https://www.digitalocean.com/community/tutorials/recommended-steps-for-new-freebsd-10-1-servers) (only the TCP part)
 
 * Define firewall rules by editing _/etc/rc.conf_:
 
     ```Bash
+    # Allow SSH connections
     sshd_enable="YES"
+    
+    # Firewall settings
     firewall_enable="YES"
     firewall_quiet="YES"
     firewall_type="workstation"
@@ -241,6 +250,29 @@ I choose:
     # Firewall restrictions
     net.inet.ip.fw.verbose_limit=5 
     ```
+
+### Setup [Timezone](https://www.digitalocean.com/community/tutorials/recommended-steps-for-new-freebsd-10-1-servers)
+
+* Select appropriate timezone for the server located in _Frankfurt_:
+    * `sudo tzsetup`
+    * _No_ to the UTC question
+    * _8 Europe_
+    * _15 Germany_
+    * _1 most locations_
+    * confirm _CEST_
+
+* Define timezone synchronisation rules by editing _/etc/rc.conf_:
+
+    ```Bash
+    ...
+    # Timezone synchronisation
+    ntpd_enable="YES"
+    ntpd_sync_on_start="YES"
+    ```
+
+### Extra swap space
+
+* Follow the instruction for the configuration of [extra swap space](https://www.digitalocean.com/community/tutorials/recommended-steps-for-new-freebsd-10-1-servers)
 
 ### Setup _VIM_
 
