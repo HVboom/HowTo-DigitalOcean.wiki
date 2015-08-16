@@ -10,7 +10,7 @@ I choose:
 * Create the necessary SSH keys for the default user _freebsd_ and paste the public key to DigitalOcean
 
   ```bash
-  key-gem -t rsa -C Dev.HVboom.net
+  key-gen -t rsa -C Dev.HVboom.net
   ...
   cat $HOME/.ssh/id_rsa.pub
   ```
@@ -57,6 +57,12 @@ I choose:
     
     # no access for others :-)
     umask 007
+    
+    # start SSH agent to simplify the passphrase usage
+    if [ -r "$globalSettings/.ssh_agent" ]
+    then
+      . "$globalSettings/.ssh_agent"
+    fi
     
     # create user specific directories: bin and tmp
     if [ -z $FIRST_RUN ]
@@ -179,39 +185,62 @@ I choose:
 
 #### Setup SSH agent
 
-* Running the SSH agent automatically
-```Bash
-# file $HOME/.ssh_agent
-SSH_ENV="$HOME/.ssh/environment"
+* Running the SSH agent automatically by creating _/usr/local/share/bash/.ssh_agent_:
 
-function start_agent {
-    echo "Initialising new SSH agent..."
-    /usr/bin/ssh-agent | sed 's/^echo/#echo/' > "${SSH_ENV}"
-    echo succeeded
-    chmod 600 "${SSH_ENV}"
-    . "${SSH_ENV}" > /dev/null
-    /usr/bin/ssh-add;
-}
-
-# Source SSH settings, if applicable
-if [ -f "${SSH_ENV}" ]; then
-    . "${SSH_ENV}" > /dev/null
-    #ps ${SSH_AGENT_PID} doesn't work under cywgin
-    ps -ef | grep ${SSH_AGENT_PID} | grep ssh-agent$ > /dev/null || {
-        start_agent;
+    ```Bash
+    SSH_ENV="$HOME/.ssh/environment"
+    
+    function start_agent {
+      echo "Initialising new SSH agent..."
+      /usr/bin/ssh-agent | sed 's/^echo/#echo/' > "${SSH_ENV}"
+      echo succeeded
+      chmod 600 "${SSH_ENV}"
+      . "${SSH_ENV}" > /dev/null
+      /usr/bin/ssh-add;
     }
-else
-    start_agent;
-fi
-```
+    
+    # Source SSH settings, if applicable
+    if [ -f "${SSH_ENV}" ]; then
+      . "${SSH_ENV}" > /dev/null
+      #ps ${SSH_AGENT_PID} doesn't work under cywgin
+      ps -ef | grep ${SSH_AGENT_PID} | grep ssh-agent$ > /dev/null || {
+        start_agent;
+      }
+    else
+      start_agent;
+    fi
+    ```
 
-```Bash
-# file $HOME/.bashrc
-# Start the SSH agent for GitHub
-if [ -f .ssh_agent ]; then
-        . .ssh_agent
-fi
-```
+* run that file automatically on login by adding following code to the global _/usr/local/share/bash/profile_:
+
+    ```Bash
+    # Start the SSH agent for GitHub
+    if [ -r "$globalSettings/.ssh_agent" ]; then
+      . "$globalSettings/.ssh_agent"
+    fi
+    ```
+
+### Setup [Firewall[(https://www.digitalocean.com/community/tutorials/recommended-steps-for-new-freebsd-10-1-servers) (only the TCP part)
+
+* Define firewall rules by editing _/etc/rc.conf_:
+
+    ```Bash
+    sshd_enable="YES"
+    firewall_enable="YES"
+    firewall_quiet="YES"
+    firewall_type="workstation"
+    firewall_myservices="ssh http https sftp"
+    firewall_allowservices="any"
+    firewall_logdeny="YES"  
+    ```
+
+* Limit login attempts by editing _/etc/sysctl.conf_:
+
+    ```Bash
+    ...
+    # Firewall restrictions
+    net.inet.ip.fw.verbose_limit=5 
+    ```
 
 ### Setup _VIM_
 
