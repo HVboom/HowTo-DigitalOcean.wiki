@@ -3,25 +3,182 @@ Welcome to the HowTo-DigitalOcean wiki!
 ## Get an account on [Digital Ocean](https://digitalocean.com) to setup a new droplet.
 
 I choose:
+
 * Minimal pricing plan for 5$ a month
-* CentOS 6.5 (32 bit)
-* FQDN: RoR01.HVboom.ch (living on 188.226.165.110)
+* FreeBSD 10.1
+* FQDN: Dev.HVboom.net (living on 46.101.219.241 - IPV6: 2a03:b0c0:3:d0::4b:3001)
+* Create the necessary SSH keys for the default user _freebsd_ and paste the public key to DigitalOcean
+
+  ```bash
+  key-gem -t rsa -C Dev.HVboom.net
+  ...
+  cat $HOME/.ssh/id_rsa.pub
+  ```
 
 ## Doing the basic setup to secure the VPS and install the basics:
-* Follow the instructions for the [Initial Server Setup](https://digitalocean.com/community/articles/initial-server-setup-with-centos-6)
-* Update everything to the latest package versions: `sudo yum update`
-* Add support for [Git](https://github.com/git/git) (see [Install Git](https://digitalocean.com/community/articles/how-to-install-git-on-a-centos-6-4-vps)) `sudo yum install git`
-    * Setup your Git name and email
-```Bash
-git config --global user.name "HVboom"
-git config --global user.email "GitHub@HVboom.ch"
-```
-* Setup [SSH keys](https://help.github.com/articles/generating-ssh-keys) with a passphrase to access your [GitHub](https://github.com) account
-```Bash
-ssh-keygen -t rsa -C "GitHub@HVboom.ch"
-# Test connection after copying the contents of the file $HOME/.ssh/id_rsa.pub to your GitHub account
-ssh -T git@github.com
-```
+
+### Setup DNS
+
+* Setup DNS to reach the droplet by name see [DNS Setup](https://www.digitalocean.com/community/tutorials/how-to-set-up-a-host-name-with-digitalocean)
+
+    | Record type | Name | IP address              |
+    |:-----------:|:----:|:------------------------|
+    | A           | @    | 46.101.219.241          |
+    | AAA         | @    | 2a03:b0c0:3:d0::4b:3001 |
+    | C           | *    | hvboom.net.             |
+
+
+### Basic setup
+
+* Follow the instructions for the [Initial Server Setup](https://www.digitalocean.com/community/tutorials/how-to-get-started-with-freebsd-10-1)
+    * Login `ssh freebsd@HVboom.net`
+    * Follow the instruction to change the default shell to _Bash_
+* Update everything to the latest package versions: `sudo pkg upgrade`
+
+#### Setup _Bash_ profile for all users
+
+* Add following lines to the end of _/etc/profile_:
+
+    ```Bash
+    # Source global definitions
+    globalSettings="/usr/local/share/bash"
+    if [ -e "$globalSettings/profile" ]
+    then
+      . "$globalSettings/profile"
+    fi
+    ```
+
+* Create a global profile file _/usr/local/share/bash/profile_:
+
+    ```Bash
+    # setup directories
+    globalSettings="/usr/local/share/bash"
+    userSettings="$HOME"
+    
+    # no access for others :-)
+    umask 007
+    
+    # create user specific directories: bin and tmp
+    if [ -z $FIRST_RUN ]
+    then
+      mkdir -p "$HOME/bin"
+      mkdir -p "$HOME/tmp"
+    fi
+    
+    set -o vi
+    set editor=vi
+    set pager=less
+    # set term=rxvt
+    [ -z "$SSH_CLIENT" ] && stty istrip
+    
+    # define prompt
+    export PS1=`whoami`'@'`hostname`':${PWD##$HOME}> '
+    
+    # copy default VIM options
+    if [ ! -e "$HOME/.vimrc" ]
+    then
+      cp "$globalSettings/.vimrc" "$HOME"
+    fi
+    
+    # set user scripts as first choice
+    if [ -d "$HOME/bin" ] && [ -z $FIRST_RUN ]
+    then
+      export PATH="$HOME/bin:$PATH"
+    fi
+    
+    # global settings first
+    if [ -e "$globalSettings/.alias" ]
+    then
+      . "$globalSettings/.alias"
+    fi
+    # user settings
+    if [ -e "$localSettings/.alias" ]
+    then
+      . "$localSettings/.alias"
+    fi
+    
+    # some parts are to be executed only ones
+    export FIRST_RUN="FALSE"
+    ```   
+
+* Create a global alias file _/usr/local/share/bash/.alias_:
+
+    ```Bash
+    alias ls='ls -AF'
+    alias ll='ls -la'
+    alias lll='ll | more'
+    alias ltr='ll -tr'
+
+    alias more='less'
+    alias cls='clear'
+    alias mkdir='mkdir -p'
+    alias myps='ps -Ax | grep `whoami` | sort -b -k 6,6'
+    alias count='ls -1 | wc -l'
+
+    # use VIM, if installed
+    if [ -x /usr/local/bin/vim ]
+    then
+      alias vi='vim'
+      alias view='vim -R'
+    fi
+
+    # find shortcuts
+    alias fn='find . -name '
+    alias fh='find . -name "*.h*" 2>/dev/null | xargs grep '
+    alias fcpp='find . -name "*.cpp" 2>/dev/null | xargs grep '
+    alias fm='find . -name "[mM]akefile*" 2>/dev/null | xargs grep '
+    alias fpy='find . -name "*.py" 2>/dev/null | xargs grep '
+    alias fru='find . -name "*.ru" 2>/dev/null | xargs grep '
+    alias gf='find . -type f 2>/dev/null | xargs grep '
+    ```
+
+* Create a global vi resource file _/usr/local/share/bash/.vimrc_:
+
+    ```Bash
+    set autoindent
+    set expandtab
+    set tabstop=2
+    set softtabstop=2
+    set shiftwidth=2
+    set backspace=indent
+    
+    set showmode
+    set showmatch
+    set hlsearch    " highlight search
+    set incsearch   " Incremental search, search as you type
+    set ignorecase  " Ignore case when searching
+    set smartcase   " Ignore case when searching lowercase
+    set number
+    " set mouse=a
+    set showcmd
+    set guioptions+=T
+    set gtl=%t
+    set gtt=%F
+    
+    filetype plugin indent on
+    syntax on
+    
+    set title
+
+    map ,wx  :'a,.w! $HOME/tmp/XXX<CR>
+    map ,wy  :'a,.w! $HOME/tmp/YYY<CR>
+    map ,wz  :'a,.w! $HOME/tmp/ZZZ<CR>
+    map ,rx  :r $HOME/tmp/XXX<CR>
+    map ,ry  :r $HOME/tmp/YYY<CR>
+    map ,rz  :r $HOME/tmp/ZZZ<CR>
+    
+    map ,dos :%s/\r//<CR>
+    map ,d   :set fileformat=dos<CR>:w<CR>
+    map ,u   :set fileformat=unix<CR>:w<CR>
+
+    " trim on save
+    function! TrimWhiteSpace()
+        %s/\s\+$//e
+    endfunction
+    ```
+
+#### Setup SSH agent
+
 * Running the SSH agent automatically
 ```Bash
 # file $HOME/.ssh_agent
@@ -54,6 +211,30 @@ fi
 if [ -f .ssh_agent ]; then
         . .ssh_agent
 fi
+```
+
+### Setup _VIM_
+
+```Bash
+sudo pkg install vim
+```
+
+
+# TODO
+
+below is all *old* stuff - needs to be updated to FreeBSD :-)
+
+* Add support for [Git](https://github.com/git/git) (see [Install Git](https://digitalocean.com/community/articles/how-to-install-git-on-a-centos-6-4-vps)) `sudo yum install git`
+    * Setup your Git name and email
+```Bash
+git config --global user.name "HVboom"
+git config --global user.email "GitHub@HVboom.ch"
+```
+* Setup [SSH keys](https://help.github.com/articles/generating-ssh-keys) with a passphrase to access your [GitHub](https://github.com) account
+```Bash
+ssh-keygen -t rsa -C "GitHub@HVboom.ch"
+# Test connection after copying the contents of the file $HOME/.ssh/id_rsa.pub to your GitHub account
+ssh -T git@github.com
 ```
 * Add the development tools 
 ```Bash
