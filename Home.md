@@ -85,41 +85,41 @@ I choose:
 * Create a global profile file _/usr/local/share/bash/profile_:
 
     ```Bash
-    # setup directories
+   # setup directories
     globalSettings="/usr/local/share/bash"
     userSettings="$HOME"
-    
+ 
     # no access for others :-)
     umask 007
-    
+ 
     # start SSH agent to simplify the passphrase usage
     if [ -r "$globalSettings/.ssh_agent" ]
     then
       . "$globalSettings/.ssh_agent"
     fi
-    
+ 
     # create user specific directories: bin and tmp
     if [ -z $FIRST_RUN ]
     then
       mkdir -p "$HOME/bin"
       mkdir -p "$HOME/tmp"
     fi
-    
+ 
     set -o vi
     set editor=vi
     set pager=less
     # set term=rxvt
     [ -z "$SSH_CLIENT" ] && stty istrip
-    
+ 
     # define prompt
     export PS1=`whoami`'@'`hostname`':${PWD##$HOME}> '
-    
+ 
     # copy default VIM options
-    if [ ! -e "$HOME/.vimrc" ]
+    if [ ! -r "$HOME/.vimrc" ]
     then
       cp "$globalSettings/.vimrc" "$HOME"
     fi
-    
+ 
     # set user scripts as first choice
     if [ -d "$HOME/bin" ] && [ -z $FIRST_RUN ]
     then
@@ -127,24 +127,24 @@ I choose:
     fi
     
     # global settings first
-    if [ -e "$globalSettings/.alias" ]
+    if [ -r "$globalSettings/.alias" ]
     then
       . "$globalSettings/.alias"
     fi
     # user settings
-    if [ -e "$localSettings/.alias" ]
+    if [ -r "$userSettings/.alias" ]
     then
-      . "$localSettings/.alias"
+      . "$userSettings/.alias"
     fi
     
     # user settings
-    if [ -r "$localSettings/.profile" ]
+    if [ -r "$userSettings/.profile" ]
     then
-      . "$localSettings/.profile"
+      . "$userSettings/.profile"
     fi
-    if [ -r "$localSettings/.bashrc" ]
+    if [ -r "$userSettings/.bashrc" ]
     then
-      . "$localSettings/.bashrc"
+      . "$userSettings/.bashrc"
     fi
     
     # some parts are to be executed only ones
