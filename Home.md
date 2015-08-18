@@ -36,10 +36,38 @@ I choose:
 * Update everything to the latest package versions: 
 
     ```Bash
+    # Upgrade installed packages
     sudo pkg upgrade
+    # 1. time of upgrade installed ports
+    sudo portsnap fetch update
+    # Install portupgrade & use it
+    cd /usr/ports/ports-mgmt/portupgrade/
+    sudo make install clean
+    sudo portupgrade -a
+    # Upgrade installed ports all other times
+    sudo bash -c 'portsnap fetch update && portupgrade -a'
+    # Upgrade core system
     sudo freebsd-update fetch install
+    # Restart server after upgrading core system
     sudo sudo shutdown -r now
     ```
+
+* Automatically check for new system patches
+
+    * Adding following line to _/etc/crontab_:
+
+        ```Bash
+        ...
+        # Check for core system patches 
+        @daily                                  root    freebsd-update -t freebsd cron
+        ```
+        
+    * Adding following line to _/home/freebsd/.profile_, because this user is informed about core system updates by mail:
+
+        ```Bash
+        # Check for mail - like core system update messages
+        mail
+        ```
 
 #### Setup _Bash_ profile for all users
 
@@ -138,7 +166,7 @@ I choose:
     alias count='ls -1 | wc -l'
 
     # use VIM, if installed
-    if [ -x /usr/local/bin/vim ]
+    if [ -x `which vim` ]
     then
       alias vi='vim'
       alias view='vim -R'
