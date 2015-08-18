@@ -63,6 +63,19 @@ sudo pkg install vim
     ...
     ```
 
+* The editor is automatically used as a substitution von VI (see /usr/local/share/bash/.alias)
+
+    ```Bash
+    ...
+    # use VIM, if installed
+    if [ -x `which vim` ]
+    then
+      alias vi='vim'
+      alias view='vim -R'
+    fi
+    ...
+    ```
+
 * You can edit the copied version, e.g. to trim trailing spaces of ruby files on save
 
     ```Bash
