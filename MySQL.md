@@ -1,0 +1,22 @@
+## Description
+
+> MySQL is a very fast, multi-threaded, multi-user and robust SQL
+(Structured Query Language) database server.
+
+> :speech_balloon: _copied from package description_
+
+* [MySQL.com](http://www.mysql.com/)
+
+## Setup MySQL
+
+* Follow the instruction to setup [MySQL](https://www.digitalocean.com/community/tutorials/how-to-install-an-apache-mysql-and-php-famp-stack-on-freebsd-10-1):
+
+    ```Bash
+    sudo pkg install mysql56-server
+    sudo sysrc mysql_enable=yes
+    sudo service mysql-server start
+    ```
+
+* Secure MySQL by running: `sudo mysql_secure_installation`
+
+* Test the installation by executing: `mysqladmin --user root --password version status proc`
