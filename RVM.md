@@ -1,8 +1,10 @@
 ## Description
 
-> 
+> Ruby Version Manager (RVM)
 
-> :speech_balloon: _copied from package description_
+> RVM is a command-line tool which allows you to easily install, manage, and work with multiple ruby environments from interpreters to sets of gems.
+
+> :speech_balloon: _copied from home page_
 
 * [RVM.io](https://rvm.io/)
 
