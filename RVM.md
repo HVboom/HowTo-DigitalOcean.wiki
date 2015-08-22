@@ -1,0 +1,75 @@
+## Description
+
+> 
+
+> :speech_balloon: _copied from package description_
+
+* [RVM.io](https://rvm.io/)
+
+## Setup RVM
+
+* Follow the instruction to setup [RVM](https://www.phusionpassenger.com/library/walkthroughs/deploy/ruby/digital_ocean/apache/oss/install_language_runtime.html):
+
+    * Install GnuPG to verify the signed applications
+
+        > GnuPG is a complete and free replacement for PGP.
+        > Because it does not use the patented IDEA algorithm, it can be used
+        without any restrictions.  GnuPG is an RFC2440 (OpenPGP) compliant
+        application.
+
+        > :speech_balloon: _copied from package description_
+
+        * [GnuPG](http://www.gnupg.org/)
+
+        ```Bash
+        sudo pkg install gnupg
+        ```
+
+    * Import GPG for RVM (see [RVM security](https://rvm.io/rvm/security))
+
+        ```Bash
+        \curl -sSL https://rvm.io/mpapis.asc | gpg --import -
+        
+        > gpg: directory '/home/freebsd/.gnupg' created
+        > gpg: new configuration file '/home/freebsd/.gnupg/gpg.conf' created
+        > gpg: WARNING: options in '/home/freebsd/.gnupg/gpg.conf' are not yet active during this run
+        > gpg: keybox '/home/freebsd/.gnupg/pubring.kbx' created
+        > gpg: /home/freebsd/.gnupg/trustdb.gpg: trustdb created
+        > gpg: key D39DC0E3: public key "Michal Papis (RVM signing) <mpapis@gmail.com>" imported
+        > gpg: Total number processed: 1
+        > gpg:               imported: 1
+        ```
+
+    * Install RVM installer (see [RVM security](https://rvm.io/rvm/security))
+
+        ```Bash
+        cd $HOME/bin
+        \curl -O https://raw.githubusercontent.com/rvm/rvm/master/binscripts/rvm-installer
+        chmod ug+x rvm-installer
+        \curl -O https://raw.githubusercontent.com/rvm/rvm/master/binscripts/rvm-installer.asc
+        
+        gpg --verify rvm-installer.asc
+
+        > gpg: assuming signed data in 'rvm-installer'
+        > gpg: Signature made Tue Apr 14 02:05:41 2015 CEST using RSA key ID BF04FF17
+        > gpg: Good signature from "Michal Papis (RVM signing) <mpapis@gmail.com>" [unknown]
+        > gpg: WARNING: This key is not certified with a trusted signature!
+        > gpg:          There is no indication that the signature belongs to the owner.
+        > Primary key fingerprint: 409B 6B17 96C2 7546 2A17  0311 3804 BB82 D39D C0E3
+        >      Subkey fingerprint: 62C9 E5F4 DA30 0D94 AC36  166B E206 C29F BF04 FF17
+        ```
+
+    * Install RVM
+
+        ```Bash
+        cd $HOME
+        rvm-installer stable
+
+        # source necessary RVM scripts into current shell environment
+        source /home/freebsd/.rvm/scripts/rvm
+
+        # test installation
+        type rvm | head -n 1
+
+        > rvm is a function
+        ```
