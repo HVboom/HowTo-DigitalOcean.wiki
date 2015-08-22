@@ -33,24 +33,51 @@ I choose:
 * Follow the instructions for the [Initial Server Setup](https://www.digitalocean.com/community/tutorials/how-to-get-started-with-freebsd-10-1)
     * Login `ssh freebsd@HVboom.net`
     * Follow the instruction to change the default shell to _Bash_
-* Update everything to the latest package versions: 
 
-    ```Bash
-    # Upgrade installed packages
-    sudo pkg upgrade
-    # 1. time of upgrade installed ports
-    sudo portsnap fetch update
-    # Install portupgrade & use it
-    cd /usr/ports/ports-mgmt/portupgrade/
-    sudo make install clean
-    sudo portupgrade -a
-    # Upgrade installed ports all other times
-    sudo bash -c 'portsnap fetch update && portupgrade -a'
-    # Upgrade core system
-    sudo freebsd-update fetch install
-    # Restart server after upgrading core system
-    sudo sudo shutdown -r now
-    ```
+* Update everything to the latest versions: 
+
+    * Do not install source code (_/usr/src/_) for core system, because I do no plan to compile it on my own.
+      Change the configuration file _/etc/freebsd-update.conf_:
+
+        ```Bash
+        ...
+        # Components of the base system which should be kept updated.
+        # Components src world kernel
+        Components world kernel
+        ...
+        ```
+
+    * Update core system
+
+        ```Bash
+        sudo freebsd-update fetch install
+        # Restart server after upgrading core system (not really necessary - its just a matter of safety)
+        sudo sudo shutdown -r now
+        ```
+
+    * Upgrade installed packages
+
+        ```Bash
+        sudo pkg upgrade
+        ```
+    
+    * Upgrade installed ports
+    
+        1. First time to upgrade installed ports
+
+            ```Bash
+            sudo portsnap fetch update
+            # Install portupgrade & use it
+            cd /usr/ports/ports-mgmt/portupgrade/
+            sudo make install clean
+            sudo portupgrade -a
+            ```
+
+    
+        2. All other times
+            ```Bash
+            sudo bash -c 'portsnap fetch update && portupgrade -a'
+            ```
 
 * Automatically check for new system patches
 
