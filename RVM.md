@@ -88,3 +88,12 @@
         
         [[ -s "$HOME/.rvm/scripts/rvm" ]] && source "$HOME/.rvm/scripts/rvm" # Load RVM into a shell session *as a function*
         ```
+
+* Prepare RVM to use project specific configurations (see [.rvmrc](https://rvm.io/workflow/projects#rvm-configuration))
+
+    ```Bash
+    # Fallback to the default ruby version
+    rvm_project_rvmrc_default=1
+    # Automatically use bundler, if a Gemfile is found
+    rvm_autoinstall_bundler_flag=1
+    ```
