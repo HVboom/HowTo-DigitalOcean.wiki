@@ -1,6 +1,6 @@
 ## Description
 
->The Apache HTTP Server Project is an effort to develop and maintain an
+> The Apache HTTP Server Project is an effort to develop and maintain an
 open-source HTTP server for various modern desktop and server operating
 systems, such as UNIX and Windows NT. The goal of this project is to
 provide a secure, efficient and extensible server which provides HTTP
@@ -22,11 +22,14 @@ threading, use of APR, native IPv6 and SSL support, and many more.
     sudo service apache24 start
     ```
 
+
 ### Activate PHP
+
+* [[PHP]] installation instructions
 
 * Create a new configuration file _/usr/local/etc/apache24/Includes/php.conf_, which is automatically included (see end of file _/usr/local/etc/apache24/httpd.conf_)
 
-    ```Bash
+    ```Apacheconf
     <IfModule php5_module>
       #
       # DirectoryIndex: sets the file that Apache will serve if a directory
@@ -52,6 +55,29 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 
     * ensure, that the _ini_ file is readable by the apache process
 
-       ```Bash
+        ```Bash
         sudo chmod o+r /usr/local/etc/apache24/Includes/php.conf
         ```
+
+  
+### Activate Phusion Passenger
+
+* [[Phusion Passenger]] installation instructions
+
+* Create an Apache configuration file _/usr/local/etc/apache24/modules.d/080_mod_passenger.conf_:
+
+    ```Apacheconf
+    LoadModule passenger_module /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.15/buildout/apache2/mod_passenger.so
+    <IfModule mod_passenger.c>
+      PassengerRoot /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.15
+      PassengerDefaultRuby /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/wrappers/ruby
+    </IfModule>
+    ```
+
+    * ensure, that the _module configuration_ file is readable by the apache process
+
+        ```Bash
+        sudo chmod o+r /usr/local/etc/apache24/modules.d/080_mod_passenger.conf
+        ```
+
+* Restart Apache to use the new configuration files `sudo service apache24 restart`
