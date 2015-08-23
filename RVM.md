@@ -63,9 +63,14 @@
 
     * Install RVM
 
+      I change following options in contrast to the tutorial: 
+      1. use the _rvm-installer_ script
+      2. do not pollute my _$HOME_ directory with unnecessary dot-files - see next step for _$HOME/.profile_ enhancement
+      3. because I currently do not understand the necessity of a _rvm_ group, I do not pass the option _--add-to-rvm-group_ to the installer script
+
         ```Bash
         cd $HOME
-        rvm-installer stable
+        rvm-installer --verify-downloads --ignore-dotfiles stable
 
         # source necessary RVM scripts into current shell environment
         source /home/freebsd/.rvm/scripts/rvm
@@ -74,4 +79,12 @@
         type rvm | head -n 1
 
         > rvm is a function
+        ```
+
+    * Enhance your _$HOME/.profile_ to enable RVM automatically
+
+        ```Bash
+        export PATH="$PATH:$HOME/.rvm/bin" # Add RVM to PATH for scripting
+        
+        [[ -s "$HOME/.rvm/scripts/rvm" ]] && source "$HOME/.rvm/scripts/rvm" # Load RVM into a shell session *as a function*
         ```
