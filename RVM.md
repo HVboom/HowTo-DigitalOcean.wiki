@@ -87,6 +87,7 @@
         export PATH="$PATH:$HOME/.rvm/bin" # Add RVM to PATH for scripting
         
         [[ -s "$HOME/.rvm/scripts/rvm" ]] && source "$HOME/.rvm/scripts/rvm" # Load RVM into a shell session *as a function*
+        [[ -r "$rvm_path/scripts/completion" ]] && source "$rvm_path/scripts/completion" # Enable completion of rvm commands
         ```
 
 * Prepare RVM to use project specific configurations (see [.rvmrc](https://rvm.io/workflow/projects#rvm-configuration))
