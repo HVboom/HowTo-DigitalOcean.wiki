@@ -20,3 +20,5 @@
 * Secure MySQL by running: `sudo mysql_secure_installation`
 
 * Test the installation by executing: `mysqladmin --user root --password version status proc`
+
+* Setup [[phpMyAdmin]] to maintain your data bases
