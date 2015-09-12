@@ -81,3 +81,40 @@ threading, use of APR, native IPv6 and SSL support, and many more.
         ```
 
 * Restart Apache to use the new configuration files `sudo service apache24 restart`
+
+
+### Setup basic authentication for restricted areas
+
+* Create a _.htaccess_ file in the directory you want to secure, e.g. _/usr/local/www/apache24/data/admin_:
+
+    ```Apacheconf
+    AuthType Basic
+    AuthName "Restricted Files"
+    AuthUserFile /usr/local/etc/apache24/.admin.htpasswd
+    Require valid-user
+    ```
+
+   * Tip: use different password files to be even more secure
+
+* Create the password file _/usr/local/etc/apache24/.admin.htpasswd_:
+
+    ```Bash
+    sudo touch /usr/local/etc/apache24/.admin.htpasswd
+    sudo chmod o+r /usr/local/etc/apache24/.admin.htpasswd
+    ```
+
+* Create the credentials: `sudo htpasswd /usr/local/etc/apache24/.admin.htpasswd <username>`
+
+* Enable the _.htaccess_ feature for the directory you want to secure:
+
+    ```Apacheconf
+    <Directory "/usr/local/www/apache24/data/admin">
+      # AllowOverride controls what directives may be placed in .htaccess files.
+      # It can be "All", "None", or any combination of the keywords:
+      #   AllowOverride FileInfo AuthConfig Limit
+      #
+      AllowOverride AuthConfig
+    </Directory>
+    ```
+
+* Restart Apache to use the new configuration files `sudo service apache24 restart`
