@@ -1,5 +1,3 @@
-Welcome to the HowTo-DigitalOcean wiki!
-
 ## Get an account on [Digital Ocean](https://digitalocean.com) to setup a new droplet.
 
 I choose:
@@ -52,7 +50,7 @@ I choose:
         ```Bash
         sudo freebsd-update fetch install
         # Restart server after upgrading core system (not really necessary - its just a matter of safety)
-        sudo sudo shutdown -r now
+        sudo shutdown -r now
         ```
 
     * Upgrade installed packages
