@@ -138,6 +138,18 @@ I choose:
  
     # define prompt
     export PS1=`whoami`'@'`hostname`':${PWD##$HOME}> '
+
+    # copy default .profile
+    if [ ! -r "$HOME/.profile" ]
+    then
+      cp "$globalSettings/.profile" "$HOME"
+    fi
+
+    # copy default RVM options
+    if [ ! -r "$HOME/.rvmrc" ]
+    then
+      cp "$globalSettings/.rvmrc" "$HOME"
+    fi
  
     # copy default VIM options
     if [ ! -r "$HOME/.vimrc" ]
@@ -227,8 +239,7 @@ I choose:
     # Source SSH settings, if applicable
     if [ -f "${SSH_ENV}" ]; then
       . "${SSH_ENV}" > /dev/null
-      #ps ${SSH_AGENT_PID} doesn't work under cywgin
-      ps -ef | grep ${SSH_AGENT_PID} | grep ssh-agent$ > /dev/null || {
+      ps -efp ${SSH_AGENT_PID} > /dev/null || {
         start_agent;
       }
     else
