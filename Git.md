@@ -8,7 +8,6 @@ handle everything from small to very large projects with speed and efficiency.
 * [Git-scm.com](http://git-scm.com/)
 * [GitHub](https://github.com/git/git) 
 
-
 ## Setup Git
 
 * Install the Git package:
@@ -50,43 +49,5 @@ handle everything from small to very large projects with speed and efficiency.
 
     ```
 
-    * Currently GitWeb is not installed
+* Currently GitWeb is not installed
 
-* Use a dedicate user to host your own repositories:
-
-    ```Bash
-    # -n = <user name>
-    # -g = <primary group> (optional) - default: creating a new group with the same name as the user
-    # -G = <list of secondary groups> (optional)
-    # -m = create a home directory
-    # -d = <home directory> (optional) - default: /home/<user name>
-    # -c = <comment> (optional)
-    # -s = <login shell>: must be defined in _/etc/shells_
-    # -k = <directory of skeleton dot files>: use _/dev/null_ to not create any dot files
-    # -h - = <disable password based login>
-    sudo pw useradd -n git -m -k /dev/null -c GitLab -s /usr/local/libexec/git-core/git-shell -h -
-    ```
-
-* Create a Bash script to easily execute commands as the _git_ user (e.g. _/home/freebsd/bin/guc_):
-
-    ```Bash
-    #!/usr/bin/env bash
-    
-    # run a command as the git user starting in the home directory 
-    
-    command="$@"
-    prefix="sudo -u git -H bash -c '"
-    env="[[ -r \"\$HOME/.profile\" ]] && source \"\$HOME/.profile\" && "
-    dir="cd \$HOME && "
-    suffix="'"
-    script="${prefix}"
-    script+="${env}"
-    script+="${dir}"
-    script+="${command}"
-    script+="${suffix}"
-    
-    echo "run command: $script"
-    eval "$script"
-    ```
-
-* All repositories can be maintained with [[GitLab]]
