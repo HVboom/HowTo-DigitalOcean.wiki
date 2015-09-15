@@ -90,6 +90,8 @@
         [[ -r "$rvm_path/scripts/completion" ]] && source "$rvm_path/scripts/completion" # Enable completion of rvm commands
         ```
 
+        * Tip: I created a template file in _/usr/local/share/bash/.profile_ which is automatically copied, if such a file does not exists in the users home directory (see _/usr/local/share/bash/profile_)
+
 * Prepare RVM to use project specific configurations (see [.rvmrc](https://rvm.io/workflow/projects#rvm-configuration))
 
     ```Bash
@@ -100,5 +102,7 @@
     # Automatically use bundler, if a Gemfile is found
     rvm_autoinstall_bundler_flag=1
     ```
+
+    * Tip: I created a template file in _/usr/local/share/bash/.rvmrc_ which is automatically copied, if such a file does not exists in the users home directory (see _/usr/local/share/bash/profile_)
 
 * Remove RVM warning, when using project specific Gemfiles `rvm rvmrc warning ignore allGemfiles`
