@@ -49,5 +49,25 @@ handle everything from small to very large projects with speed and efficiency.
 
     ```
 
-* Currently GitWeb is not installed
+    * Currently GitWeb is not installed
 
+* Use a dedicate user to host your own repositories:
+
+    ```Bash
+    # -n = <user name>
+    # -g = <primary group> (optional) - default: creating a new group with the same name as the user
+    # -G = <list of secondary groups> (optional): group _wheel_ allows _sudo_ commands
+    # -m = create a home directory
+    # -d = <home directory> (optional) - default: /home/<user name>
+    # -c = <comment> (optional)
+    # -s = <login shell>: must be defined in _/etc/shells_
+    # -k = <directory of skeleton dot files>: use _/dev/null_ to not create any dot files
+    # -h - = <disable password based login>
+    # -w yes = <password is the same as the user name>
+    #sudo pw useradd -n git -m -k /var/empty -c GitLab -s /usr/local/libexec/git-core/git-shell -h -
+
+    # We will start with a user allowed to _sudo_ and secure the access once GitLab is installed
+    sudo pw useradd -n git -G wheel -m -k /var/empty -c GitLab -s /usr/local/bin/bash -w yes
+    ```
+
+* All repositories can be maintained with [[GitLab]]
