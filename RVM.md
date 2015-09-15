@@ -106,3 +106,50 @@
     * Tip: I created a template file in _/usr/local/share/bash/.rvmrc_ which is automatically copied, if such a file does not exists in the users home directory (see _/usr/local/share/bash/profile_)
 
 * Remove RVM warning, when using project specific Gemfiles `rvm rvmrc warning ignore allGemfiles`
+
+
+## Setup script to install RVM into a users home directory
+
+* Store the script in _/usr/local/share/bin/setup_rvm_
+
+    ```Bash
+    #!/usr/bin/env bash
+    
+    # Setup script for RVM (Ruby Version Manager) into a user home
+    
+    ## Get signed version
+    
+    cd $HOME
+    # Import public key used to sign RVM
+    \curl -sSL https://rvm.io/mpapis.asc | gpg --import -
+    
+    cd $HOME/bin
+    # Load the installer and the signature file
+    \curl -O https://raw.githubusercontent.com/rvm/rvm/master/binscripts/rvm-installer
+    chmod ug+x rvm-installer
+    \curl -O https://raw.githubusercontent.com/rvm/rvm/master/binscripts/rvm-installer.asc
+    
+    # Verify the signature
+    gpg --verify rvm-installer.asc
+    
+    
+    ## Install latest stable version of RVM
+    
+    cd $HOME
+    $HOME/bin/rvm-installer --verify-downloads --ignore-dotfiles stable
+    
+    # source necessary RVM scripts into current shell environment
+    source $HOME/.rvm/scripts/rvm
+    
+    # test installation
+    type rvm | head -n 1 | grep -q "rvm is a function"
+    success=$?
+    if [ $success ]
+    then
+      echo "Successful installation of RVM"
+    else
+      echo "Error during installation of RVM"
+    fi
+    ```
+
+* Link this script into your own _bin_ directory: `ln -s /usr/local/share/bin/setup_rvm $HOME/bin/setup_rvm`
