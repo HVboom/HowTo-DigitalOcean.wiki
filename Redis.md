@@ -34,6 +34,7 @@ and so forth.
 * Amend configuration _/usr/local/etc/redis.conf_:
     * Disable TCP listening by setting: `port 0`
     * Enable listening on sockets:
+
         ```Bash
         unixsocket /var/run/redis/redis.sock
         # Grant permission to the socket to all members of the redis group
