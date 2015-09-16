@@ -35,3 +35,28 @@
     * [[MySQL]] and [[phpMyAdmin]]
     * [[Git]]
     * [[RVM]] and [[Ruby]] installed for the _git_ user
+    * [[Redis]]
+
+* Add _git_ user to the _redis_ group to be able to write to the redis socket _/var/run/redis/redis.sock_: `sudo pw groupmod redis -m git`
+
+* Create a MySQL user for the _GitLab_ data base using phpMyAdmin interface
+
+    [[images/phpMyAdmin_AddGitLabUser.png]]
+
+
+### Clone [GitLab](https://gitlab.com/gitlab-org/gitlab-ce.git) branch 7-14-stable:
+
+```Bash
+# Login as user git
+cd $HOME
+git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 7-14-stable gitlab
+```
+
+> **Attention**
+
+> Change ruby version before you enter the _gitlab_ directory. Otherwise the version 2.1.6 will be installed automatically!
+
+> `vi $HOME/gitlab/.ruby-version`
+
+
+
