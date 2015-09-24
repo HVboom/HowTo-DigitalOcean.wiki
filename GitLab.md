@@ -7,7 +7,7 @@
 > * Each project can also have an issue tracker and a wiki
 > * Used by more than 100,000 organizations, GitLab is the most popular solution to manage Git repositories on-premises
 > * Completely free and open source (MIT Expat license)
-> * Powered by [[Ruby on Rails]]
+> * Powered by [Ruby on Rails](Rails)
 
 > :speech_balloon: copied from the _GitLab Community Edition_ page
 
@@ -27,6 +27,7 @@
         * [GitLab 7 - portuguese](http://luizgustavo.pro.br/blog/2014/08/21/instalacao-gitlab-no-freebsd)
         * [GitLab 6](https://github.com/chadliu23/Installation-guide-for-GitLab6-on-Freebsd)
     * [DigitalOcean](https://www.digitalocean.com/community/tutorials/how-to-set-up-gitlab-as-your-very-own-private-github-clone)
+    * [Apache configuration](https://gitlab.com/gitlab-org/gitlab-recipes/tree/master/web-server/apache)
 
 ### Prerequisites
 
@@ -42,6 +43,7 @@
 * Create a MySQL user for the _GitLab_ data base using phpMyAdmin interface
 
     [[images/phpMyAdmin_AddGitLabUser.png]]
+
 
 
 ### Clone [GitLab](https://gitlab.com/gitlab-org/gitlab-ce.git) branch 7-14-stable:
@@ -117,11 +119,9 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 7-14-stable gitlab
 
     Defaults in the example file are fine: `cp rack_attack.rb.example rack_attack.rb`
 
-
 3. Redis - _/home/git/gitlab/config/resque.yml_
 
     Defaults in the example file are fine: `cp resque.yml.example resque.yml`
-
 
 4. MySQL - _/home/git/gitlab/config/database.yml_:
 
@@ -146,7 +146,14 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 7-14-stable gitlab
     ...
     ```
 
-5.  Mail (optional) - _/home/git/gitlab/config/initializers/smtp_settings.rb_:
+5. Miscellaneous
+
+    ```Bash
+    # Configure Git global settings for git user, used when editing via web editor
+    git config --global core.autocrlf input
+    ```
+
+6.  Mail (optional) - _/home/git/gitlab/config/initializers/smtp_settings.rb_:
 
     > Attention: TODO - [[SMTP]] setup
 
@@ -175,3 +182,152 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 7-14-stable gitlab
       }
     end
     ```
+
+### Setup necessary run-time directories
+
+```Bash
+cd $HOME
+# mkdir repositories  && chmod u=rwx,g=rws,o= repositories # not necessary anymore, it will be setup, when installing the GitLab shell
+mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
+```
+
+
+### Bootstrap GitLab
+
+0. Missing development packages
+
+    ```Bash
+    # necessary for gem: Rugged
+    sudo pkg install cmake
+    ```
+
+1. Install the GEMs
+
+    ```Bash
+    cd $HOME/gitlab
+    # use newest GEM versions
+    mv Gemfile.lock _Gemfile.lock
+    gem install bundler
+
+    # I use MySQL (not PostgreSQL) and Phusion Passenger (not Unicorn)
+    bundle install --deployment --without development test kerberos postgres unicorn
+    ```
+
+2. Install GitLab shell
+
+    ```Bash
+    bundle exec rake gitlab:shell:install REDIS_URL=unix:/var/run/redis/redis.sock RAILS_ENV=production
+    ```
+
+    * Change GitLab url in the configuration: _/home/git/gitlab-shell/config.yml_
+
+        ```Yaml
+        ---
+        user: git
+        gitlab_url: http://gitlab.hvboom.net/
+        http_settings:
+          self_signed_cert: false
+        repos_path: "/home/git/repositories/"
+        auth_file: "/home/git/.ssh/authorized_keys"
+        redis:
+          bin: "/usr/local/bin/redis-cli"
+          namespace: resque:gitlab
+          socket: "/var/run/redis/redis.sock"
+        log_level: INFO
+        audit_usernames: false
+        ```
+
+3. Install GitLab
+
+    ```Bash
+    bundle exec rake gitlab:setup RAILS_ENV=production GITLAB_ROOT_PASSWORD=<secure password>
+    # Type 'yes' to create the database tables.
+    # When done you see 'Administrator account created:'
+    ```
+
+4. Compile assets
+
+    ```Bash
+    bundle exec rake assets:precompile RAILS_ENV=production
+    ```
+
+5. Adjust file and directory access rights
+
+    ```Bash
+    # Fix the access to the repositories
+    sudo chmod -R ug+rwX,o-rwx /home/git/repositories/
+    sudo chmod -R ug-s /home/git/repositories/
+    sudo find /home/git/repositories/ -type d -print0 | sudo xargs -0 chmod g+s
+
+    # Fix the access to the satellites
+    chmod u=rwx,g=rx,o= /home/git/gitlab-satellites
+
+    # Fix the access to the public directory, that Apache can serve the static files, e.g. the stylesheets etc.
+    chmod chmod o+x /home/git
+    chmod chmod o+x /home/git/gitlab
+    chmod chmod o+x /home/git/gitlab/public
+    chmod chmod o+x /home/git/gitlab/public/assets
+    chmod chmod -R o+rX /home/git/gitlab/public/assets/*
+    ```
+
+6. Configurate [Sidekiq](https://github.com/mperham/sidekiq/wiki)
+
+    * Create a start script _/usr/local/etc/rc.d/sidekiq_:
+
+        ```Bash
+        #!/bin/sh
+        #
+
+        # PROVIDE: sidekiq
+        # REQUIRE: LOGIN
+        # BEFORE:  securelevel
+        # KEYWORD: shutdown
+
+        # Add the following line to /etc/rc.conf to enable `sidekiq':
+        #
+        #sidekiq_enable="YES"
+        #
+
+        . /etc/rc.subr
+
+        name="sidekiq"
+        rcvar="${name}_enable"
+
+        extra_commands="start_no_deamonize killall load_ok"
+
+        command="RAILS_ENV=production /home/git/gitlab/bin/background_jobs"
+        pidfile="/home/git/gitlab/tmp/pids/$name.pid"
+
+        # read configuration and set defaults
+        load_rc_config "$name"
+        : ${sidekiq_enable:="NO"}
+        : ${sidekiq_user:="git"}
+        : ${sidekiq_group:="git"}
+        : ${sidekiq_directory:=/home/git/gitlab}
+
+        run_rc_command "$1"
+        ```
+
+    * Enable service on startup: `sudo sysrc sidekiq_enable=yes`
+    * Start service: `sudo service sidekiq restart`
+
+7. Configurate Apache
+
+    * Activating a [virtual host](Apache#activate-gitlab) to serve the GitLab application, by creating a dedicated configuration file. (No direct manipulation of the Apache configuration)
+    * Be sure to restart Apache `sudo service apache24 restart`
+
+8. Check setup
+
+    * GitLab shell: `/home/git/gitlab-shell/bin/check` or `cd /home/git/gitlab && bundle exec rake gitlab:gitlab_shell:check RAILS_ENV=production`
+    * GitLab environment: `cd /home/git/gitlab && bundle exec rake gitlab:env:info RAILS_ENV=production`
+    * GitLab application: `cd /home/git/gitlab && bundle exec rake gitlab:app:check RAILS_ENV=production`
+        * Error on _init script_ can be ignored, because we use [[Phusion Passenger]] to run the application
+    * GitLab sidekiq: `cd /home/git/gitlab && bundle exec rake gitlab:sidekiq:check RAILS_ENV=production`
+    * GitLab: `cd /home/git/gitlab && bundle exec rake gitlab:check RAILS_ENV=production`
+
+
+## TODO
+
+* Secure _git_ user
+* Setup HTTPS
+* Define _logrotate_ for GitLab and Phusion Passenger log files
