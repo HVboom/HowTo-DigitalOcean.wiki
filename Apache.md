@@ -22,12 +22,34 @@ threading, use of APR, native IPv6 and SSL support, and many more.
     sudo service apache24 start
     ```
 
+### Enable virtual hosts
+
+> Remark: All files in the _/usr/local/etc/apache24/Includes_ directory are automatically sourced into the configuration (see end of file _/usr/local/etc/apache24/httpd.conf_)
+
+* Defining a default configuration _/usr/local/etc/apache24/Includes/000_vhost_080_default.conf_ as a fallback
+
+    ```Apacheconf
+    <VirtualHost *:80>
+      ServerName hvboom.net
+      ServerAlias www.hvboom.net dev.hvboom.net
+      DocumentRoot "/usr/local/www/apache24/data"
+    </VirtualHost>
+    ```
+
+    * ensure, that the _configuration_ file is readable by the apache process
+
+        ```Bash
+        sudo chmod o+r /usr/local/etc/apache24/Includes/000_vhost_080_default.conf
+        ```
+
+* Restart Apache to use the new configuration files `sudo service apache24 restart`
+
 
 ### Activate PHP
 
 * [[PHP]] installation instructions
 
-* Create a new configuration file _/usr/local/etc/apache24/Includes/php.conf_, which is automatically included (see end of file _/usr/local/etc/apache24/httpd.conf_)
+* Create a new configuration file _/usr/local/etc/apache24/Includes/php.conf_
 
     ```Apacheconf
     <IfModule php5_module>
@@ -67,9 +89,18 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 * Create an Apache configuration file _/usr/local/etc/apache24/modules.d/080_mod_passenger.conf_:
 
     ```Apacheconf
-    LoadModule passenger_module /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.15/buildout/apache2/mod_passenger.so
+    LoadModule passenger_module /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.16/buildout/apache2/mod_passenger.so
     <IfModule mod_passenger.c>
-      PassengerRoot /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.15
+      # Write a debug file with warnings
+      # https://www.phusionpassenger.com/library/config/apache/reference/#logging-and-debugging-options
+      PassengerLogLevel 2
+      PassengerLogFile /var/log/passenger_debug.log
+
+      # Turn on extended error pages
+      # https://www.phusionpassenger.com/library/config/apache/reference/#passengerfriendlyerrorpages
+      PassengerFriendlyErrorPages on
+
+      PassengerRoot /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.16
       PassengerDefaultRuby /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/wrappers/ruby
     </IfModule>
     ```
@@ -78,6 +109,38 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 
         ```Bash
         sudo chmod o+r /usr/local/etc/apache24/modules.d/080_mod_passenger.conf
+        ```
+
+* Restart Apache to use the new configuration files `sudo service apache24 restart`
+
+
+### Activate GitLab
+
+* [[GitLab]] installation instructions
+
+* Create an Apache configuration file _/usr/local/etc/apache24/Includes/020_vhost_080_gitlab.conf_:
+
+    > Remark: This can be taken as an example for a [[Rails]] application served through [[Phusion Passenger]]
+
+    ```Apacheconf
+    <VirtualHost *:80>
+      ServerName gitlab.hvboom.net
+      DocumentRoot "/home/git/gitlab/public"
+      # Necessary to find used scripts like the "bash" shell
+      PassengerLoadShellEnvvars on
+
+      RailsBaseURI "/"
+      <Directory "/home/git/gitlab/public">
+        Require all granted
+        Options -MultiViews 
+      </Directory>
+    </VirtualHost>
+    ```
+
+    * ensure, that the _include_ file is readable by the apache process
+
+        ```Bash
+        sudo chmod o+r /usr/local/etc/apache24/Includes/020_vhost_080_gitlab.conf
         ```
 
 * Restart Apache to use the new configuration files `sudo service apache24 restart`
