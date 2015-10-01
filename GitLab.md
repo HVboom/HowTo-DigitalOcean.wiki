@@ -276,35 +276,205 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
 
         ```Bash
         #!/bin/sh
-        #
-
+        # 
+        # Sidekiq
+        
+        # Based on https://gist.github.com/denvazh/5588936 written by Denis Vazhenin <denis.vazhenin@me.com>
+        # Remove everything but the Sidekiq part
+        
         # PROVIDE: sidekiq
-        # REQUIRE: LOGIN
-        # BEFORE:  securelevel
+        # REQUIRE: redis
         # KEYWORD: shutdown
-
-        # Add the following line to /etc/rc.conf to enable `sidekiq':
         #
-        #sidekiq_enable="YES"
+        # Requirements:
+        # 
+        # Before using this script, please install gitlab using guidelines from here:
+        # https://github.com/gitlabhq/gitlabhq/blob/master/doc/install/installation.md
         #
-
+        # This file should be placed to: /usr/local/etc/rc.d/sidekiq
+        #
+        # Add the following lines to /etc/rc.conf to enable sidekiq:
+        #
+        # Required:
+        # sidekiq_enable="YES"
+        #
+        # Optional:
+        # sidekiq_chdir
+        # sidekiq_user
+        # sidekiq_env
+        
         . /etc/rc.subr
-
+        
         name="sidekiq"
         rcvar="${name}_enable"
-
-        extra_commands="start_no_deamonize killall load_ok"
-
-        command="RAILS_ENV=production /home/git/gitlab/bin/background_jobs"
-        pidfile="/home/git/gitlab/tmp/pids/$name.pid"
-
-        # read configuration and set defaults
-        load_rc_config "$name"
-        : ${sidekiq_enable:="NO"}
-        : ${sidekiq_user:="git"}
-        : ${sidekiq_group:="git"}
-        : ${sidekiq_directory:=/home/git/gitlab}
-
+        
+        extra_commands="status restart"
+        
+        ###############################################################################
+        # Set default values (overrides should be placed in /etc/rc.conf )
+        ###############################################################################
+        
+        load_rc_config $name
+        : ${sidekiq_enable:=NO}
+        : ${sidekiq_user:=git}
+        : ${sidekiq_group:=git}
+        : ${sidekiq_chdir:=/home/${sidekiq_user}/gitlab}
+        : ${sidekiq_env:=production}
+        : ${sidekiq_log:=${sidekiq_chdir}/log/${name}.log}
+        
+        required_dirs="${sidekiq_chdir}"
+        
+        _grep=`command -v grep 2>&1 >/dev/null && command -v grep`
+        _pgrep=`command -v pgrep 2>&1 >/dev/null && command -v pgrep`
+        _ps=`command -v ps 2>&1 >/dev/null && command -v ps`
+        _wc=`command -v wc 2>&1 >/dev/null && command -v wc`
+        _printf=`command -v printf 2>&1 >/dev/null && command -v printf`
+        _mkdir=`command -v mkdir 2>&1 >/dev/null && command -v mkdir`
+        
+        # _bundle=/usr/local/bin/bundle
+        # _bundle=/home/git/.rvm/gems/ruby-2.2.1/bin/bundle
+        _bundle=`su - git -c "command -v bundle 2>&1 >/dev/null && command -v bundle"`
+        
+        PID_PATH="${sidekiq_chdir}/tmp/pids"
+        pidfile="${PID_PATH}/${name}.pid"
+        STOP_SIDEKIQ="RAILS_ENV=${sidekiq_env} ${_bundle} exec rake ${name}:stop"
+        START_SIDEKIQ="RAILS_ENV=${sidekiq_env} ${_bundle} exec rake ${name}:start"
+        
+        start_cmd="${name}_start"
+        stop_cmd="${name}_stop"
+        restart_cmd="${name}_restart"
+        status_cmd="${name}_status"
+        
+        ###############################################################################
+        # Helper functions
+        ###############################################################################
+        
+        __pid=0
+        __status=0
+        
+        
+        sidekiq_findbundler(){
+          _bundle=sidekiq_execute "command -v bundle 2>&1 >/dev/null && command -v bundle"
+        
+          if [ x"${_bundle}" = x ]; then
+            $_printf 'Unable to find %s command' 'bundle'
+            exit 1
+          fi
+        }
+        
+        sidekiq_execute(){
+          # use - option to setup full environment
+          su - ${sidekiq_user} -c "$1"
+        }
+        
+        sidekiq_check_if_running(){
+          # checking if bundle gem is installed before doing anything
+          #sidekiq_findbundler
+        
+          # check if sidekiq process is already running
+          if [ -f $pidfile ]; then
+            __pid=`${_pgrep} -F $pidfile`
+        
+            if [ x"${__pid}" != x ]; then
+              __status=`${_ps} auxww | ${_grep} ${__pid} | ${_grep} -v "grep" | ${_wc} -l`
+            else
+              __pid=0
+            fi
+          else
+            __pid=0
+            __status=0
+          fi 
+        }
+        
+        sidekiq_check_if_root(){
+          if [ `id -u` -ne 0 ]; then
+            ${_printf} 'Must be a root user (current is %s)\n' `whoami`
+            exit 1
+          fi
+        }
+        
+        ###############################################################################
+        # Public functions
+        ###############################################################################
+        
+        sidekiq_prestart_check(){
+          sidekiq_check_if_running
+        
+          # if process is already running, exit with code 1
+          if [ ${__pid} -ne 0 ] && [ ${__status} -ne 0 ]; then
+            ${_printf} '%s is already running...pid is %s\n' ${name} ${__pid}
+            exit 1
+          fi
+        
+          sidekiq_check_if_root
+        }
+        
+        sidekiq_prestop_check(){
+          sidekiq_check_if_running
+        
+          # if process is not running, exit with code 1
+          if [ ${__pid} -eq 0 ] && [ ${__status} -eq 0 ]; then
+            ${_printf} '%s not started\n' ${name}
+            exit 1
+          fi
+        
+          sidekiq_check_if_root
+        }
+        
+        sidekiq_start(){
+          sidekiq_prestart_check
+        
+          ${_printf} 'Start %s service...\n' ${name} | tee -a ${sidekiq_log}
+          sidekiq_execute "cd ${sidekiq_chdir} && ${_mkdir} -p $PID_PATH && $START_SIDEKIQ >> ${sidekiq_log} 2>&1 &"
+        
+          sidekiq_status | tee -a ${sidekiq_log}
+        }
+        
+        sidekiq_stop(){
+          sidekiq_prestop_check
+        
+          ${_printf} 'Stop %s service...\n' ${name} | tee -a ${sidekiq_log}
+          sidekiq_execute "cd ${sidekiq_chdir} && ${_mkdir} -p $PID_PATH && $STOP_SIDEKIQ >> ${sidekiq_log} 2>&1 &"
+        
+          sidekiq_status | tee -a ${sidekiq_log}
+        }
+        
+        sidekiq_restart(){
+          sidekiq_check_if_root
+        
+          cd ${sidekiq_chdir}
+          ${_printf} 'Restarting %s service...\n' ${name}
+        
+          sidekiq_check_if_running
+        
+          # check if background task manager sidekiq is running, if not then don't kill it 
+          if [ ${__pid} -ne 0 ] && [ ${__status} -ne 0 ]; then
+            sidekiq_stop
+          fi
+        
+          # start services normally
+          sidekiq_start
+          ${_printf} 'Service %s restarted.\n' ${name}
+        }
+        
+        sidekiq_status(){
+          # wait to be sure services have enough time to start or stop
+          echo -n "Get process status "
+          sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .;
+          sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .;
+          sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo .;
+        
+          sidekiq_check_if_running
+        
+          # checking if gitlab sidekiq service is running
+          if [ ${__pid} -ne 0 ] && [ ${__status} -ne 0 ]; then
+            ${_printf} '%s service sidekiq is running with pid %s\n' ${name} ${__pid}
+          else
+            ${_printf} '%s service sidekiq is not running\n' ${name}
+          fi
+        }
+        
+        PATH="${PATH}:/usr/local/bin"
         run_rc_command "$1"
         ```
 
@@ -328,6 +498,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
 
 ## TODO
 
+* Setup _postfix_ as send only _SMTP_ substitution
 * Secure _git_ user
 * Setup HTTPS
 * Define _logrotate_ for GitLab and Phusion Passenger log files
