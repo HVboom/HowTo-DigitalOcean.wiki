@@ -19,11 +19,12 @@ I choose:
 
 * Setup DNS to reach the droplet by name see [DNS Setup](https://www.digitalocean.com/community/tutorials/how-to-set-up-a-host-name-with-digitalocean)
 
-    | Record type | Name | IP address              |
-    |:-----------:|:----:|:------------------------|
-    | A           | @    | 46.101.219.241          |
-    | AAA         | @    | 2a03:b0c0:3:d0::4b:3001 |
-    | C           | *    | hvboom.net.             |
+    | Record type | Name | IP address              | Comment                |
+    |:-----------:|:----:|:------------------------|:-----------------------|
+    | A           | @    | 46.101.219.241          |                        |
+    | AAAA        | @    | 2a03:b0c0:3:d0::4b:3001 |                        |
+    | CNAME       | *    | hvboom.net.             | enable virtual hosts   |
+    | TXT         | @    | v=spf1 a -all           | legitimate mail server |
 
 
 ### Basic setup
