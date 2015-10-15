@@ -273,7 +273,7 @@ I choose:
     firewall_enable="YES"
     firewall_quiet="YES"
     firewall_type="workstation"
-    firewall_myservices="ssh http https sftp"
+    firewall_myservices="ssh http https sftp smtp"
     firewall_allowservices="any"
     firewall_logdeny="YES"  
     ```
@@ -285,6 +285,8 @@ I choose:
     # Firewall restrictions
     net.inet.ip.fw.verbose_limit=5 
     ```
+
+* Restart service: `sudo service ipfw restart`
 
 ### Setup [Timezone](https://www.digitalocean.com/community/tutorials/recommended-steps-for-new-freebsd-10-1-servers)
 
