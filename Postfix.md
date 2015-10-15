@@ -95,13 +95,10 @@ VERP envelope return addresses and others.
 
 * Configure postfix to send-only mail server by editing _/usr/local/etc/postfix/main.cf_:
 
-    * Ideas taken from [rdls.net](http://rdls.net/af/replace-sendmail-with-postfix/) and [Digital Ocean community](https://www.digitalocean.com/community/tutorials/how-to-install-and-configure-postfix-as-a-send-only-smtp-server-on-ubuntu-14-04)
+    * Ideas taken from [Digital Ocean community](https://www.digitalocean.com/community/tutorials/how-to-install-and-configure-postfix-as-a-send-only-smtp-server-on-ubuntu-14-04)
 
     ```bash
-    myorigin = $mydomain
     inet_interfaces = loopback-only
-    relayhost = $mydomain
-    mydestination = 
     ```
 
 * Setup system mail forward by setting an external mail address for _root_ user in _/etc/aliases_
