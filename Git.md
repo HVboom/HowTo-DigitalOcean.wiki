@@ -61,7 +61,7 @@ handle everything from small to very large projects with speed and efficiency.
     # -d = <home directory> (optional) - default: /home/<user name>
     # -c = <comment> (optional)
     # -s = <login shell>: must be defined in _/etc/shells_
-    # -k = <directory of skeleton dot files>: use _/dev/null_ to not create any dot files
+    # -k = <directory of skeleton dot files>: use _/var/empty_ to not create any dot files
     # -h - = <disable password based login>
     # -w yes = <password is the same as the user name>
     #sudo pw useradd -n git -m -k /var/empty -c GitLab -s /usr/local/libexec/git-core/git-shell -h -
@@ -71,3 +71,24 @@ handle everything from small to very large projects with speed and efficiency.
     ```
 
 * All repositories can be maintained with [[GitLab]]
+
+* Secure _git_ user after successful [[GitLab]] installation
+
+    ```Bash
+    # restrict shell
+    chsh -s /usr/local/libexec/git-core/git-shell
+    # currently no interactive shell needed (see https://git-scm.com/docs/git-shell)
+    mkdir -p ~git/git-shell-commands
+    cat >~git/git-shell-commands/no-interactive-login <<\EOF
+    #!/bin/sh
+    printf '\n%s\n' "Hi $USER!"
+    printf '%s\n' "You've successfully authenticated, but I do not"
+    printf '%s\n\n' "provide interactive shell access."
+    exit 128
+    EOF
+    chmod +x ~git/git-shell-commands/no-interactive-login
+    # revoke login with a password
+    sudo pw usermod git -w no
+    # remove sudo access
+    sudo pw usermod git -g wheel
+    ```
