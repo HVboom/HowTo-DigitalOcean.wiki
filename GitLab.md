@@ -32,6 +32,7 @@
 ### Prerequisites
 
 * Installed software packages
+    * [[Postfix]]
     * [[Apache]] and [[Phusion Passenger]]
     * [[MySQL]] and [[phpMyAdmin]]
     * [[Git]]
@@ -43,7 +44,6 @@
 * Create a MySQL user for the _GitLab_ data base using phpMyAdmin interface
 
     [[images/phpMyAdmin_AddGitLabUser.png]]
-
 
 
 ### Clone [GitLab](https://gitlab.com/gitlab-org/gitlab-ce.git) branch 7-14-stable:
@@ -155,8 +155,6 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 7-14-stable gitlab
 
 6.  Mail (optional) - _/home/git/gitlab/config/initializers/smtp_settings.rb_:
 
-    > Attention: TODO - [[SMTP]] setup
-
     ```Ruby
     # To enable smtp email delivery for your GitLab instance do the following:
     # 1. Rename this file to smtp_settings.rb
@@ -171,14 +169,9 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 7-14-stable gitlab
       Gitlab::Application.config.action_mailer.delivery_method = :smtp
     
       ActionMailer::Base.smtp_settings = {
-        address: "mail.hvboom.net",
-        port: 456,
-        user_name: "smtp",
-        password: <secure password>,
-        domain: "gitlab.hvboom.net",
-        authentication: :login,
-        enable_starttls_auto: true,
-        openssl_verify_mode: 'peer' # See ActionMailer documentation for other possible options
+        address: "localhost",
+        port: 25,
+        domain: "Dev.HVboom.net"
       }
     end
     ```
@@ -495,10 +488,9 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
     * GitLab sidekiq: `cd /home/git/gitlab && bundle exec rake gitlab:sidekiq:check RAILS_ENV=production`
     * GitLab: `cd /home/git/gitlab && bundle exec rake gitlab:check RAILS_ENV=production`
 
+9. Secure _git_ user (see [[Git]])
 
 ## TODO
 
-* Setup _postfix_ as send only _SMTP_ substitution
-* Secure _git_ user
 * Setup HTTPS
 * Define _logrotate_ for GitLab and Phusion Passenger log files
