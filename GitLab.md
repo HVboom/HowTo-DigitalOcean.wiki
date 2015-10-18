@@ -46,12 +46,12 @@
     [[images/phpMyAdmin_AddGitLabUser.png]]
 
 
-### Clone [GitLab](https://gitlab.com/gitlab-org/gitlab-ce.git) branch 7-14-stable:
+### Clone [GitLab](https://gitlab.com/gitlab-org/gitlab-ce.git) branch 8-1-stable:
 
 ```Bash
 # Login as user git
 cd $HOME
-git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 7-14-stable gitlab
+git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-1-stable gitlab
 ```
 
 > **Attention**
@@ -63,7 +63,7 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 7-14-stable gitlab
 
 ### Prepare necessary configuration files
 
-1. GitLab - _/home/git/gitlab/config/gitlab.yml_:
+1. GitLab - _$HOME/gitlab/config/gitlab.yml_ - `cp $HOME/gitlab/config/gitlab.yml.example $HOME/gitlab/config/gitlab.yml`:
 
     ```Yaml
     ...
@@ -153,7 +153,7 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 7-14-stable gitlab
     git config --global core.autocrlf input
     ```
 
-6.  Mail (optional) - _/home/git/gitlab/config/initializers/smtp_settings.rb_:
+6.  Mail - _/home/git/gitlab/config/initializers/smtp_settings.rb_:
 
     ```Ruby
     # To enable smtp email delivery for your GitLab instance do the following:
@@ -171,7 +171,7 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 7-14-stable gitlab
       ActionMailer::Base.smtp_settings = {
         address: "localhost",
         port: 25,
-        domain: "Dev.HVboom.net"
+        domain: "HVboom.net"
       }
     end
     ```
@@ -197,13 +197,18 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
 1. Install the GEMs
 
     ```Bash
-    cd $HOME/gitlab
     # use newest GEM versions
-    mv Gemfile.lock _Gemfile.lock
-    gem install bundler
+    mv $HOME/gitlab/Gemfile.lock $HOME/gitlab/Gemfile.lock.orig
 
-    # I use MySQL (not PostgreSQL) and Phusion Passenger (not Unicorn)
-    bundle install --deployment --without development test kerberos postgres unicorn
+    # set bundler options (http://bundler.io/v1.3/man/bundle-config.1.html) using
+    #    MySQL (not PostgreSQL) and Phusion Passenger (not Unicorn)
+    echo '---'                                                        >> $HOME/gitlab/.bundle/config
+    echo 'BUNDLE_WITHOUT: development:test:kerberos:postgres:unicorn' >> $HOME/gitlab/.bundle/config
+
+    cd $HOME/gitlab      # probably start ruby and bundler installation, if .rvmrc exists
+    gem install bundler  # if not installed automatically
+
+    bundle install   # --without development test kerberos postgres unicorn - these options are already set in .bundle/config
     ```
 
 2. Install GitLab shell
@@ -212,7 +217,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
     bundle exec rake gitlab:shell:install REDIS_URL=unix:/var/run/redis/redis.sock RAILS_ENV=production
     ```
 
-    * Change GitLab url in the configuration: _/home/git/gitlab-shell/config.yml_
+    * Check shell configuration: _/home/git/gitlab-shell/config.yml_
 
         ```Yaml
         ---
@@ -248,19 +253,23 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
 
     ```Bash
     # Fix the access to the repositories
-    sudo chmod -R ug+rwX,o-rwx /home/git/repositories/
-    sudo chmod -R ug-s /home/git/repositories/
-    sudo find /home/git/repositories/ -type d -print0 | sudo xargs -0 chmod g+s
+    chmod -R ug+rwX,o-rwx $HOME/repositories/
+    chmod -R ug-s $HOME/repositories/
+    find $HOME/repositories/ -type d -print0 | xargs -0 chmod g+s
 
     # Fix the access to the satellites
-    chmod u=rwx,g=rx,o= /home/git/gitlab-satellites
+    chmod u=rwx,g=rx,o= $HOME/gitlab-satellites
 
     # Fix the access to the public directory, that Apache can serve the static files, e.g. the stylesheets etc.
-    chmod chmod o+x /home/git
-    chmod chmod o+x /home/git/gitlab
-    chmod chmod o+x /home/git/gitlab/public
-    chmod chmod o+x /home/git/gitlab/public/assets
-    chmod chmod -R o+rX /home/git/gitlab/public/assets/*
+    chmod o+x $HOME
+    chmod o+x $HOME/gitlab
+    chmod o+x $HOME/gitlab/public
+    chmod o+x $HOME/gitlab/public/assets
+    chmod -R o+rX $HOME/gitlab/public/assets/*
+
+    # create upload directory
+    mkdir -m 750 $HOME/gitlab/public/uploads
+    mkdir -m 755 $HOME/gitlab/public/uploads/tmp
     ```
 
 6. Configurate [Sidekiq](https://github.com/mperham/sidekiq/wiki)
@@ -420,7 +429,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
           ${_printf} 'Start %s service...\n' ${name} | tee -a ${sidekiq_log}
           sidekiq_execute "cd ${sidekiq_chdir} && ${_mkdir} -p $PID_PATH && $START_SIDEKIQ >> ${sidekiq_log} 2>&1 &"
         
-          sidekiq_status | tee -a ${sidekiq_log}
+          sidekiq_status
         }
         
         sidekiq_stop(){
@@ -429,7 +438,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
           ${_printf} 'Stop %s service...\n' ${name} | tee -a ${sidekiq_log}
           sidekiq_execute "cd ${sidekiq_chdir} && ${_mkdir} -p $PID_PATH && $STOP_SIDEKIQ >> ${sidekiq_log} 2>&1 &"
         
-          sidekiq_status | tee -a ${sidekiq_log}
+          sidekiq_status
         }
         
         sidekiq_restart(){
@@ -455,19 +464,29 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
           echo -n "Get process status "
           sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .;
           sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .;
+          sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .;
+          sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .;
           sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo .;
         
           sidekiq_check_if_running
         
           # checking if gitlab sidekiq service is running
           if [ ${__pid} -ne 0 ] && [ ${__status} -ne 0 ]; then
-            ${_printf} '%s service sidekiq is running with pid %s\n' ${name} ${__pid}
+            ${_printf} '%s service sidekiq is running with pid %s\n' ${name} ${__pid} | tee -a ${sidekiq_log}
           else
-            ${_printf} '%s service sidekiq is not running\n' ${name}
+            ${_printf} '%s service sidekiq is not running\n' ${name} | tee -a ${sidekiq_log}
           fi
         }
         
         PATH="${PATH}:/usr/local/bin"
+        if [ ! -e ${sidekiq_log} ]
+        then
+          # create log file writeable for root (owner) and git (group)
+          touch ${sidekiq_log}
+          chgrp git ${sidekiq_log}
+          chmod 660 ${sidekiq_log}
+        fi
+
         run_rc_command "$1"
         ```
 
@@ -485,8 +504,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
     * GitLab environment: `cd /home/git/gitlab && bundle exec rake gitlab:env:info RAILS_ENV=production`
     * GitLab application: `cd /home/git/gitlab && bundle exec rake gitlab:app:check RAILS_ENV=production`
         * Error on _init script_ can be ignored, because we use [[Phusion Passenger]] to run the application
-    * GitLab sidekiq: `cd /home/git/gitlab && bundle exec rake gitlab:sidekiq:check RAILS_ENV=production`
-    * GitLab: `cd /home/git/gitlab && bundle exec rake gitlab:check RAILS_ENV=production`
+    * GitLab sidekiq: `sudo service sidekiq status`
 
 9. Secure _git_ user (see [[Git]])
 
