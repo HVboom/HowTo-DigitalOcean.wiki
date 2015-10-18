@@ -147,9 +147,52 @@
     if [ $success ]
     then
       echo "Successful installation of RVM"
+      echo ''
+      echo ''
+ 
+      # amend .profile
+      touch "$HOME/.profile" >/dev/null 2>&1
+      if [ -w "$HOME/.profile" ]
+      then
+        echo 'export PATH="$PATH:$HOME/.rvm/bin" # Add RVM to PATH for scripting' >> $HOME/.profile
+        echo '' >> $HOME/.profile
+        echo '[[ -s "$HOME/.rvm/scripts/rvm" ]]        && source "$HOME/.rvm/scripts/rvm"        # Load RVM into a shell session *as a function*' >> $HOME/.profile
+        echo '[[ -s "$HOME/.rvm/scripts/completion" ]] && source "$HOME/.rvm/scripts/completion" # Enable completion of rvm commands'             >> $HOME/.profile
+ 
+        echo 'Following lines added to your .profile:'
+      else
+        echo 'Add following lines to your .profile to use RVM automatically:'
+      fi
+      echo ''
+      echo 'export PATH="$PATH:$HOME/.rvm/bin" # Add RVM to PATH for scripting'
+      echo '[[ -s "$HOME/.rvm/scripts/rvm" ]]        && source "$HOME/.rvm/scripts/rvm"        # Load RVM into a shell session *as a function*'
+      echo '[[ -r "$HOME/.rvm/scripts/completion" ]] && source "$HOME/.rvm/scripts/completion" # Enable completion of rvm commands'
+      echo ''
+      echo ''
+
+      # amend .rvmrc - see https://rvm.io/workflow/projects#rvm-configuration
+      touch "$HOME/.rvmrc" >/dev/null 2>&1
+      if [ -w "$HOME/.rvmrc" ]
+      then
+        echo 'rvm_install_on_use_flag=1      # Install the requested Ruby version automatically' >> $HOME/.rvmrc
+        echo 'rvm_project_rvmrc_default=1    # Fallback to the default ruby version'             >> $HOME/.rvmrc
+        echo 'rvm_autoinstall_bundler_flag=1 # Automatically use bundler, if a Gemfile is found' >> $HOME/.rvmrc
+
+        echo 'Following lines added to your .rvmrc:'
+      else
+        echo 'Add following lines to your .rvmrc to use RVM efficiently:'
+      fi
+      echo ''
+      echo 'rvm_install_on_use_flag=1      # Install the requested Ruby version automatically'
+      echo 'rvm_project_rvmrc_default=1    # Fallback to the default ruby version'
+      echo 'rvm_autoinstall_bundler_flag=1 # Automatically use bundler, if a Gemfile is found'
+      echo ''
+      echo ''
     else
-      echo "Error during installation of RVM"
+      echo "Error during installation of RVM - $success"
+      echo ''
+      echo ''
     fi
     ```
 
-* Link this script into your own _bin_ directory: `ln -s /usr/local/share/bin/setup_rvm $HOME/bin/setup_rvm`
+* Run the setup script: `/usr/local/share/bin/setup_rvm`
