@@ -136,7 +136,7 @@
     ## Install latest stable version of RVM
     
     cd $HOME
-    $HOME/bin/rvm-installer --verify-downloads --ignore-dotfiles stable
+    $HOME/bin/rvm-installer --verify-downloads 0 --ignore-dotfiles stable
     
     # source necessary RVM scripts into current shell environment
     source $HOME/.rvm/scripts/rvm
