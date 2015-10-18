@@ -73,7 +73,7 @@
         rvm-installer --verify-downloads --ignore-dotfiles stable
 
         # source necessary RVM scripts into current shell environment
-        source /home/freebsd/.rvm/scripts/rvm
+        source $HOME/.rvm/scripts/rvm
 
         # test installation
         type rvm | head -n 1
