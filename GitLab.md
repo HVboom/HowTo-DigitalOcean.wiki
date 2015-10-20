@@ -241,7 +241,22 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
         audit_usernames: false
         ```
 
-3. Install GitLab
+3. Adjust fixture for administrator user _$HOME/gitlab/db/fixtures/production/001_admin.rb_:
+
+    ```Yaml
+    ...
+    admin = User.create(
+      email: "GitLab@HVboom.net",
+      name: "GitLab",
+      username: 'root',
+      password: password,
+      password_expires_at: expire_time,
+      theme_id: Gitlab::Themes::APPLICATION_DEFAULT
+    )
+    ...
+    ```
+
+4. Install GitLab
 
     ```Bash
     bundle exec rake gitlab:setup RAILS_ENV=production GITLAB_ROOT_PASSWORD=<secure password>
@@ -249,13 +264,13 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
     # When done you see 'Administrator account created:'
     ```
 
-4. Compile assets
+5. Compile assets
 
     ```Bash
     bundle exec rake assets:precompile RAILS_ENV=production
     ```
 
-5. Adjust file and directory access rights
+6. Adjust file and directory access rights
 
     ```Bash
     # Fix the access to the repositories
@@ -278,7 +293,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
     mkdir -m 755 $HOME/gitlab/public/uploads/tmp
     ```
 
-6. Configurate [Sidekiq](https://github.com/mperham/sidekiq/wiki)
+7. Configurate [Sidekiq](https://github.com/mperham/sidekiq/wiki)
 
     * Create a start script _/usr/local/etc/rc.d/sidekiq_:
 
@@ -499,12 +514,12 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
     * Enable service on startup: `sudo sysrc sidekiq_enable=yes`
     * Start service: `sudo service sidekiq restart`
 
-7. Configurate Apache
+8. Configurate Apache
 
     * Activating a [virtual host](Apache#activate-gitlab) to serve the GitLab application, by creating a dedicated configuration file. (No direct manipulation of the Apache configuration)
     * Be sure to restart Apache `sudo service apache24 restart`
 
-8. Check setup
+9. Check setup
 
     * GitLab shell: `$HOME/gitlab-shell/bin/check` or `cd $HOME/gitlab && bundle exec rake gitlab:gitlab_shell:check RAILS_ENV=production`
     * GitLab environment: `cd $HOME/gitlab && bundle exec rake gitlab:env:info RAILS_ENV=production`
@@ -512,7 +527,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
         * Error on _init script_ can be ignored, because we use [[Phusion Passenger]] to run the application
     * GitLab sidekiq: `sudo service sidekiq status`
 
-9. Secure _git_ user (see [[Git]])
+10. Secure _git_ user (see [[Git]])
 
 ## TODO
 
