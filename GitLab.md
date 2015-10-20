@@ -46,12 +46,14 @@
     [[images/phpMyAdmin_AddGitLabUser.png]]
 
 
-### Clone [GitLab](https://gitlab.com/gitlab-org/gitlab-ce.git) branch 8-1-stable:
+### Login as _git_ user
+
+
+### Clone [GitLab](https://gitlab.com/gitlab-org/gitlab-ce.git) branch 8-0-stable:
 
 ```Bash
-# Login as user git
 cd $HOME
-git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-1-stable gitlab
+git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-0-stable gitlab
 ```
 
 > **Attention**
@@ -115,17 +117,17 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-1-stable gitlab
     ...
     ```
 
-2. Rack attack - _/home/git/gitlab/config/initializers/rack_attack.rb_
+2. Rack attack - _$HOME/gitlab/config/initializers/rack_attack.rb_
 
-    Defaults in the example file are fine: `cp rack_attack.rb.example rack_attack.rb`
+    Defaults in the example file are fine: `cp $HOME/gitlab/config/initializers/rack_attack.rb.example $HOME/gitlab/config/initializers/rack_attack.rb`
 
-3. Redis - _/home/git/gitlab/config/resque.yml_
+3. Redis - _$HOME/gitlab/config/resque.yml_
 
-    Defaults in the example file are fine: `cp resque.yml.example resque.yml`
+    Defaults in the example file are fine: `cp $HOME/gitlab/config/resque.yml.example $HOME/gitlab/config/resque.yml`
 
-4. MySQL - _/home/git/gitlab/config/database.yml_:
+4. MySQL - _$HOME/gitlab/config/database.yml_:
 
-    Use the provided example file as base: `cp database.yml.mysql database.yml`
+    Use the provided example file as base: `cp $HOME/gitlab/config/database.yml.mysql $HOME/gitlab/config/database.yml`
 
     ```Yaml
     #
@@ -153,7 +155,7 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-1-stable gitlab
     git config --global core.autocrlf input
     ```
 
-6.  Mail - _/home/git/gitlab/config/initializers/smtp_settings.rb_:
+6.  Mail - _$HOME/gitlab/config/initializers/smtp_settings.rb_:
 
     ```Ruby
     # To enable smtp email delivery for your GitLab instance do the following:
@@ -217,12 +219,12 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
     bundle exec rake gitlab:shell:install REDIS_URL=unix:/var/run/redis/redis.sock RAILS_ENV=production
     ```
 
-    * Check shell configuration: _/home/git/gitlab-shell/config.yml_
+    * Check shell configuration: _$HOME/gitlab-shell/config.yml_
 
         ```Yaml
         ---
         user: git
-        gitlab_url: http://gitlab.hvboom.net/
+        gitlab_url: http://GitLab.HVboom.net/
         http_settings:
           self_signed_cert: false
         repos_path: "/home/git/repositories/"
@@ -500,9 +502,9 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
 
 8. Check setup
 
-    * GitLab shell: `/home/git/gitlab-shell/bin/check` or `cd /home/git/gitlab && bundle exec rake gitlab:gitlab_shell:check RAILS_ENV=production`
-    * GitLab environment: `cd /home/git/gitlab && bundle exec rake gitlab:env:info RAILS_ENV=production`
-    * GitLab application: `cd /home/git/gitlab && bundle exec rake gitlab:app:check RAILS_ENV=production`
+    * GitLab shell: `$HOME/gitlab-shell/bin/check` or `cd $HOME/gitlab && bundle exec rake gitlab:gitlab_shell:check RAILS_ENV=production`
+    * GitLab environment: `cd $HOME/gitlab && bundle exec rake gitlab:env:info RAILS_ENV=production`
+    * GitLab application: `cd $HOME/gitlab && bundle exec rake gitlab:app:check RAILS_ENV=production`
         * Error on _init script_ can be ignored, because we use [[Phusion Passenger]] to run the application
     * GitLab sidekiq: `sudo service sidekiq status`
 
