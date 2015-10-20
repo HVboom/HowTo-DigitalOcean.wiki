@@ -155,7 +155,7 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-0-stable gitlab
     git config --global core.autocrlf input
     ```
 
-6.  Mail - _$HOME/gitlab/config/initializers/smtp_settings.rb_:
+6.  Mail - _$HOME/gitlab/config/initializers/smtp_settings.rb_ - `cp $HOME/gitlab/config/initializers/smtp_settings.rb.sample $HOME/gitlab/config/initializers/smtp_settings.rb`:
 
     ```Ruby
     # To enable smtp email delivery for your GitLab instance do the following:
@@ -207,6 +207,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
 
     # set bundler options (http://bundler.io/v1.3/man/bundle-config.1.html) using
     #    MySQL (not PostgreSQL) and Phusion Passenger (not Unicorn)
+    mkdir -p $HOME/gitlab/.bundle
     echo '---'                                                        >> $HOME/gitlab/.bundle/config
     echo 'BUNDLE_WITHOUT: development:test:kerberos:postgres:unicorn' >> $HOME/gitlab/.bundle/config
 
