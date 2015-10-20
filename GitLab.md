@@ -202,6 +202,9 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
     # use newest GEM versions
     mv $HOME/gitlab/Gemfile.lock $HOME/gitlab/Gemfile.lock.orig
 
+    # use newest RAILS version (20.10.2015 - 4.2.4)
+    vi $HOME/gitlab/Gemfile
+
     # set bundler options (http://bundler.io/v1.3/man/bundle-config.1.html) using
     #    MySQL (not PostgreSQL) and Phusion Passenger (not Unicorn)
     echo '---'                                                        >> $HOME/gitlab/.bundle/config
