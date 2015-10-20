@@ -529,6 +529,92 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
 
 10. Secure _git_ user (see [[Git]])
 
+
+## Trouble shooting
+
+### Create DB error
+
+  > ActiveRecord::StatementInvalid: Mysql2::Error: Specified key was too long; max key length is 767 bytes: CREATE  INDEX `index_audit_events_on_entity_id_and_entity_type` USING btree ON `audit_events` (`entity_id`, `entity_type`)
+
+**Cause**: This error occurs, because I use _utf8mb4_ character encoding for the MySQL data base (see [MySQL Charset Unicode Upgrading](http://dev.mysql.com/doc/refman/5.7/en/charset-unicode-upgrading.html))
+
+**Solution**: - not working in Rails 4.2.4 - Restrict the length of attribute _entity_type_ used for the index `add_index :audit_events, [:entity_id, :entity_type], length: {entity_type: 128}` in the migration file _$HOME/gitlab/db/migrate/20141118150935_add_audit_event.rb_ and the db schema _$HOME/gitlab/db/schema.rb_.
+
+**Solution**: Restrict the length of attribute _entity_type_ used for the index in the db schema file _$HOME/gitlab/db/schema.rb_.
+```SQL
+...
+execute "CREATE  INDEX `index_audit_events_on_entity_id_and_entity_type` USING btree ON `audit_events` (`entity_id`, `entity_type`(128))"
+execute "CREATE  INDEX `index_audit_events_on_type` USING btree ON `audit_events` (`type`(128))"
+...
+execute "CREATE  INDEX `index_ci_commits_on_project_id_and_sha` USING btree ON `ci_commits` (`project_id`, `sha`(128))"
+execute "CREATE  INDEX `index_ci_commits_on_sha` USING btree ON `ci_commits` (`sha`(128))"
+...
+execute "CREATE  INDEX `index_ci_sessions_on_session_id` USING btree ON `ci_sessions` (`session_id`(128))"
+...
+execute "CREATE UNIQUE INDEX `ci_taggings_idx` USING btree ON `ci_taggings` (`tag_id`, `taggable_id`, `taggable_type`(50), `context`(50), `tagger_id`, `tagger_type`(50))    "
+execute "CREATE INDEX `index_ci_taggings_on_taggable_id_and_taggable_type_and_context` USING btree ON `ci_taggings` (`taggable_id`, `taggable_type`(50), `context`(50))"
+...
+execute "CREATE UNIQUE INDEX `index_ci_tags_on_name` USING btree ON `ci_tags` (`name`(128))"
+...
+execute "CREATE UNIQUE INDEX `index_emails_on_email` USING btree ON `emails` (`email`(128))"
+...
+execute "CREATE INDEX `index_events_on_target_type` USING btree ON `events` (`target_type`(128))"
+...
+execute "CREATE INDEX `index_issues_on_title` USING btree ON `issues` (`title`(128))"
+...
+execute "CREATE INDEX `index_label_links_on_target_id_and_target_type` USING btree ON `label_links` (`target_id`, `target_type`(128))"
+...
+execute "CREATE UNIQUE INDEX `index_members_on_invite_token` USING btree ON `members` (`invite_token`(128))"
+execute "CREATE INDEX `index_members_on_source_type` USING btree ON `members` (`source_type`(128))"
+execute "CREATE INDEX `index_members_on_type` USING btree ON `members` (`type`(128))"
+...
+execute "CREATE INDEX `index_merge_requests_on_source_branch` USING btree ON `merge_requests` (`source_branch`(128))"
+execute "CREATE INDEX `index_merge_requests_on_target_branch` USING btree ON `merge_requests` (`target_branch`(128))"
+execute "CREATE INDEX `index_merge_requests_on_title` USING btree ON `merge_requests` (`title`(128))"
+...
+execute "CREATE UNIQUE INDEX `index_namespaces_on_name` USING btree ON `namespaces` (`name`(128))"
+execute "CREATE UNIQUE INDEX `index_namespaces_on_path` USING btree ON `namespaces` (`path`(128))"
+execute "CREATE INDEX `index_namespaces_on_type` USING btree ON `namespaces` (`type`(128))"
+...
+execute "CREATE INDEX `index_notes_on_commit_id` USING btree ON `notes` (`commit_id`(128))"
+execute "CREATE INDEX `index_notes_on_noteable_id_and_noteable_type` USING btree ON `notes` (`noteable_id`, `noteable_type`(128))"
+execute "CREATE INDEX `index_notes_on_noteable_type` USING btree ON `notes` (`noteable_type`(128))"
+execute "CREATE INDEX `index_notes_on_project_id_and_noteable_type` USING btree ON `notes` (`project_id`, `noteable_type`(128))"
+...
+execute "CREATE UNIQUE INDEX `index_oauth_access_grants_on_token` USING btree ON `oauth_access_grants` (`token`(128))"
+...
+execute "CREATE UNIQUE INDEX `index_oauth_access_tokens_on_refresh_token` USING btree ON `oauth_access_tokens` (`refresh_token`(128))"
+execute "CREATE UNIQUE INDEX `index_oauth_access_tokens_on_token` USING btree ON `oauth_access_tokens` (`token`(128))"
+...
+execute "CREATE INDEX `index_oauth_applications_on_owner_id_and_owner_type` USING btree ON `oauth_applications` (`owner_id`, `owner_type`(128))"
+execute "CREATE INDEX `index_oauth_applications_on_uid` USING btree ON `oauth_applications` (`uid`(128))"
+...
+execute "CREATE INDEX `index_sent_notifications_on_reply_key` USING btree ON `sent_notifications` (`reply_key`(128))"
+...
+execute "CREATE UNIQUE INDEX `subscriptions_user_id_and_ref_fields` USING btree ON `subscriptions` (`subscribable_id`, `subscribable_type`(128), `user_id`)"
+...
+execute "CREATE UNIQUE INDEX `taggings_idx` USING btree ON `taggings` (`tag_id`, `taggable_id`, `taggable_type`(50), `context`(50), `tagger_id`, `tagger_type`(50))"
+execute "CREATE INDEX `index_taggings_on_taggable_id_and_taggable_type_and_context` USING btree ON `taggings` (`taggable_id`, `taggable_type`(50), `context`(50))"
+...
+execute "CREATE UNIQUE INDEX `index_tags_on_name` USING btree ON `tags` (`name`(128))"
+...
+execute "CREATE UNIQUE INDEX `index_users_on_authentication_token` USING btree ON `users` (`authentication_token`(128))"
+execute "CREATE UNIQUE INDEX `index_users_on_confirmation_token` USING btree ON `users` (`confirmation_token`(128))"
+execute "CREATE UNIQUE INDEX `index_users_on_email` USING btree ON `users` (`email`(128))"
+execute "CREATE INDEX `index_users_on_name` USING btree ON `users` (`name`(128))"
+execute "CREATE UNIQUE INDEX `index_users_on_reset_password_token` USING btree ON `users` (`reset_password_token`(128))"
+execute "CREATE INDEX `index_users_on_username` USING btree ON `users` (`username`(128))"
+```
+
+### Seed DB error
+
+    > ActiveRecord::RecordInvalid: Validation failed: State is invalid
+
+**Cause**: Gem _state_machine_ does not work with Rails 4.2.4
+
+**Solution**: Change fixture to set the _state_ attribute - `state: :active`
+
+
 ## TODO
 
 * Setup HTTPS
