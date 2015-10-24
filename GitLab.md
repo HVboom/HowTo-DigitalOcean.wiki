@@ -340,16 +340,16 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
         
         required_dirs="${sidekiq_chdir}"
         
-        _grep=`command -v grep 2>&1 >/dev/null && command -v grep`
-        _pgrep=`command -v pgrep 2>&1 >/dev/null && command -v pgrep`
-        _ps=`command -v ps 2>&1 >/dev/null && command -v ps`
-        _wc=`command -v wc 2>&1 >/dev/null && command -v wc`
-        _printf=`command -v printf 2>&1 >/dev/null && command -v printf`
-        _mkdir=`command -v mkdir 2>&1 >/dev/null && command -v mkdir`
+        _grep=`command -v grep >/dev/null 2>&1 && command -v grep`
+        _pgrep=`command -v pgrep >/dev/null 2>&1 && command -v pgrep`
+        _ps=`command -v ps >/dev/null 2>&1 && command -v ps`
+        _wc=`command -v wc >/dev/null 2>&1 && command -v wc`
+        _printf=`command -v printf >/dev/null 2>&1 && command -v printf`
+        _mkdir=`command -v mkdir >/dev/null 2>&1 && command -v mkdir`
         
         # _bundle=/usr/local/bin/bundle
         # _bundle=/home/git/.rvm/gems/ruby-2.2.1/bin/bundle
-        _bundle=`su - git -c "command -v bundle 2>&1 >/dev/null && command -v bundle"`
+        _bundle=`su - git -c "cd ${sidekiq_chdir} >/dev/null 2>&1 && command -v bundle >/dev/null 2>&1 && command -v bundle"`
         
         PID_PATH="${sidekiq_chdir}/tmp/pids"
         pidfile="${PID_PATH}/${name}.pid"
@@ -370,7 +370,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
         
         
         sidekiq_findbundler(){
-          _bundle=sidekiq_execute "command -v bundle 2>&1 >/dev/null && command -v bundle"
+          _bundle=sidekiq_execute "cd ${sidekiq_chdir} >/dev/null 2>&1 command -v bundle >/dev/null 2>&1 && command -v bundle"
         
           if [ x"${_bundle}" = x ]; then
             $_printf 'Unable to find %s command' 'bundle'
@@ -441,7 +441,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
           sidekiq_prestart_check
         
           ${_printf} 'Start %s service...\n' ${name} | tee -a ${sidekiq_log}
-          sidekiq_execute "cd ${sidekiq_chdir} && ${_mkdir} -p $PID_PATH && $START_SIDEKIQ >> ${sidekiq_log} 2>&1 &"
+          sidekiq_execute "cd ${sidekiq_chdir} >/dev/null 2>&1 && ${_mkdir} -p $PID_PATH && $START_SIDEKIQ >> ${sidekiq_log} 2>&1 &"
         
           sidekiq_status
         }
@@ -450,7 +450,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
           sidekiq_prestop_check
         
           ${_printf} 'Stop %s service...\n' ${name} | tee -a ${sidekiq_log}
-          sidekiq_execute "cd ${sidekiq_chdir} && ${_mkdir} -p $PID_PATH && $STOP_SIDEKIQ >> ${sidekiq_log} 2>&1 &"
+          sidekiq_execute "cd ${sidekiq_chdir} >/dev/null 2>&1 && ${_mkdir} -p $PID_PATH && $STOP_SIDEKIQ >> ${sidekiq_log} 2>&1 &"
         
           sidekiq_status
         }
@@ -458,7 +458,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
         sidekiq_restart(){
           sidekiq_check_if_root
         
-          cd ${sidekiq_chdir}
+          cd ${sidekiq_chdir} >/dev/null 2>&1
           ${_printf} 'Restarting %s service...\n' ${name}
         
           sidekiq_check_if_running
