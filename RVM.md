@@ -154,8 +154,16 @@
       touch "$HOME/.profile" >/dev/null 2>&1
       if [ -w "$HOME/.profile" ]
       then
-        echo 'export PATH="$PATH:$HOME/.rvm/bin" # Add RVM to PATH for scripting' >> $HOME/.profile
-        echo '' >> $HOME/.profile
+        echo 'if [ `echo "$PATH" | grep -c "/usr/local/bin"` == 0 ]'                 >> $HOME/.profile
+        echo 'then'                                                                  >> $HOME/.profile
+        echo '  export PATH="$PATH:/usr/local//bin" # Add standard commands to PATH' >> $HOME/.profile
+        echo 'fi'                                                                    >> $HOME/.profile
+        echo ''                                                                      >> $HOME/.profile
+        echo 'if [ `echo "$PATH" | grep -c "$HOME/.rvm//bin"` == 0 ]'                >> $HOME/.profile
+        echo 'then'                                                                  >> $HOME/.profile
+        echo '  export PATH="$PATH:$HOME/.rvm/bin" # Add RVM to PATH for scripting'  >> $HOME/.profile
+        echo 'fi'                                                                    >> $HOME/.profile
+        echo ''                                                                      >> $HOME/.profile
         echo '[[ -s "$HOME/.rvm/scripts/rvm" ]]        && source "$HOME/.rvm/scripts/rvm"        # Load RVM into a shell session *as a function*' >> $HOME/.profile
         echo '[[ -s "$HOME/.rvm/scripts/completion" ]] && source "$HOME/.rvm/scripts/completion" # Enable completion of rvm commands'             >> $HOME/.profile
  
@@ -164,7 +172,16 @@
         echo 'Add following lines to your .profile to use RVM automatically:'
       fi
       echo ''
-      echo 'export PATH="$PATH:$HOME/.rvm/bin" # Add RVM to PATH for scripting'
+      echo 'if [ `echo "$PATH" | grep -c "/usr/local/bin"` == 0 ]'                 
+      echo 'then'                                                                  
+      echo '  export PATH="$PATH:/usr/local//bin" # Add standard commands to PATH' 
+      echo 'fi'                                                                    
+      echo ''                                                                      
+      echo 'if [ `echo "$PATH" | grep -c "$HOME/.rvm//bin"` == 0 ]'                
+      echo 'then'                                                                  
+      echo '  export PATH="$PATH:$HOME/.rvm/bin" # Add RVM to PATH for scripting'  
+      echo 'fi'                                                                    
+      echo ''                                                                      
       echo '[[ -s "$HOME/.rvm/scripts/rvm" ]]        && source "$HOME/.rvm/scripts/rvm"        # Load RVM into a shell session *as a function*'
       echo '[[ -r "$HOME/.rvm/scripts/completion" ]] && source "$HOME/.rvm/scripts/completion" # Enable completion of rvm commands'
       echo ''
