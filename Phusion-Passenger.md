@@ -35,7 +35,7 @@ for Ruby, Python, Node.js, Meteor
         > Fetching version metadata from https://rubygems.org/..
         > Resolving dependencies...
         > Installing rack 1.6.4
-        > Installing passenger 5.0.15 with native extensions
+        > Installing passenger 5.0.16 with native extensions
         > Bundle complete! 1 Gemfile dependency, 4 gems now installed.
         > Use `bundle show [gemname]` to see where a bundled gem is installed.
         ```
@@ -46,7 +46,7 @@ for Ruby, Python, Node.js, Meteor
 
     ```Bash
     # enable the user running the Apache service to access the Passenger files
-    chmod o+x "$HOME/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.15"
+    chmod -R o+X "$HOME/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.20"
     chmod o+x "$HOME/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems"
     chmod o+x "$HOME/.rvm/gems/ruby-2.2.1@PhusionPassenger"
     chmod o+x "$HOME/.rvm/gems"
@@ -56,7 +56,6 @@ for Ruby, Python, Node.js, Meteor
     # compile Apache module
     passenger-install-apache2-module  --languages ruby,nodejs
 
-    
     > ...
     
     > --------------------------------------------
@@ -69,15 +68,25 @@ for Ruby, Python, Node.js, Meteor
     >  * Checking whether the Passenger module is correctly configured in Apache... ✓
     > 
     > Everything looks good. :-)
+
+    chmod -R o+X "$HOME/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.20"
     ```
 
 * Create an Apache configuration file _/usr/local/etc/apache24/modules.d/080_mod_passenger.conf_:
 
     ```Apacheconf
-    LoadModule passenger_module /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.15/buildout/apache2/mod_passenger.so
+    LoadModule passenger_module /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.20/buildout/apache2/mod_passenger.so
     <IfModule mod_passenger.c>
-      PassengerRoot /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.15
+      PassengerRoot /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.20
       PassengerDefaultRuby /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/wrappers/ruby
+
+      # Simple debug option - normally disabled
+      PassengerFriendlyErrorPages on    
+
+      # Log level from 0 (crit) - 7 (debug 3)
+      PassengerLogLevel 5
+      # Use own log file
+      PassengerLogFile /var/log/passenger.log
     </IfModule>
     ```
 
