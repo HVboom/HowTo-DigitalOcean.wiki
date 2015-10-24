@@ -49,18 +49,12 @@
 ### Login as _git_ user
 
 
-### Clone [GitLab](https://gitlab.com/gitlab-org/gitlab-ce.git) branch 8-0-stable:
+### Clone [GitLab](https://gitlab.com/gitlab-org/gitlab-ce.git) branch 8-1-stable:
 
 ```Bash
 cd $HOME
-git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-0-stable gitlab
+git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-1-stable gitlab
 ```
-
-> **Attention**
-
-> Change ruby version before you enter the _gitlab_ directory. Otherwise the version 2.1.6 will be installed automatically!
-
-> `vi $HOME/gitlab/.ruby-version`
 
 
 ### Prepare necessary configuration files
@@ -127,6 +121,8 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-0-stable gitlab
 
 4. MySQL - _$HOME/gitlab/config/database.yml_:
 
+    > Do not use an _utf8mb4_ encoding, because of the 767 character restriction for index length on [MySQL - InnoDB ](http://dev.mysql.com/doc/refman/5.7/en/innodb-restrictions.html) tables
+
     Use the provided example file as base: `cp $HOME/gitlab/config/database.yml.mysql $HOME/gitlab/config/database.yml`
 
     ```Yaml
@@ -135,8 +131,8 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-0-stable gitlab
     #
     production:
       adapter: mysql2
-      encoding: utf8mb4
-      collation: utf8mb4_unicode_ci
+      encoding: utf8
+      collation: utf8_unicode_ci
       reconnect: false
       database: GitLab
       pool: 10
@@ -199,17 +195,14 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
 1. Install the GEMs
 
     ```Bash
-    # use newest GEM versions
-    mv $HOME/gitlab/Gemfile.lock $HOME/gitlab/Gemfile.lock.orig
-
-    # use newest RAILS version (20.10.2015 - 4.2.4)
-    vi $HOME/gitlab/Gemfile
-
     # set bundler options (http://bundler.io/v1.3/man/bundle-config.1.html) using
     #    MySQL (not PostgreSQL) and Phusion Passenger (not Unicorn)
-    mkdir -p $HOME/gitlab/.bundle
-    echo '---'                                                        >> $HOME/gitlab/.bundle/config
-    echo 'BUNDLE_WITHOUT: development:test:kerberos:postgres:unicorn' >> $HOME/gitlab/.bundle/config
+    mkdir -p $HOME/gitlab/.bundle && touch $HOME/gitlab/.bundle/config
+    echo "---"                                                        >> $HOME/gitlab/.bundle/config
+    echo "BUNDLE_WITHOUT: development:test:kerberos:postgres:unicorn" >> $HOME/gitlab/.bundle/config
+    echo "BUNDLE_FROZEN: '1'"                                         >> $HOME/gitlab/.bundle/config
+    echo "BUNDLE_PATH: vendor/bundle"                                 >> $HOME/gitlab/.bundle/config
+    echo "BUNDLE_DISABLE_SHARED_GEMS: '1'"                            >> $HOME/gitlab/.bundle/config
 
     cd $HOME/gitlab      # probably start ruby and bundler installation, if .rvmrc exists
     gem install bundler  # if not installed automatically
