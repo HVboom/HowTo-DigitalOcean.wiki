@@ -35,7 +35,7 @@ for Ruby, Python, Node.js, Meteor
         > Fetching version metadata from https://rubygems.org/..
         > Resolving dependencies...
         > Installing rack 1.6.4
-        > Installing passenger 5.0.16 with native extensions
+        > Installing passenger 5.0.21 with native extensions
         > Bundle complete! 1 Gemfile dependency, 4 gems now installed.
         > Use `bundle show [gemname]` to see where a bundled gem is installed.
         ```
@@ -46,7 +46,7 @@ for Ruby, Python, Node.js, Meteor
 
     ```Bash
     # enable the user running the Apache service to access the Passenger files
-    chmod -R o+X "$HOME/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.20"
+    chmod -R o+X "$HOME/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.21"
     chmod o+x "$HOME/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems"
     chmod o+x "$HOME/.rvm/gems/ruby-2.2.1@PhusionPassenger"
     chmod o+x "$HOME/.rvm/gems"
@@ -69,24 +69,26 @@ for Ruby, Python, Node.js, Meteor
     > 
     > Everything looks good. :-)
 
-    chmod -R o+X "$HOME/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.20"
+    # because user _www_ and _git_ uses executables and files the permission need to be not so strict.
+    sudo chmod -R o+X "$HOME/.rvm/gems/ruby-2.2.1@PhusionPassenger"
     ```
 
 * Create an Apache configuration file _/usr/local/etc/apache24/modules.d/080_mod_passenger.conf_:
 
     ```Apacheconf
-    LoadModule passenger_module /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.20/buildout/apache2/mod_passenger.so
+    LoadModule passenger_module /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.21/buildout/apache2/mod_passenger.so
     <IfModule mod_passenger.c>
-      PassengerRoot /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.20
-      PassengerDefaultRuby /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/wrappers/ruby
-
-      # Simple debug option - normally disabled
-      PassengerFriendlyErrorPages on    
-
+      # Write a debug file with warnings
+      # https://www.phusionpassenger.com/library/config/apache/reference/#logging-and-debugging-options
       # Log level from 0 (crit) - 7 (debug 3)
-      PassengerLogLevel 5
-      # Use own log file
-      PassengerLogFile /var/log/passenger.log
+      # PassengerLogLevel 2
+      # PassengerLogFile /var/log/passenger_debug.log
+
+      # Turn on extended error pages
+      # https://www.phusionpassenger.com/library/config/apache/reference/#passengerfriendlyerrorpages
+      # PassengerFriendlyErrorPages on
+
+      PassengerRoot /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.21
     </IfModule>
     ```
 
@@ -138,3 +140,28 @@ for Ruby, Python, Node.js, Meteor
     > 69022  70.4 MB  1.6 MB    PassengerAgent core
     > 69024  69.9 MB  0.6 MB    PassengerAgent ust-router
     ```
+
+
+## Troubleshooting
+
+### Passenger does not serve [[Rails]] applications anymore
+
+  > Forbidden
+
+  > You don't have permission to access / on this server.
+
+**Cause**: Apache 2.4.17 mod_autoindex incompatibility (see phusion/passenger#1642)
+
+**Solution**:
+
+1. Edit file _/home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.21/src/apache2_module/Hooks.cpp_ 
+
+    ```C++
+    1516       // fix for isse #1642 - see https://github.com/phusion/passenger/pull/1642
+    1517       // r->handler = "";
+    1518       r->handler = "passenger-skip-autoindex";
+    ```
+
+2. Recompile `passenger-install-apache2-module  --languages ruby,nodejs`
+
+3. Adjust file permissions: `sudo chmod -R o+X "$HOME/.rvm/gems/ruby-2.2.1@PhusionPassenger"`
