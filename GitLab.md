@@ -275,11 +275,10 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
     chmod u=rwx,g=rx,o= $HOME/gitlab-satellites
 
     # Fix the access to the public directory, that Apache can serve the static files, e.g. the stylesheets etc.
-    chmod o+x $HOME
-    chmod o+x $HOME/gitlab
-    chmod o+x $HOME/gitlab/public
-    chmod o+x $HOME/gitlab/public/assets
-    chmod -R o+rX $HOME/gitlab/public/assets/*
+    chmod o+rX $HOME
+    chmod o+rX $HOME/gitlab
+    chmod o+r $HOME/gitlab/config.ru
+    chmod -R o+rX $HOME/gitlab/public
 
     # create upload directory
     mkdir -m 750 $HOME/gitlab/public/uploads
@@ -523,7 +522,39 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
 10. Secure _git_ user (see [[Git]])
 
 
-## Trouble shooting
+## Troubleshooting
+
+### Permission denied
+
+* Accessing web page _gitlab.hvboom.net_:
+
+  > Forbidden
+
+  > You don't have permission to access / on this server.
+
+* Apache log file _/var/log/http-error.log_:
+
+  > AH01276: Cannot serve directory /home/git/gitlab/public/: No matching DirectoryIndex (none) found, and server-generated directory index forbidden by Options directive
+
+**Cause**: [[Phusion Passenger]] is not able to read file _$HOME/gitlab/config.ru_ and therefore do not switch the user to run the [[Rails]] application as user _git_
+
+**Solution**:
+
+1. Change permission to allow user _www_ to access _$HOME/gitlab/config.ru_:
+
+```Bash
+chmod o+rX $HOME $HOME/gitlab $HOME/gitlab/config.ru
+```
+
+2. If you still get the permission denied error, you can test the accessibility by linking the file into the public directory
+
+```Bash
+ln -s $HOME/gitlab/config.ru $HOME/gitlab/public/index.html
+```
+
+If you do see the content of the _config.ru_ file in your browser, than the permissions are Ok. But there is currently an issue of an incompatibility between Apache 2.2.17 and Phusion Passenger 5.0.21 (see [Phusion Passenger](Phusion-Passenger#passenger-does-not-serve-rails-applications-anymore))
+
+
 
 ### Create DB error
 
@@ -533,7 +564,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
 
 **Solution**: - not working in Rails 4.2.4 - Restrict the length of attribute _entity_type_ used for the index `add_index :audit_events, [:entity_id, :entity_type], length: {entity_type: 128}` in the migration file _$HOME/gitlab/db/migrate/20141118150935_add_audit_event.rb_ and the db schema _$HOME/gitlab/db/schema.rb_.
 
-**Solution**: Restrict the length of attribute _entity_type_ used for the index in the db schema file _$HOME/gitlab/db/schema.rb_.
+**Solution**: If you want to stick to _utf8mb4_ character encoding - I personally skip this requirement. Restrict the length of attribute _entity_type_ used for the index in the db schema file _$HOME/gitlab/db/schema.rb_.
 ```SQL
 ...
 execute "CREATE  INDEX `index_audit_events_on_entity_id_and_entity_type` USING btree ON `audit_events` (`entity_id`, `entity_type`(128))"
