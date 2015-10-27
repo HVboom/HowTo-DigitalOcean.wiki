@@ -74,9 +74,13 @@ handle everything from small to very large projects with speed and efficiency.
 
 * Secure _git_ user after successful [[GitLab]] installation
 
+    >  Currently not possible to restrict the shell, because than the _.profile_ is not sourced
+       and therefore the _PATH_ environment variable does not have _/usr/local/bin_ included.
+       Without this the _bash_ shell is not found, which is necessary for _GitLab_ to run. 
+
     ```Bash
     # restrict shell
-    chsh -s /usr/local/libexec/git-core/git-shell
+    # chsh -s /usr/local/libexec/git-core/git-shell
     # currently no interactive shell needed (see https://git-scm.com/docs/git-shell)
     mkdir -p ~git/git-shell-commands
     cat >~git/git-shell-commands/no-interactive-login <<\EOF
