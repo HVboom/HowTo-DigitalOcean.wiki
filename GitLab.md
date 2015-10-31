@@ -239,7 +239,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
     ```Yaml
     ...
     admin = User.create(
-      email: "GitLab@HVboom.net",
+      email: "GitLab@HVboom.ch",
       name: "GitLab",
       username: 'root',
       password: password,
@@ -335,7 +335,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
         : ${sidekiq_group:=git}
         : ${sidekiq_chdir:=/home/${sidekiq_user}/gitlab}
         : ${sidekiq_env:=production}
-        : ${sidekiq_log:=${sidekiq_chdir}/log/${name}.log}
+        : ${sidekiq_log:=/var/log/${name}.log}
         
         required_dirs="${sidekiq_chdir}"
         
@@ -440,7 +440,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
           sidekiq_prestart_check
         
           ${_printf} 'Start %s service...\n' ${name} | tee -a ${sidekiq_log}
-          sidekiq_execute "cd ${sidekiq_chdir} >/dev/null 2>&1 && ${_mkdir} -p $PID_PATH && $START_SIDEKIQ >> ${sidekiq_log} 2>&1 &"
+          sidekiq_execute "cd ${sidekiq_chdir} >/dev/null 2>&1 && ${_mkdir} -p $PID_PATH && $START_SIDEKIQ &"
         
           sidekiq_status
         }
@@ -449,7 +449,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
           sidekiq_prestop_check
         
           ${_printf} 'Stop %s service...\n' ${name} | tee -a ${sidekiq_log}
-          sidekiq_execute "cd ${sidekiq_chdir} >/dev/null 2>&1 && ${_mkdir} -p $PID_PATH && $STOP_SIDEKIQ >> ${sidekiq_log} 2>&1 &"
+          sidekiq_execute "cd ${sidekiq_chdir} >/dev/null 2>&1 && ${_mkdir} -p $PID_PATH && $STOP_SIDEKIQ &"
         
           sidekiq_status
         }
@@ -458,7 +458,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
           sidekiq_check_if_root
         
           cd ${sidekiq_chdir} >/dev/null 2>&1
-          ${_printf} 'Restarting %s service...\n' ${name}
+          ${_printf} 'Restarting %s service...\n' ${name} | tee -a ${sidekiq_log}
         
           sidekiq_check_if_running
         
@@ -469,12 +469,13 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
         
           # start services normally
           sidekiq_start
-          ${_printf} 'Service %s restarted.\n' ${name}
+          ${_printf} 'Service %s restarted.\n' ${name} | tee -a ${sidekiq_log}
         }
         
         sidekiq_status(){
           # wait to be sure services have enough time to start or stop
           echo -n "Get process status "
+          sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .;
           sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .;
           sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .;
           sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .; sleep 1; echo -n .;
@@ -492,14 +493,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
         }
         
         PATH="${PATH}:/usr/local/bin"
-        if [ ! -e ${sidekiq_log} ]
-        then
-          # create log file writeable for root (owner) and git (group)
-          touch ${sidekiq_log}
-          chgrp git ${sidekiq_log}
-          chmod 660 ${sidekiq_log}
-        fi
-
+        
         run_rc_command "$1"
         ```
 
@@ -542,17 +536,17 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
 
 1. Change permission to allow user _www_ to access _$HOME/gitlab/config.ru_:
 
-```Bash
-chmod o+rX $HOME $HOME/gitlab $HOME/gitlab/config.ru
-```
+    ```Bash
+    chmod o+rX $HOME $HOME/gitlab $HOME/gitlab/config.ru
+    ```
 
 2. If you still get the permission denied error, you can test the accessibility by linking the file into the public directory
 
-```Bash
-ln -s $HOME/gitlab/config.ru $HOME/gitlab/public/index.html
-```
+    ```Bash
+    ln -s $HOME/gitlab/config.ru $HOME/gitlab/public/index.html
+    ```
 
-If you do see the content of the _config.ru_ file in your browser, than the permissions are Ok. But there is currently an issue of an incompatibility between Apache 2.2.17 and Phusion Passenger 5.0.21 (see [Phusion Passenger](Phusion-Passenger#passenger-does-not-serve-rails-applications-anymore))
+    If you do see the content of the _config.ru_ file in your browser, than the permissions are Ok. But there is currently an issue of an incompatibility between Apache 2.2.17 and Phusion Passenger 5.0.21 (see [Phusion Passenger](Phusion-Passenger#passenger-does-not-serve-rails-applications-anymore))
 
 
 
@@ -562,77 +556,79 @@ If you do see the content of the _config.ru_ file in your browser, than the perm
 
 **Cause**: This error occurs, because I use _utf8mb4_ character encoding for the MySQL data base (see [MySQL Charset Unicode Upgrading](http://dev.mysql.com/doc/refman/5.7/en/charset-unicode-upgrading.html))
 
-**Solution**: - not working in Rails 4.2.4 - Restrict the length of attribute _entity_type_ used for the index `add_index :audit_events, [:entity_id, :entity_type], length: {entity_type: 128}` in the migration file _$HOME/gitlab/db/migrate/20141118150935_add_audit_event.rb_ and the db schema _$HOME/gitlab/db/schema.rb_.
+1. **Solution**: - **not working in Rails 4.2.4** - Restrict the length of attribute _entity_type_ used for the index `add_index :audit_events, [:entity_id, :entity_type], length: {entity_type: 128}` in the migration file _$HOME/gitlab/db/migrate/20141118150935_add_audit_event.rb_ and the db schema _$HOME/gitlab/db/schema.rb_.
 
-**Solution**: If you want to stick to _utf8mb4_ character encoding - I personally skip this requirement. Restrict the length of attribute _entity_type_ used for the index in the db schema file _$HOME/gitlab/db/schema.rb_.
-```SQL
-...
-execute "CREATE  INDEX `index_audit_events_on_entity_id_and_entity_type` USING btree ON `audit_events` (`entity_id`, `entity_type`(128))"
-execute "CREATE  INDEX `index_audit_events_on_type` USING btree ON `audit_events` (`type`(128))"
-...
-execute "CREATE  INDEX `index_ci_commits_on_project_id_and_sha` USING btree ON `ci_commits` (`project_id`, `sha`(128))"
-execute "CREATE  INDEX `index_ci_commits_on_sha` USING btree ON `ci_commits` (`sha`(128))"
-...
-execute "CREATE  INDEX `index_ci_sessions_on_session_id` USING btree ON `ci_sessions` (`session_id`(128))"
-...
-execute "CREATE UNIQUE INDEX `ci_taggings_idx` USING btree ON `ci_taggings` (`tag_id`, `taggable_id`, `taggable_type`(50), `context`(50), `tagger_id`, `tagger_type`(50))    "
-execute "CREATE INDEX `index_ci_taggings_on_taggable_id_and_taggable_type_and_context` USING btree ON `ci_taggings` (`taggable_id`, `taggable_type`(50), `context`(50))"
-...
-execute "CREATE UNIQUE INDEX `index_ci_tags_on_name` USING btree ON `ci_tags` (`name`(128))"
-...
-execute "CREATE UNIQUE INDEX `index_emails_on_email` USING btree ON `emails` (`email`(128))"
-...
-execute "CREATE INDEX `index_events_on_target_type` USING btree ON `events` (`target_type`(128))"
-...
-execute "CREATE INDEX `index_issues_on_title` USING btree ON `issues` (`title`(128))"
-...
-execute "CREATE INDEX `index_label_links_on_target_id_and_target_type` USING btree ON `label_links` (`target_id`, `target_type`(128))"
-...
-execute "CREATE UNIQUE INDEX `index_members_on_invite_token` USING btree ON `members` (`invite_token`(128))"
-execute "CREATE INDEX `index_members_on_source_type` USING btree ON `members` (`source_type`(128))"
-execute "CREATE INDEX `index_members_on_type` USING btree ON `members` (`type`(128))"
-...
-execute "CREATE INDEX `index_merge_requests_on_source_branch` USING btree ON `merge_requests` (`source_branch`(128))"
-execute "CREATE INDEX `index_merge_requests_on_target_branch` USING btree ON `merge_requests` (`target_branch`(128))"
-execute "CREATE INDEX `index_merge_requests_on_title` USING btree ON `merge_requests` (`title`(128))"
-...
-execute "CREATE UNIQUE INDEX `index_namespaces_on_name` USING btree ON `namespaces` (`name`(128))"
-execute "CREATE UNIQUE INDEX `index_namespaces_on_path` USING btree ON `namespaces` (`path`(128))"
-execute "CREATE INDEX `index_namespaces_on_type` USING btree ON `namespaces` (`type`(128))"
-...
-execute "CREATE INDEX `index_notes_on_commit_id` USING btree ON `notes` (`commit_id`(128))"
-execute "CREATE INDEX `index_notes_on_noteable_id_and_noteable_type` USING btree ON `notes` (`noteable_id`, `noteable_type`(128))"
-execute "CREATE INDEX `index_notes_on_noteable_type` USING btree ON `notes` (`noteable_type`(128))"
-execute "CREATE INDEX `index_notes_on_project_id_and_noteable_type` USING btree ON `notes` (`project_id`, `noteable_type`(128))"
-...
-execute "CREATE UNIQUE INDEX `index_oauth_access_grants_on_token` USING btree ON `oauth_access_grants` (`token`(128))"
-...
-execute "CREATE UNIQUE INDEX `index_oauth_access_tokens_on_refresh_token` USING btree ON `oauth_access_tokens` (`refresh_token`(128))"
-execute "CREATE UNIQUE INDEX `index_oauth_access_tokens_on_token` USING btree ON `oauth_access_tokens` (`token`(128))"
-...
-execute "CREATE INDEX `index_oauth_applications_on_owner_id_and_owner_type` USING btree ON `oauth_applications` (`owner_id`, `owner_type`(128))"
-execute "CREATE INDEX `index_oauth_applications_on_uid` USING btree ON `oauth_applications` (`uid`(128))"
-...
-execute "CREATE INDEX `index_sent_notifications_on_reply_key` USING btree ON `sent_notifications` (`reply_key`(128))"
-...
-execute "CREATE UNIQUE INDEX `subscriptions_user_id_and_ref_fields` USING btree ON `subscriptions` (`subscribable_id`, `subscribable_type`(128), `user_id`)"
-...
-execute "CREATE UNIQUE INDEX `taggings_idx` USING btree ON `taggings` (`tag_id`, `taggable_id`, `taggable_type`(50), `context`(50), `tagger_id`, `tagger_type`(50))"
-execute "CREATE INDEX `index_taggings_on_taggable_id_and_taggable_type_and_context` USING btree ON `taggings` (`taggable_id`, `taggable_type`(50), `context`(50))"
-...
-execute "CREATE UNIQUE INDEX `index_tags_on_name` USING btree ON `tags` (`name`(128))"
-...
-execute "CREATE UNIQUE INDEX `index_users_on_authentication_token` USING btree ON `users` (`authentication_token`(128))"
-execute "CREATE UNIQUE INDEX `index_users_on_confirmation_token` USING btree ON `users` (`confirmation_token`(128))"
-execute "CREATE UNIQUE INDEX `index_users_on_email` USING btree ON `users` (`email`(128))"
-execute "CREATE INDEX `index_users_on_name` USING btree ON `users` (`name`(128))"
-execute "CREATE UNIQUE INDEX `index_users_on_reset_password_token` USING btree ON `users` (`reset_password_token`(128))"
-execute "CREATE INDEX `index_users_on_username` USING btree ON `users` (`username`(128))"
-```
+2. **Solution**: If you want to stick to _utf8mb4_ character encoding - **I personally skip this requirement**. Restrict the length of attribute _entity_type_ used for the index in the db schema file _$HOME/gitlab/db/schema.rb_.
+
+    ```SQL
+    ...
+    execute "CREATE  INDEX `index_audit_events_on_entity_id_and_entity_type` USING btree ON `audit_events` (`entity_id`, `entity_type`(128))"
+    execute "CREATE  INDEX `index_audit_events_on_type` USING btree ON `audit_events` (`type`(128))"
+    ...
+    execute "CREATE  INDEX `index_ci_commits_on_project_id_and_sha` USING btree ON `ci_commits` (`project_id`, `sha`(128))"
+    execute "CREATE  INDEX `index_ci_commits_on_sha` USING btree ON `ci_commits` (`sha`(128))"
+    ...
+    execute "CREATE  INDEX `index_ci_sessions_on_session_id` USING btree ON `ci_sessions` (`session_id`(128))"
+    ...
+    execute "CREATE UNIQUE INDEX `ci_taggings_idx` USING btree ON `ci_taggings` (`tag_id`, `taggable_id`, `taggable_type`(50), `context`(50), `tagger_id`, `tagger_type`(50))    "
+    execute "CREATE INDEX `index_ci_taggings_on_taggable_id_and_taggable_type_and_context` USING btree ON `ci_taggings` (`taggable_id`, `taggable_type`(50), `context`(50))"
+    ...
+    execute "CREATE UNIQUE INDEX `index_ci_tags_on_name` USING btree ON `ci_tags` (`name`(128))"
+    ...
+    execute "CREATE UNIQUE INDEX `index_emails_on_email` USING btree ON `emails` (`email`(128))"
+    ...
+    execute "CREATE INDEX `index_events_on_target_type` USING btree ON `events` (`target_type`(128))"
+    ...
+    execute "CREATE INDEX `index_issues_on_title` USING btree ON `issues` (`title`(128))"
+    ...
+    execute "CREATE INDEX `index_label_links_on_target_id_and_target_type` USING btree ON `label_links` (`target_id`, `target_type`(128))"
+    ...
+    execute "CREATE UNIQUE INDEX `index_members_on_invite_token` USING btree ON `members` (`invite_token`(128))"
+    execute "CREATE INDEX `index_members_on_source_type` USING btree ON `members` (`source_type`(128))"
+    execute "CREATE INDEX `index_members_on_type` USING btree ON `members` (`type`(128))"
+    ...
+    execute "CREATE INDEX `index_merge_requests_on_source_branch` USING btree ON `merge_requests` (`source_branch`(128))"
+    execute "CREATE INDEX `index_merge_requests_on_target_branch` USING btree ON `merge_requests` (`target_branch`(128))"
+    execute "CREATE INDEX `index_merge_requests_on_title` USING btree ON `merge_requests` (`title`(128))"
+    ...
+    execute "CREATE UNIQUE INDEX `index_namespaces_on_name` USING btree ON `namespaces` (`name`(128))"
+    execute "CREATE UNIQUE INDEX `index_namespaces_on_path` USING btree ON `namespaces` (`path`(128))"
+    execute "CREATE INDEX `index_namespaces_on_type` USING btree ON `namespaces` (`type`(128))"
+    ...
+    execute "CREATE INDEX `index_notes_on_commit_id` USING btree ON `notes` (`commit_id`(128))"
+    execute "CREATE INDEX `index_notes_on_noteable_id_and_noteable_type` USING btree ON `notes` (`noteable_id`, `noteable_type`(128))"
+    execute "CREATE INDEX `index_notes_on_noteable_type` USING btree ON `notes` (`noteable_type`(128))"
+    execute "CREATE INDEX `index_notes_on_project_id_and_noteable_type` USING btree ON `notes` (`project_id`, `noteable_type`(128))"
+    ...
+    execute "CREATE UNIQUE INDEX `index_oauth_access_grants_on_token` USING btree ON `oauth_access_grants` (`token`(128))"
+    ...
+    execute "CREATE UNIQUE INDEX `index_oauth_access_tokens_on_refresh_token` USING btree ON `oauth_access_tokens` (`refresh_token`(128))"
+    execute "CREATE UNIQUE INDEX `index_oauth_access_tokens_on_token` USING btree ON `oauth_access_tokens` (`token`(128))"
+    ...
+    execute "CREATE INDEX `index_oauth_applications_on_owner_id_and_owner_type` USING btree ON `oauth_applications` (`owner_id`, `owner_type`(128))"
+    execute "CREATE INDEX `index_oauth_applications_on_uid` USING btree ON `oauth_applications` (`uid`(128))"
+    ...
+    execute "CREATE INDEX `index_sent_notifications_on_reply_key` USING btree ON `sent_notifications` (`reply_key`(128))"
+    ...
+    execute "CREATE UNIQUE INDEX `subscriptions_user_id_and_ref_fields` USING btree ON `subscriptions` (`subscribable_id`, `subscribable_type`(128), `user_id`)"
+    ...
+    execute "CREATE UNIQUE INDEX `taggings_idx` USING btree ON `taggings` (`tag_id`, `taggable_id`, `taggable_type`(50), `context`(50), `tagger_id`, `tagger_type`(50))"
+    execute "CREATE INDEX `index_taggings_on_taggable_id_and_taggable_type_and_context` USING btree ON `taggings` (`taggable_id`, `taggable_type`(50), `context`(50))"
+    ...
+    execute "CREATE UNIQUE INDEX `index_tags_on_name` USING btree ON `tags` (`name`(128))"
+    ...
+    execute "CREATE UNIQUE INDEX `index_users_on_authentication_token` USING btree ON `users` (`authentication_token`(128))"
+    execute "CREATE UNIQUE INDEX `index_users_on_confirmation_token` USING btree ON `users` (`confirmation_token`(128))"
+    execute "CREATE UNIQUE INDEX `index_users_on_email` USING btree ON `users` (`email`(128))"
+    execute "CREATE INDEX `index_users_on_name` USING btree ON `users` (`name`(128))"
+    execute "CREATE UNIQUE INDEX `index_users_on_reset_password_token` USING btree ON `users` (`reset_password_token`(128))"
+    execute "CREATE INDEX `index_users_on_username` USING btree ON `users` (`username`(128))"
+    ```
+    
 
 ### Seed DB error
 
-    > ActiveRecord::RecordInvalid: Validation failed: State is invalid
+> ActiveRecord::RecordInvalid: Validation failed: State is invalid
 
 **Cause**: Gem _state_machine_ does not work with Rails 4.2.4
 
