@@ -28,7 +28,7 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 
 * Defining a default configuration _/usr/local/etc/apache24/Includes/000_vhost_080_default.conf_ as a fallback
 
-    ```Apacheconf
+    ```ApacheConf
     <VirtualHost *:80>
       ServerName hvboom.net
       ServerAlias www.hvboom.net dev.hvboom.net
@@ -51,7 +51,7 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 
 * Create a new configuration file _/usr/local/etc/apache24/Includes/php.conf_
 
-    ```Apacheconf
+    ```ApacheConf
     <IfModule php5_module>
       #
       # DirectoryIndex: sets the file that Apache will serve if a directory
@@ -88,7 +88,7 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 
 * Create an Apache configuration file _/usr/local/etc/apache24/modules.d/080_mod_passenger.conf_:
 
-    ```Apacheconf
+    ```ApacheConf
     LoadModule passenger_module /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.16/buildout/apache2/mod_passenger.so
     <IfModule mod_passenger.c>
       # Write a debug file with warnings
@@ -122,9 +122,9 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 
     > Remark: This can be taken as an example for a [[Rails]] application served through [[Phusion Passenger]]
 
-    ```Apacheconf
+    ```ApacheConf
     <VirtualHost *:80>
-      ServerName gitlab.hvboom.net
+      ServerName GitLab.HVboom.net
       DocumentRoot "/home/git/gitlab/public"
       # Necessary to find used scripts like the "bash" shell
       PassengerLoadShellEnvvars on
@@ -141,6 +141,33 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 
         ```Bash
         sudo chmod o+r /usr/local/etc/apache24/Includes/020_vhost_080_gitlab.conf
+        ```
+
+* Restart Apache to use the new configuration files `sudo service apache24 restart`
+
+
+### Setup virtual host for phpMyAdmin
+
+* [[phpMyAdmin]] installation instructions
+
+* Create an Apache configuration file _/usr/local/etc/apache24/Includes/_030_vhost_080_phpmyadmin.conf_:
+
+    ```ApacheConf
+    <VirtualHost *:80>
+      ServerName phpMyAdmin.HVboom.net
+      DocumentRoot "/usr/local/www/apache24/data/admin/phpMyAdmin"
+
+      <Directory "/usr/local/www/apache24/data/admin/phpMyAdmin">
+        Require all granted
+        Options -MultiViews 
+      </Directory>
+    </VirtualHost>
+    ```
+
+    * ensure, that the _include_ file is readable by the apache process
+
+        ```Bash
+        sudo chmod o+r /usr/local/etc/apache24/Includes/030_vhost_080_phpmyadmin.conf
         ```
 
 * Restart Apache to use the new configuration files `sudo service apache24 restart`
