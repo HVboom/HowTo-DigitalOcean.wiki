@@ -271,7 +271,8 @@ I choose:
     firewall_enable="YES"
     firewall_quiet="YES"
     firewall_type="workstation"
-    firewall_myservices="ssh http https sftp smtp"
+    # 8080: default port for Tomcat
+    firewall_myservices="ssh http https sftp 8080"
     firewall_allowservices="any"
     firewall_logdeny="YES"  
     ```
@@ -314,55 +315,6 @@ I choose:
 
 below is all *old* stuff - needs to be updated to FreeBSD :-)
 
-* Add support for [Git](https://github.com/git/git) (see [Install Git](https://digitalocean.com/community/articles/how-to-install-git-on-a-centos-6-4-vps)) `sudo yum install git`
-    * Setup your Git name and email
-```Bash
-git config --global user.name "HVboom"
-git config --global user.email "GitHub@HVboom.ch"
-```
-* Setup [SSH keys](https://help.github.com/articles/generating-ssh-keys) with a passphrase to access your [GitHub](https://github.com) account
-```Bash
-ssh-keygen -t rsa -C "GitHub@HVboom.ch"
-# Test connection after copying the contents of the file $HOME/.ssh/id_rsa.pub to your GitHub account
-ssh -T git@github.com
-```
-* Add the development tools 
-```Bash
-sudo yum groupinstall 'Development Tools'
-sudo yum curl-devel httpd-devel wget
-```
-* Now we can compile [Node.js](http://lexsheehan.blogspot.ch/2013/03/how-to-install-nodejs-on-centos.html) necessary to use the rails asset pipeline
-    * The latest version is [node-v0.10.26.tar.gz](http://nodejs.org/download/)
-```Bash
-cd /usr/src
-sudo wget http://nodejs.org/dist/node-latest.tar.gz
-sudo tar zxvf node-latest.tar.gz
-cd node-v0.10.26  # change to whatever is the latest version
-sudo ./configure
-sudo make
-sudo make install
-node --version
-
-# because the PATH variable used when starting the Apache server does not contain /usr/local/bin do a symlink into /usr/bin
-cd /usr/bin
-sudo ln -s /usr/local/bin/node .
-```
-* Install developer package of [SQLite](http://www.sqlite.org) `sudo yum install sqlite-devel`
-* Setup [Apache](https://www.digitalocean.com/community/articles/how-to-setup-a-rails-4-app-with-apache-and-passenger-on-centos-6)
-```Bash
-# install Apache package
-sudo yum install httpd
-# start Apache on every reboot of your droplet
-sudo chkconfig httpd on
-# enable virtual hosts by un-commenting "NameVirtualHost *:80" near the bottom 
-sudo vi /etc/httpd/conf/httpd.conf
-# launch Apache
-sudo service https start
-
-# install Passenger
-gem install passenger
-
-```
 
 ## Setup Ruby-On-Rails
 * Install [RVM](https://rvm.io) `\curl -L https://get.rvm.io | bash -s stable --autolibs=enabled`
