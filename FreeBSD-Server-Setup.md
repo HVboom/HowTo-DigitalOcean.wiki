@@ -231,7 +231,7 @@ I choose:
     
     function start_agent {
       echo "Initialising new SSH agent..."
-      mkdir -p "${SSH_DIR}"
+      mkdir -p "${SSH_DIR}" && chmod 750 "${SSH_DIR}"
       /usr/bin/ssh-agent | sed 's/^echo/#echo/' > "${SSH_ENV}"
       chmod 600 "${SSH_ENV}"
       . "${SSH_ENV}" > /dev/null
