@@ -1,4 +1,4 @@
-# Create a new user account
+## Create a new user account
 
 > Man page [_pw(8)_](https://www.freebsd.org/cgi/man.cgi?query=pw&sektion=8)
 
@@ -19,27 +19,27 @@
 sudo pw useradd -n "<user name>" -G staff -m -c "Rails developer" -s /usr/local/bin/bash -w yes -p +0m
 ```
 
-# Setup SSH access
+## Setup SSH access
 
-## Generate SSH key for the new user
+### Generate SSH key for the new user
 
 ```Bash
 # login as user <user name>
 ssh-keygen -t rsa -C "<user email>"
 ```
 
-## Add public keys of all your remote machines to the file _$HOME/.ssh/authorized_keys_
+* Add public keys of all your remote machines to the file _$HOME/.ssh/authorized_keys_
 
 
-# Setup [Rails](Ruby-on-Rails) development environment
+## Setup [Rails](Ruby-on-Rails) development environment
 
-## Install [RVM](RVM#setup-script-to-install-rvm-into-a-users-home-directory)
+### Install [RVM](RVM#setup-script-to-install-rvm-into-a-users-home-directory)
 
 ```Bash
 /usr/local/share/bin/setup_rvm
 ```
 
-## Add user to [[GitLab]]
+### Add user to [[GitLab]]
 
 * Login as an administration user
 * Create a new user account: [GitLab](http://gitlab.hvboom.net/admin/users/new)
