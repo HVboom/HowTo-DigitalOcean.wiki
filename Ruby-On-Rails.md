@@ -50,6 +50,7 @@ prefs:
   :database: mysql
   :drop_database: yes
   :skip_seeds: yes
+  :rvmrc: false
   :templates: haml
   :tests: rspec
   :continuous_testing: guard
@@ -60,6 +61,7 @@ prefs:
   :fixtures: factory_girl
 
 gems:
+- "'rails_admin_pundit', :github => 'sudosu/rails_admin_pundit'"
 
 args:
   :skip_test_unit: yes
@@ -73,6 +75,9 @@ rails_apps_composer template $HOME/tmp/RailsAppTemplate.rb -d $HOME/tmp/RailsApp
 ```
 
 * Use the template to create a new Rails application
+
+> **ATTENTION**: currently the _default_ file does not produce the same result as manual setup using the same selections.
+
 
 > If prompted to define the _MySQL_ user, please answer the question. Otherwise you will not be prompted to enter the password.
 
@@ -91,5 +96,20 @@ gem install rails
 gem install rails_apps_composer
 
 # use the template file to create the application
-rails new . -m $HOME/tmp/RailsAppTemplate.rb 
+# rails new . -m $HOME/tmp/RailsAppTemplate.rb
+
+rails_apps_composer new .
 ```
+
+
+## Used features
+
+* Authentication: [Devise](https://github.com/plataformatec/devise) with [invitable module](https://github.com/scambra/devise_invitable)
+* Authorization: [Pundit](https://github.com/elabs/pundit)
+* Administration interface: [Rails Admin](https://github.com/sferik/rails_admin)
+* Web server: [[Phusion Passenger]]
+* Data base: [[MySQL]]
+* Frontend: [Bootstrap 3](https://github.com/twbs/bootstrap-sass) and [Simple Form](https://github.com/plataformatec/simple_form) with [Haml](http://haml.info) based templates
+* Integration testing: [Cucumber](https://github.com/cucumber/cucumber-rails)
+* Runtime environment: [Figaro](https://github.com/laserlemon/figaro)
+* Repository: [[Git]]
