@@ -7,7 +7,7 @@
 > * Each project can also have an issue tracker and a wiki
 > * Used by more than 100,000 organizations, GitLab is the most popular solution to manage Git repositories on-premises
 > * Completely free and open source (MIT Expat license)
-> * Powered by [Ruby on Rails](Rails)
+> * Powered by [[Ruby On Rails]]
 
 > :speech_balloon: copied from the _GitLab Community Edition_ page
 
@@ -107,6 +107,36 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-1-stable gitlab
         #
         # Ban an IP for one hour (3600s) after too many auth attempts
         bantime: 3600
+
+    ...
+    ```
+
+    a. *Optional* setup [GitHub](https://github.com/settings/developers) credentials to import repositories directly (see [GitHub integration](https://gitlab.com/gitlab-org/gitlab-ce/blob/master/doc/integration/github.md))
+
+    ```Yaml
+    ...
+
+    ## OmniAuth settings
+    omniauth:
+      # Allow login via Twitter, Google, etc. using OmniAuth providers
+      enabled: true
+ 
+    ...
+
+      providers:
+        # - { name: 'google_oauth2', 
+        #     label: 'Google',
+        #     app_id: 'YOUR_APP_ID', 
+        #     app_secret: 'YOUR_APP_SECRET',
+        #     args: { access_type: 'offline', approval_prompt: '' } }
+        # - { name: 'twitter', 
+        #     app_id: 'YOUR_APP_ID', 
+        #     app_secret: 'YOUR_APP_SECRET' }
+        - { name: 'github', 
+            label: 'GitHub',
+            app_id: '<Client ID>',
+            app_secret: '<Client Secret>',
+            args: { scope: 'user:email' } }
 
     ...
     ```
@@ -224,8 +254,8 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
         gitlab_url: http://GitLab.HVboom.net/
         http_settings:
           self_signed_cert: false
-        repos_path: "/home/git/repositories/"
-        auth_file: "/home/git/.ssh/authorized_keys"
+        repos_path: "/usr/home/git/repositories/"
+        auth_file: "/usr/home/git/.ssh/authorized_keys"
         redis:
           bin: "/usr/local/bin/redis-cli"
           namespace: resque:gitlab
