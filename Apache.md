@@ -120,8 +120,6 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 
 * Create an Apache configuration file _/usr/local/etc/apache24/Includes/020_vhost_080_gitlab.conf_:
 
-    > Remark: This can be taken as an example for a [[Rails]] application served through [[Phusion Passenger]]
-
     ```ApacheConf
     <VirtualHost *:80>
       ServerName GitLab.HVboom.net
@@ -150,7 +148,7 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 
 * [[phpMyAdmin]] installation instructions
 
-* Create an Apache configuration file _/usr/local/etc/apache24/Includes/_030_vhost_080_phpmyadmin.conf_:
+* Create an Apache configuration file _/usr/local/etc/apache24/Includes/030_vhost_080_phpmyadmin.conf_:
 
     ```ApacheConf
     <VirtualHost *:80>
@@ -171,6 +169,50 @@ threading, use of APR, native IPv6 and SSL support, and many more.
         ```
 
 * Restart Apache to use the new configuration files `sudo service apache24 restart`
+
+
+### Setup virtual host for user specific [[Ruby On Rails]] applications
+
+* Create an Apache configuration file _040_vhost_080_rails_dev.conf_:
+
+    > Remark: [Rails](Ruby On Rails) application served through [[Phusion Passenger]]
+
+    * The application has to be located in /home/*user*/RubyOnRails/*application*
+    * The URL to serve the application will be *user*.*application*.ror.HVboom.net
+
+    ```ApacheConf
+    LoadModule vhost_alias_module libexec/apache24/mod_vhost_alias.so
+
+    <VirtualHost *:80>
+      # Serve user specific rails applications in development mode
+      #
+      # The application has to be located in /home/<user>/RubyOnRails/<application>
+      # The URL to serve the application will be <user>.<application>.ror.HVboom.net
+      #
+      # ATTENTION: <user> and <application> have to be all lowercase
+
+      UseCanonicalName Off
+
+      # ServerName RailsAppTemplate.HVboom.net
+      ServerAlias *.ror.HVboom.net
+      VirtualDocumentRoot "/home/%1/RubyOnRails/%2/public"
+
+      PassengerAppEnv "development"
+      RailsBaseURI "/"
+      <Directory "/home/*/RubyOnRails/*/public">
+        Require all granted
+        Options -MultiViews 
+      </Directory>
+    </VirtualHost>
+    ```
+
+    * ensure, that the _include_ file is readable by the apache process
+
+        ```Bash
+        sudo chmod o+r /usr/local/etc/apache24/Includes/040_vhost_080_rails_dev.conf
+        ```
+
+    * Restart Apache to use the new configuration files `sudo service apache24 restart`
 
 
 ### Setup basic authentication for restricted areas
