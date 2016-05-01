@@ -1,6 +1,7 @@
 # List of installed software packages
 
 ## [[VIM]]
+## [[Postfix]]
 ## [[Apache]]
 ## [[PHP]]
 ## [[MySQL]]
