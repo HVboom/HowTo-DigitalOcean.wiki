@@ -84,10 +84,13 @@
     * Enhance your _$HOME/.profile_ to enable RVM automatically
 
         ```Bash
-        export PATH="$PATH:$HOME/.rvm/bin" # Add RVM to PATH for scripting
+        if [ -z $FIRST_RUN ]
+        then
+          export PATH="$PATH:$HOME/.rvm/bin" # Add RVM to PATH for scripting
         
-        [[ -s "$HOME/.rvm/scripts/rvm" ]] && source "$HOME/.rvm/scripts/rvm" # Load RVM into a shell session *as a function*
-        [[ -r "$rvm_path/scripts/completion" ]] && source "$rvm_path/scripts/completion" # Enable completion of rvm commands
+          [[ -s "$HOME/.rvm/scripts/rvm" ]] && source "$HOME/.rvm/scripts/rvm" # Load RVM into a shell session *as a function*
+          [[ -r "$rvm_path/scripts/completion" ]] && source "$rvm_path/scripts/completion" # Enable completion of ram commands
+        fi
         ```
 
         * Tip: I created a template file in _/usr/local/share/bash/.profile_ which is automatically copied, if such a file does not exists in the users home directory (see _/usr/local/share/bash/profile_)
