@@ -237,7 +237,7 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 
 * Create the credentials: `sudo htpasswd /usr/local/etc/apache24/.admin.htpasswd <username>`
 
-* Enable the _.htaccess_ feature for the directory you want to secure:
+* Enable the _.htaccess_ feature for the directory you want to secure _/usr/local/etc/apache24/Includes/admin.conf_:
 
     ```Apacheconf
     <Directory "/usr/local/www/apache24/data/admin">
@@ -249,4 +249,10 @@ threading, use of APR, native IPv6 and SSL support, and many more.
     </Directory>
     ```
 
-* Restart Apache to use the new configuration files `sudo service apache24 restart`
+    * ensure, that the _include_ file is readable by the apache process
+
+        ```Bash
+        sudo chmod o+r /usr/local/etc/apache24/Includes/admin.conf
+        ```
+
+    * Restart Apache to use the new configuration files `sudo service apache24 restart`
