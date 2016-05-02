@@ -36,3 +36,18 @@ you can do much more with PHP.
     sudo bash -c 'echo "<?php phpinfo(); ?>" >> /usr/local/www/apache24/data/admin/info.php'
     sudo chmod o+r /usr/local/www/apache24/data/admin/info.php
     ```
+
+### Install [Composer](https://getcomposer.org) to manage PHP package dependencies
+
+
+```Bash
+# install necessary PHP modules
+sudo pkg install php70-phar php70-hash
+
+# download and verify a setup script
+sudo php -r "readfile('https://getcomposer.org/installer');" > /tmp/composer-setup.php
+sudo php -r "chdir('/tmp'); if (hash_file('SHA384', 'composer-setup.php') === 'a52be7b8724e47499b039d53415953cc3d5b459b9d9c0308301f867921c19efc623b81dfef8fc2be194a5cf56945d223') { echo 'Installer verified'; } else { echo 'Installer corrupt'; unlink('composer-setup.php'); } echo PHP_EOL;"
+
+# install _/usr/local/bin/composer_ script
+sudo php composer-setup.php --install-dir=/usr/local/bin --filename=composer
+```
