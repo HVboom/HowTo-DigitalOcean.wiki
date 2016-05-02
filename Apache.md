@@ -52,7 +52,7 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 * Create a new configuration file _/usr/local/etc/apache24/Includes/php.conf_
 
     ```ApacheConf
-    <IfModule php5_module>
+    <IfModule php7_module>
       #
       # DirectoryIndex: sets the file that Apache will serve if a directory
       # is requested.
