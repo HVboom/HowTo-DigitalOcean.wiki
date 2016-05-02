@@ -32,7 +32,7 @@ you can do much more with PHP.
     # restart Apache
     sudo service apache24 restart
     # create the test file with content "<?php phpinfo(); ?>" & ensure it is readable
-    sudo vi /usr/local/www/apache24/data/info.php
-    sudo chmod o+r /usr/local/www/apache24/data/info.php
+    sudo touch /usr/local/www/apache24/data/admin/info.php
+    sudo bash -c 'echo "<?php phpinfo(); ?>" >> /usr/local/www/apache24/data/admin/info.php'
+    sudo chmod o+r /usr/local/www/apache24/data/admin/info.php
     ```
-
