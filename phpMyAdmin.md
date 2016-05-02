@@ -39,9 +39,27 @@
 
 ## Setup phpMyAdmin
 
-* Basic ideas take from Ubuntu setup [phpMyAdmin](https://www.digitalocean.com/community/tutorials/how-to-install-and-secure-phpmyadmin-on-ubuntu-12-04)
+* Basic ideas taken from Ubuntu setup [phpMyAdmin](https://www.digitalocean.com/community/tutorials/how-to-install-and-secure-phpmyadmin-on-ubuntu-12-04)
 
-* Install package `sudo pkg install phpMyAdmin`
+* Installation
+
+  * Variante 1: Install package
+
+    ```Bash
+    sudo pkg install phpMyAdmin
+    ```
+
+  * Variante 2: Install from [[Git]]
+
+    > Currently (02.05.2016) no package using PHP 7.0 exists
+
+    ```Bash
+    sudo mkdir -p /usr/local/www/phpMyAdmin
+    sudo chgrp www /usr/local/www/phpMyAdmin
+
+    sudo git clone https://github.com/phpmyadmin/phpmyadmin.git /usr/local/www/phpMyAdmin
+    sudo bash -c 'cd /usr/local/www/phpMyAdmin; composer update --no-dev'
+    ```
 
 * Secure installation by using an _admin_ section with [basic authentication](Apache#setup-basic-authentication-for-restricted-areas):
 
