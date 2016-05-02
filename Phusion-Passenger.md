@@ -11,12 +11,32 @@ for Ruby, Python, Node.js, Meteor
 
 ## Setup Phusion Passenger
 
-* As a precondition you need an up-to-date [[Ruby]] and [[Node.js]] installation to serve [[Rails]] applications.
+* As a precondition you need an up-to-date [[Ruby]] and [[Node.js]] installation to serve [[Rails | Ruby On Rails]] applications.
+
+* Use a dedicate user to manage the [[Apache]] module:
+
+    ```Bash
+    # -n = <user name>
+    # -g = <primary group> (optional) - default: creating a new group with the same name as the user
+    # -G = <list of secondary groups> (optional): group _wheel_ allows _sudo_ commands
+    # -m = create a home directory
+    # -d = <home directory> (optional) - default: /home/<user name>
+    # -c = <comment> (optional)
+    # -s = <login shell>: must be defined in _/etc/shells_
+    # -k = <directory of skeleton dot files>: use _/var/empty_ to not create any dot files
+    # -h - = <disable password based login>
+    # -w yes = <password is the same as the user name>
+
+    # We will start with a user allowed to _sudo_ to install the [[Apache]] module
+    sudo pw useradd -n passenger -g www -G wheel -m -k /var/empty -c Rails -s /usr/local/bin/bash -w yes
+    ```
+
+* Setup [[RVM]] environment: `/usr/local/share/bin/setup_rvm`
 
 * Install the _passenger_ gem by creating a specific _$HOME/PhusionPassenger/Gemfile_
 
     ```Ruby
-    #ruby=ruby-2.2.1
+    #ruby=ruby-2.3.0
     #ruby-gemset=PhusionPassenger
     #
     source 'https://rubygems.org'
@@ -28,31 +48,21 @@ for Ruby, Python, Node.js, Meteor
     * The way [[RVM]] is installed ensures, that the gem is automatically installed, if you go into the directory with `cd $HOME/PhusionPassenger`:
 
         ```Bash
-        > ruby-2.2.1 - #gemset created /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger
-        > ruby-2.2.1 - #generating PhusionPassenger wrappers..........
+        > ruby-2.3.0 - #gemset created /home/freebsd/.rvm/gems/ruby-2.3.0@PhusionPassenger
+        > ruby-2.3.0 - #generating PhusionPassenger wrappers..........
         > installing gem bundler --no-ri --no-rdoc.
         > Fetching gem metadata from https://rubygems.org/..........
         > Fetching version metadata from https://rubygems.org/..
         > Resolving dependencies...
         > Installing rack 1.6.4
-        > Installing passenger 5.0.21 with native extensions
+        > Installing passenger 5.0.28 with native extensions
         > Bundle complete! 1 Gemfile dependency, 4 gems now installed.
         > Use `bundle show [gemname]` to see where a bundled gem is installed.
         ```
 
 * Create the Apache module (see [Phusion Passenger instruction](https://www.phusionpassenger.com/library/walkthroughs/deploy/ruby/digital_ocean/apache/oss/rubygems_rvm/install_passenger.html))
 
-    > Enhancement: probably it would be better to have a dedicated user for this belonging to the _www_ group
-
     ```Bash
-    # enable the user running the Apache service to access the Passenger files
-    chmod -R o+X "$HOME/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.21"
-    chmod o+x "$HOME/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems"
-    chmod o+x "$HOME/.rvm/gems/ruby-2.2.1@PhusionPassenger"
-    chmod o+x "$HOME/.rvm/gems"
-    chmod o+x "$HOME/.rvm"
-    chmod o+x "$HOME/"
-
     # compile Apache module
     passenger-install-apache2-module  --languages ruby,nodejs
 
@@ -68,15 +78,12 @@ for Ruby, Python, Node.js, Meteor
     >  * Checking whether the Passenger module is correctly configured in Apache... ✓
     > 
     > Everything looks good. :-)
-
-    # because user _www_ and _git_ uses executables and files the permission need to be not so strict.
-    sudo chmod -R o+X "$HOME/.rvm/gems/ruby-2.2.1@PhusionPassenger"
     ```
 
 * Create an Apache configuration file _/usr/local/etc/apache24/modules.d/080_mod_passenger.conf_:
 
     ```Apacheconf
-    LoadModule passenger_module /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.21/buildout/apache2/mod_passenger.so
+    LoadModule passenger_module /home/freebsd/.rvm/gems/ruby-2.3.0@PhusionPassenger/gems/passenger-5.0.28/buildout/apache2/mod_passenger.so
     <IfModule mod_passenger.c>
       # Write a debug file with warnings
       # https://www.phusionpassenger.com/library/config/apache/reference/#logging-and-debugging-options
@@ -88,7 +95,7 @@ for Ruby, Python, Node.js, Meteor
       # https://www.phusionpassenger.com/library/config/apache/reference/#passengerfriendlyerrorpages
       # PassengerFriendlyErrorPages on
 
-      PassengerRoot /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.21
+      PassengerRoot /home/freebsd/.rvm/gems/ruby-2.3.0@PhusionPassenger/gems/passenger-5.0.28
     </IfModule>
     ```
 
@@ -115,7 +122,7 @@ for Ruby, Python, Node.js, Meteor
     ```Bash
     passenger-memory-stats
 
-    > Version: 5.0.15
+    > Version: 5.0.28
     > Date   : 2015-08-23 19:11:59 +0200
 
     > ---------- Apache processes -----------
@@ -144,7 +151,7 @@ for Ruby, Python, Node.js, Meteor
 
 ## Troubleshooting
 
-### Passenger does not serve [[Rails]] applications anymore
+### Passenger does not serve [[Rails | Ruby On Rails]] applications anymore
 
   > Forbidden
 
