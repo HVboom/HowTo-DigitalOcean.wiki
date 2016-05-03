@@ -55,7 +55,7 @@ for Ruby, Python, Node.js, Meteor
         > Fetching version metadata from https://rubygems.org/..
         > Resolving dependencies...
         > Installing rack 1.6.4
-        > Installing passenger 5.0.28 with native extensions
+        > Installing passenger 5.0.29 with native extensions
         > Bundle complete! 1 Gemfile dependency, 4 gems now installed.
         > Use `bundle show [gemname]` to see where a bundled gem is installed.
         ```
@@ -83,7 +83,7 @@ for Ruby, Python, Node.js, Meteor
 * Create an Apache configuration file _/usr/local/etc/apache24/modules.d/080_mod_passenger.conf_:
 
     ```Apacheconf
-    LoadModule passenger_module /home/freebsd/.rvm/gems/ruby-2.3.0@PhusionPassenger/gems/passenger-5.0.28/buildout/apache2/mod_passenger.so
+    LoadModule passenger_module /home/freebsd/.rvm/gems/ruby-2.3.0@PhusionPassenger/gems/passenger-5.0.29/buildout/apache2/mod_passenger.so
     <IfModule mod_passenger.c>
       # Write a debug file with warnings
       # https://www.phusionpassenger.com/library/config/apache/reference/#logging-and-debugging-options
@@ -95,7 +95,7 @@ for Ruby, Python, Node.js, Meteor
       # https://www.phusionpassenger.com/library/config/apache/reference/#passengerfriendlyerrorpages
       # PassengerFriendlyErrorPages on
 
-      PassengerRoot /home/freebsd/.rvm/gems/ruby-2.3.0@PhusionPassenger/gems/passenger-5.0.28
+      PassengerRoot /home/freebsd/.rvm/gems/ruby-2.3.0@PhusionPassenger/gems/passenger-5.0.29
     </IfModule>
     ```
 
@@ -122,8 +122,8 @@ for Ruby, Python, Node.js, Meteor
     ```Bash
     passenger-memory-stats
 
-    > Version: 5.0.28
-    > Date   : 2015-08-23 19:11:59 +0200
+    > Version: 5.0.29
+    > Date   : 2016-05-03 23:21:34 +0200
 
     > ---------- Apache processes -----------
     > PID    PPID   VMSize    Resident  Name
@@ -151,7 +151,25 @@ for Ruby, Python, Node.js, Meteor
 
 ## Troubleshooting
 
+### Compile / link error
+
+:exclamation: With version 2.0.29 this issue is fixed.
+
+  > /usr/bin/ld: cannot find -ldl
+
+  > c++: error: linker command failed with exit code 1 (use -v to see invocation)
+
+  > rake aborted!
+
+**Cause**: Passenger 2.0.26 uses the library _libev_ which depends on the _ld_ library not available for FreeBSD (see phusion/passenger#1805)
+
+**Solution**: Use the [GitHub](https://github.com/phusion/passenger.git) repository with branch _stable-5.0_: `gem 'passenger', github: 'phusion/passenger', branch: 'stable-5.0'`
+
+
+
 ### Passenger does not serve [[Rails | Ruby On Rails]] applications anymore
+
+:exclamation: This issue is fixed with Apache version 2.4.20
 
   > Forbidden
 
