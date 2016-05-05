@@ -13,10 +13,8 @@
 # -k = <directory of skeleton dot files>: use _/var/empty_ to not create any dot files
 # -h - = <disable password based login>
 # -w yes = <password is the same as the user name>
-# -p +0m = expire password on first login
-
-# We will start with a user allowed with bash as the login shell
-sudo pw useradd -n "<user name>" -G staff -m -c "Rails developer" -s /usr/local/bin/bash -w yes -p +0m
+# -p 0m = expire password on first login
+sudo pw useradd -n "<user name>" -G staff,www -m -k /var/empty -c "Rails developer" -s /usr/local/bin/bash -w yes -p 0m
 ```
 
 ## Setup SSH access
@@ -50,5 +48,4 @@ ssh-keygen -t rsa -C "<user email>"
 git config --global user.name "<full user name>"
 git config --global user.email "<user email>"
 ```
-
 
