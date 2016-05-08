@@ -40,6 +40,7 @@
     * [[Redis]]
 
 * Add _git_ user to the _redis_ group to be able to write to the redis socket _/var/run/redis/redis.sock_: `sudo pw groupmod redis -m git`
+* Add _git_ user to the _www_ group that [[Apache]] can read the application configurations: `sudo pw groupmod www -m git`
 
 * Create a MySQL user for the _GitLab_ data base using phpMyAdmin interface
 
@@ -49,11 +50,13 @@
 ### Login as _git_ user
 
 
-### Clone [GitLab](https://gitlab.com/gitlab-org/gitlab-ce.git) branch 8-1-stable:
+### Clone [GitLab](https://gitlab.com/gitlab-org/gitlab-ce.git) branch 8-7-stable:
 
 ```Bash
 cd $HOME
-git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-1-stable gitlab
+mkdir gitlab
+chgrp www gitlab
+git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-7-stable gitlab
 ```
 
 
@@ -151,8 +154,6 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-1-stable gitlab
 
 4. MySQL - _$HOME/gitlab/config/database.yml_:
 
-    > Do not use an _utf8mb4_ encoding, because of the 767 character restriction for index length on [MySQL - InnoDB ](http://dev.mysql.com/doc/refman/5.7/en/innodb-restrictions.html) tables
-
     Use the provided example file as base: `cp $HOME/gitlab/config/database.yml.mysql $HOME/gitlab/config/database.yml`
 
     ```Yaml
@@ -161,8 +162,8 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-1-stable gitlab
     #
     production:
       adapter: mysql2
-      encoding: utf8
-      collation: utf8_unicode_ci
+      encoding: utf8mb4
+      collation: utf8mb4_unicode_ci
       reconnect: false
       database: GitLab
       pool: 10
@@ -199,7 +200,7 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-1-stable gitlab
       ActionMailer::Base.smtp_settings = {
         address: "localhost",
         port: 25,
-        domain: "HVboom.net"
+        domain: "Dev.HVboom.net"
       }
     end
     ```
@@ -208,8 +209,8 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-1-stable gitlab
 
 ```Bash
 cd $HOME
-# mkdir repositories  && chmod u=rwx,g=rws,o= repositories # not necessary anymore, it will be setup, when installing the GitLab shell
-mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
+# mkdir repositories  && chmod u=rwx,g=rws,o= repositories && chgrp www repositories
+mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites && chgrp www gitlab-satellites
 ```
 
 
@@ -219,7 +220,8 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
 
     ```Bash
     # necessary for gem: Rugged
-    sudo pkg install cmake
+    sudo pkg install make
+    sudo pkg install pkgconf
     ```
 
 1. Install the GEMs
@@ -294,6 +296,8 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites
     ```
 
 6. Adjust file and directory access rights
+ 
+    > Not necessary anymore, because we setup GitLab to belong to group _www_.
 
     ```Bash
     # Fix the access to the repositories
