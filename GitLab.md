@@ -53,10 +53,14 @@
 ### Clone [GitLab](https://gitlab.com/gitlab-org/gitlab-ce.git) branch 8-7-stable:
 
 ```Bash
+# Allow Apache to reach GitLab
 cd $HOME
+chmod o+rx $HOME
+
 mkdir gitlab
 chgrp www gitlab
-git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-7-stable gitlab
+cd $HOME/gitlab
+git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-7-stable .
 ```
 
 
@@ -209,8 +213,7 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-7-stable gitlab
 
 ```Bash
 cd $HOME
-# mkdir repositories  && chmod u=rwx,g=rws,o= repositories && chgrp www repositories
-mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites && chgrp www gitlab-satellites
+mkdir gitlab-satellites && chmod ug=rwx,o= gitlab-satellites
 ```
 
 
@@ -245,7 +248,9 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites && chgrp www gi
 2. Install GitLab shell
 
     ```Bash
+    cd $HOME/gitlab
     bundle exec rake gitlab:shell:install REDIS_URL=unix:/var/run/redis/redis.sock RAILS_ENV=production
+    chgrp -R www $HOME/gitlab-shell
     ```
 
     * Check shell configuration: _$HOME/gitlab-shell/config.yml_
@@ -281,6 +286,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites && chgrp www gi
 4. Install GitLab
 
     ```Bash
+    cd $HOME/gitlab
     bundle exec rake gitlab:setup RAILS_ENV=production GITLAB_ROOT_PASSWORD=<secure password>
     # Type 'yes' to create the database tables.
     # When done you see 'Administrator account created:'
@@ -289,6 +295,7 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites && chgrp www gi
 5. Compile assets
 
     ```Bash
+    cd $HOME/gitlab
     bundle exec rake assets:precompile RAILS_ENV=production
     ```
 
@@ -296,18 +303,16 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites && chgrp www gi
  
     ```Bash
     # Fix the access to the repositories
-    chgrp -R www $HOME/repositories/
-    chmod -R u+rwX,g+rX,g-w,o-rwx $HOME/repositories/
+    chmod -R ug+rwX,o= $HOME/repositories/
     chmod -R ug-s $HOME/repositories/
     find $HOME/repositories/ -type d -print0 | xargs -0 chmod g+s
 
     # Fix the access to the satellites
-    chgrp -R www $HOME/gitlab-satellites
-    chmod -R u+rwX,g+rX,g-w,o-rwx $HOME/gitlab-satellites
+    chmod -R ug+rwX,o= $HOME/gitlab-satellites
 
     # create upload directory
-    mkdir -m 750 $HOME/gitlab/public/uploads
-    mkdir -m 750 $HOME/gitlab/public/uploads/tmp
+    mkdir -m 700 $HOME/gitlab/public/uploads
+    mkdir -m 700 $HOME/gitlab/public/uploads/tmp
     ```
 
 7. Configurate [Sidekiq](https://github.com/mperham/sidekiq/wiki)
@@ -571,11 +576,18 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites && chgrp www gi
     ln -s $HOME/gitlab/config.ru $HOME/gitlab/public/index.html
     ```
 
-    If you do see the content of the _config.ru_ file in your browser, than the permissions are Ok. But there is currently an issue of an incompatibility between Apache 2.2.17 and Phusion Passenger 5.0.21 (see [Phusion Passenger](Phusion-Passenger#passenger-does-not-serve-rails-applications-anymore))
+    If you do see the content of the _config.ru_ file in your browser, than the permissions are Ok.
+
+    Alternatively you could check with: `sudo -u www /usr/local/share/bin/check-permissions /home/git/gitlab/config.ru`
 
 
 
 ### Create DB error
+
+  ❗_utf8mb4_ character encoding works with MySQL 5.7, with following settings:
+    * innodb_large_prefix=on
+    * innodb_file_format=barracuda
+    * innodb_file_per_table=true
 
   > ActiveRecord::StatementInvalid: Mysql2::Error: Specified key was too long; max key length is 767 bytes: CREATE  INDEX `index_audit_events_on_entity_id_and_entity_type` USING btree ON `audit_events` (`entity_id`, `entity_type`)
 
@@ -652,6 +664,8 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites && chgrp www gi
     
 
 ### Seed DB error
+
+    ❗Not an issue with Rails version 4.2.6
 
 > ActiveRecord::RecordInvalid: Validation failed: State is invalid
 
