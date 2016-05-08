@@ -1,3 +1,82 @@
+## Create a new application using *edge* [Rails](http://rubyonrails.org)
+
+* Use script _create_edge_rails_project_ stored at _/usr/local/share/bin_:
+
+    ```Bash
+    #!/usr/bin/env bash
+    
+    # TODO: check parameter & display usage section
+    project=$1
+    ruby_version='ruby-'${2:-2.3.1}
+    
+    project_path=$HOME/RubyOnRails/$project
+    gemfile=$project_path/Gemfile
+    
+    # TODO: check RVM environment - rvm list known - ...
+    # source necessary RVM scripts into current shell environment
+    source $HOME/.rvm/scripts/rvm
+    type rvm | head -n 1 | grep -q "rvm is a function"
+    success=$?
+    if ! [[ $success ]]
+    then
+      echo "RVM is not installed - $success"
+      exit $success
+    fi
+    
+    # Save an existing project
+    # TODO: create save directory path using a timestamp
+    if [[ -e $project_path ]]
+    then
+      saved_project_path=$project_path'.SAVED'
+      echo "Project already exists - saved as $saved_project_path."
+      mv $project_path $saved_project_path
+    fi
+    
+    # Create Gemfile for edge rails
+    mkdir $project_path
+    cat <<EOF >$gemfile
+    #ruby=$ruby_version
+    #ruby-gemset=$project
+    #
+    source 'https://rubygems.org'
+    
+    gem 'rails', github: 'rails/rails'
+    EOF
+    
+    # Install rails from GitHub repository - RVM environment automatically starts the bundler
+    cd $project_path
+    
+    # Create rails project
+    # --dev   : using the edge version
+    # --force : update the Gemfile
+    # --skip-bundle : the Gemfile has to be fixed first
+    #    the changed Gemfile does not contain the Gemset definition anymore
+    #    the path to the Rails gem is wrong
+    bundle exec rails new . --dev --force --skip-bundle
+    
+    # Fix Gemfile
+    tmp_gemfile=/tmp/Gemfile_$project
+    
+    cat <<EOF >$tmp_gemfile
+    #ruby=$ruby_version
+    #ruby-gemset=$project
+    #
+    source 'https://rubygems.org'
+    
+    EOF
+    
+    tail -n+3 Gemfile | head -n1 | sed 's/gems\"$/bundler\/gems\"/' >> $tmp_gemfile
+    tail -n+4 Gemfile >> $tmp_gemfile
+    mv $tmp_gemfile $gemfile
+    
+    # Install all gems
+    bundle install
+    
+    # Ensure to restart the application
+    touch $project_path/tmp/restart.txt
+    ```
+
+
 ## Setup a new application using the [Rails App Composer](https://github.com/RailsApps/rails_apps_composer)
 
 > Ideas taken form this [Tutorial](https://github.com/RailsApps/rails_apps_composer/wiki/tutorial-rails-apps-composer)
