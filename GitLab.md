@@ -269,15 +269,12 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites && chgrp www gi
 3. Adjust fixture for administrator user _$HOME/gitlab/db/fixtures/production/001_admin.rb_:
 
     ```Yaml
-    ...
-    admin = User.create(
-      email: "GitLab@HVboom.ch",
-      name: "GitLab",
+    user_args = {
+      email:    ENV['GITLAB_ROOT_EMAIL'].presence || 'GitLab@HVboom.ch',
+      name:     'GitLab',
       username: 'root',
-      password: password,
-      password_expires_at: expire_time,
-      theme_id: Gitlab::Themes::APPLICATION_DEFAULT
-    )
+      admin:    true
+    }
     ...
     ```
 
@@ -297,26 +294,20 @@ mkdir gitlab-satellites && chmod u=rwx,g=rx,o= gitlab-satellites && chgrp www gi
 
 6. Adjust file and directory access rights
  
-    > Not necessary anymore, because we setup GitLab to belong to group _www_.
-
     ```Bash
     # Fix the access to the repositories
-    chmod -R ug+rwX,o-rwx $HOME/repositories/
+    chgrp -R www $HOME/repositories/
+    chmod -R u+rwX,g+rX,g-w,o-rwx $HOME/repositories/
     chmod -R ug-s $HOME/repositories/
     find $HOME/repositories/ -type d -print0 | xargs -0 chmod g+s
 
     # Fix the access to the satellites
-    chmod u=rwx,g=rx,o= $HOME/gitlab-satellites
-
-    # Fix the access to the public directory, that Apache can serve the static files, e.g. the stylesheets etc.
-    chmod o+rX $HOME
-    chmod o+rX $HOME/gitlab
-    chmod o+r $HOME/gitlab/config.ru
-    chmod -R o+rX $HOME/gitlab/public
+    chgrp -R www $HOME/gitlab-satellites
+    chmod -R u+rwX,g+rX,g-w,o-rwx $HOME/gitlab-satellites
 
     # create upload directory
     mkdir -m 750 $HOME/gitlab/public/uploads
-    mkdir -m 755 $HOME/gitlab/public/uploads/tmp
+    mkdir -m 750 $HOME/gitlab/public/uploads/tmp
     ```
 
 7. Configurate [Sidekiq](https://github.com/mperham/sidekiq/wiki)
