@@ -85,7 +85,7 @@
     prefs[:prod_webserver] = 'passenger'
     prefs[:database] = 'mysql'
     prefs[:templates] = 'haml'
-    prefs[:tests] = 'spec'
+    prefs[:tests] = 'rspec'
     prefs[:continuous_testing] = 'guard'
     prefs[:frontend] = 'bootstrap3'
     prefs[:email] = 'smtp'
@@ -95,31 +95,68 @@
     prefs[:dashboard] = 'none'
     prefs[:form_builder] = 'simple_form'
     
+    # Gems
+    
+    # Init
+    
+    # Extras
+    prefs[:rvmrc] = false
+    prefs[:quiet_assets] = true
+    prefs[:local_env_file] = 'none'
+    prefs[:better_errors] = true
+    prefs[:pry] = true
+    prefs[:rubocop] = false
+    prefs[:disable_turbolinks] = false
+    prefs[:ban_spiders] = true
+    prefs[:github] = false
+
     # Admin
     prefs[:admin] = 'rails_admin'
 
     # Analytics
     prefs[:analytics] = 'none'
 
-    # Gems
-    
-    # Init
-    
-    # Analytics
-    prefs[:analytics] = 'none'
+    # Core - not used
 
-    # Core
-
-    # Deployment
+    # Deployment - not used
     prefs[:deployment] = 'capistrano3'
+
+    # Device
+
+    # Email
+
+    # Email Dev - not used
+    prefs[:mailcatcher] = false
+    prefs[:mail_view] = false
+
+    # Frontend
+
+    # Git
+    prefs[:git] = true
+
+    # Learn rails - not used
+
+    # Locale
+    prefs[:locale] = 'en'
+
+    # Omniauth - not use
+
+    # Pages - not use
+
+    # Rails * - not use
+
+    # Railsapps - not use
+
+    # Readme - not use
+
+    # Roles
+
+    # Tests
     ```
 
   * Gemfile
 
     ```Ruby
-    # Admin
-    gem 'rails_admin'
-
     # Gems
     gem 'mysql2'
 
@@ -153,24 +190,24 @@
 
     gem 'simple_form'
 
-    gem 'figaro'
+    # Extras
+    gem 'quiet_assets', :group => :development
+    gem 'better_errors', :group => :development
+    gem 'binding_of_caller', :group => :development
+    gem 'pry-rails', :group => [:development, :test]
+    gem 'pry-rescue', :group => [:development, :test]
 
-    # Deployment
-    gem 'capistrano', group: :development
-    gem 'capistrano-rvm', group: :development
-    gem 'capistrano-bundler', group: :development
-    gem 'capistrano-rails', group: :development
-    gem 'capistrano-rails-console', group: :development
+    # Admin
+    gem 'rails_admin'
 
+    # Locale
+    gem 'devise-i18n'
     ```
 
   * Scripts
 
     * Stage 2
       ```Bash
-      # Admin
-      generate 'rails_admin:install'
-
       # Gems
       copy_from_repo 'config/database-mysql.yml'
       gsub_file "config/database.yml", /username: .*/, "username: #{app_name}"
@@ -182,10 +219,12 @@
 
       generate 'simple_form:install --bootstrap'
 
-      run 'figaro install'
+      # Extras
+      gsub_file 'public/robots.txt', /# User-Agent/, 'User-Agent'
+      gsub_file 'public/robots.txt', /# Disallow/, 'Disallow'
 
-      # Deployment
-      run 'bundle exec cap install'
+      # Admin
+      generate 'rails_admin:install'
 
       # Device
       gsub_file 'config/initializers/filter_parameter_logging.rb', /:password/, ':password, :password_confirmation'
@@ -196,10 +235,40 @@
       gsub_file 'app/models/user.rb', /:registerable,/, ":registerable, :confirmable,"
       generate 'migration AddConfirmableToUsers confirmation_token:string confirmed_at:datetime confirmation_sent_at:datetime unconfirmed_email:string'
       run 'bundle exec rake db:migrate'
+
+      # Email
+      email_text = <<-TEXT
+        # ActionMailer Config
+        config.action_mailer.default_url_options = { :host => Rails.application.secrets.domain_name }
+        config.action_mailer.delivery_method = :smtp
+        config.action_mailer.perform_deliveries = true
+        config.action_mailer.raise_delivery_errors = false
+TEXT
+
+      inject_into_file 'config/environments/development.rb', email_text, :after => "config.assets.debug = true"
+      inject_into_file 'config/environments/production.rb', email_text, :after => "config.active_support.deprecation = :notify"
+
+      # Frontend
+      generate 'layout:install bootstrap3 -f'
+
+      # Roles
+      generate 'migration AddRoleToUsers role:integer'
+      role_boilerplate = "  enum role: [:user, :vip, :admin]\n  after_initialize :set_default_role, :if => :new_record?\n\n"
+      role_boilerplate << "  def set_default_role\n    self.role ||= :user\n  end\n\n"
+      inject_into_class 'app/models/user.rb', 'User', role_boilerplate
+
+      # Tests
+      generate 'testing:configure rspec -f'
+      run 'bundle exec guard init'
       ```
 
     * Stage 3
       ```Bash
+      # Extras
+      inject_into_file 'config/secrets.yml', "\n" + "  trusted_ip: 46.101.219.241", :after => "development:"
+      inject_into_file 'config/environments/development.rb', 'BetterErrors::Middleware.allow_ip! Rails.application.secrets.trusted_ip', :after => "config.assets.debug = true"
+
+      # ???
       inject_into_file 'config/secrets.yml', "\n" + "  domain_name: example.com", :after => "development:"
       inject_into_file 'config/secrets.yml', "\n" + "  domain_name: <%= ENV[\"DOMAIN_NAME\"] %>", :after => "production:"
 
@@ -228,6 +297,33 @@ FILE
       generate 'layout:devise bootstrap3 -f'
 
       generate 'layout:navigation -f'
+
+      # Tests
+      generate 'testing:configure devise -f'
+
+      inject_into_file 'spec/factories/users.rb', "    confirmed_at Time.now\n", :after => "factory :user do\n"
+      default_url = '  config.action_mailer.default_url_options = { :host => Rails.application.secrets.domain_name }'
+      inject_into_file 'config/environments/test.rb', default_url, :after => "delivery_method = :test\n"
+      gsub_file 'spec/features/users/user_edit_spec.rb', /successfully./, 'successfully,'
+      gsub_file 'spec/features/visitors/sign_up_spec.rb', /Welcome! You have signed up successfully./, 'A message with a confirmation'
+
+      generate 'testing:configure pundit -f'
+      inject_into_file 'spec/factories/users.rb', "    confirmed_at Time.now\n", :after => "factory :user do\n"
+      ```
+
+    * Stage 4
+      ```Bash
+      # Extras
+      %w{
+        public/index.html
+        app/assets/images/rails.png
+      }.each { |file| remove_file file }
+
+      # Git
+      copy_from 'https://raw.github.com/RailsApps/rails-composer/master/files/gitignore.txt', '.gitignore'
+      git :init
+      git :add => '-A'
+      git :commit => '-qm "Initial commit"'
       ```
 
 
