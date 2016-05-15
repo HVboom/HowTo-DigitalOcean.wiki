@@ -255,6 +255,13 @@ mkdir gitlab-satellites && chmod ug=rwx,o= gitlab-satellites
 
     * Check shell configuration: _$HOME/gitlab-shell/config.yml_
 
+        >❗**Attention**
+
+        > It is **not** allowed to have a symbolic link as the _repos_path_. Therefore
+        > instead of using _$HOME/git/repositories/_ you have to use _/usr/home/git/repositories/_
+
+        > See GitLab [Trouble-Shooting-Guide](https://github.com/gitlabhq/gitlab-public-wiki/wiki/Trouble-Shooting-Guide#gitlab-shell) 
+
         ```Yaml
         ---
         user: git
