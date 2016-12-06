@@ -173,7 +173,7 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 
 ### Setup virtual host for user specific [[Ruby On Rails]] applications
 
-* Create an Apache configuration file _040_vhost_080_rails_dev.conf_:
+* Create an Apache configuration file _/usr/local/etc/apache24/Includes/040_vhost_080_rails_development.conf_:
 
     > Remark: [Rails](Ruby On Rails) application served through [[Phusion Passenger]]
 
@@ -209,7 +209,50 @@ threading, use of APR, native IPv6 and SSL support, and many more.
     * ensure, that the _include_ file is readable by the apache process
 
         ```Bash
-        sudo chmod o+r /usr/local/etc/apache24/Includes/040_vhost_080_rails_dev.conf
+        sudo chmod o+r /usr/local/etc/apache24/Includes/040_vhost_080_rails_development.conf
+        ```
+
+    * Restart Apache to use the new configuration files `sudo service apache24 restart`
+
+
+### Setup virtual host for productive [[Ruby On Rails]] applications
+
+* Create an Apache configuration file _/usr/local/etc/apache24/Includes/050_vhost_080_rails_production.conf_:
+
+    > Remark: [Rails](Ruby On Rails) application served through [[Phusion Passenger]]
+
+    * The application has to be located in /home/*user*/RubyOnRails/*application*
+    * The URL to serve the application will be *user*.*application*.ror.HVboom.net
+
+    ```ApacheConf
+    LoadModule vhost_alias_module libexec/apache24/mod_vhost_alias.so
+
+    <VirtualHost *:80>
+      # Serve user specific rails applications in development mode
+      #
+      # The application has to be located in /home/<application>/RubyOnRails/<application>
+      # The URL to serve the application will be <application>.HVboom.net
+      #
+      # ATTENTION: <application> has to be all lowercase
+
+      UseCanonicalName Off
+
+      ServerAlias *.HVboom.net
+      VirtualDocumentRoot "/home/%1/RubyOnRails/%1/public"
+
+      PassengerAppEnv "production"
+      RailsBaseURI "/"
+      <Directory "/home/*/RubyOnRails/*/public">
+        Require all granted
+        Options -MultiViews 
+      </Directory>
+    </VirtualHost>
+    ```
+
+    * ensure, that the _include_ file is readable by the apache process
+
+        ```Bash
+        sudo chmod o+r /usr/local/etc/apache24/Includes/050_vhost_080_rails_production.conf
         ```
 
     * Restart Apache to use the new configuration files `sudo service apache24 restart`
