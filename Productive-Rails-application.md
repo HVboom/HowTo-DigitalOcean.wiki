@@ -1,0 +1,45 @@
+## Create a dedicated user
+
+* follow the [[Development User]] instructions
+* the name of the _user_ will be the name of the application URL, like `bim.hvboom.net` for an application user _bim_
+
+
+## Install the application
+
+* login into the new user account
+* Prepare the [[Ruby On Rails]] environment
+
+    ```Bash
+    # create a directory and make sure Passenger could access it
+    mkdir -p $HOME/RubyOnRails && chown o+rx $HOME $HOME/RubyOnRails
+    ```
+* Checkout the [[GitLab]] repository of the application
+
+    ```Bash
+    cd $HOME/RubyOnRails
+
+    git clone git@gitlab.hvboom.net:<application repository>.git  # example: git clone git@gitlab.hvboom.net:HVboom/BuildingIntegrationModeling.git
+
+    ln -s <application> $USER  # example: ln -s BuildingIntegrationModeling bim
+    ```
+* Prepare [Bundler](http://bundler.io/v1.13/man/bundle-config.1.html) production settings by creating a config file _$HOME/RubyOnRails/<application>/.bundler/config_
+
+    ```Bash
+    touch "$HOME/RubyOnRails/$USER/.bundle/config" >/dev/null 2>&1
+    if [ -w "$HOME/RubyOnRails/$USER/.bundle/config" ]
+    then
+      echo '---'                                 > $HOME/RubyOnRails/$USER/.bundle/config
+      echo 'BUNDLE_WITHOUT: "development:test"' >> $HOME/RubyOnRails/$USER/.bundle/config
+      echo 'BUNDLE_FROZEN: true'                >> $HOME/RubyOnRails/$USER/.bundle/config
+      echo 'BUNDLE_PATH: "vendor/bundle"'       >> $HOME/RubyOnRails/$USER/.bundle/config
+      echo 'BUNDLE_DISABLE_SHARED_GEMS: true'   >> $HOME/RubyOnRails/$USER/.bundle/config
+    end
+
+    # run 'bundle install' automatically
+    cd $HOME/RubyOnRails/$USER
+    ```
+
+
+## Setup the [[Ruby On Rails]] application
+  * Create and edit a _config/secrets.yml_ file (`cp config/secrets.yml.example config/secrets.yml`)
+  *
