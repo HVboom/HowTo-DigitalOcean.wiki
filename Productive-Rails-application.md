@@ -41,5 +41,18 @@
 
 
 ## Setup the [[Ruby On Rails]] application
-  * Create and edit a _config/secrets.yml_ file (`cp config/secrets.yml.example config/secrets.yml`)
-  *
+
+* Create and edit a _config/secrets.yml_ file (`cp config/secrets.yml.example config/secrets.yml`)
+* Compile assets: `RAILS_ENV=production bundle exec rake assets:precompile`
+* Setup the database: `RAILS_ENV=production bundle exec rake db:create db:schema:load db:seed`
+* Cleanup _log_ and _tmp_ directory: `RAILS_ENV=production bundle exec rake log:clear tmp:clear`
+* Restart application: `RAILS_ENV=production bundle exec rake restart`
+
+
+## Update application
+
+* Checkout new version: `cd $HOME/RubyOnRails/$USER && git pull`
+* Compile assets: `RAILS_ENV=production bundle exec rake assets:precompile`
+* Setup the database: `RAILS_ENV=production bundle exec rake db:migrate`
+* Cleanup _log_ and _tmp_ directory: `RAILS_ENV=production bundle exec rake log:clear tmp:clear`
+* Restart application: `RAILS_ENV=production bundle exec rake restart`
