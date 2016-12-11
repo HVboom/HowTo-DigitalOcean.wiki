@@ -64,7 +64,7 @@ for Ruby, Python, Node.js, Meteor
 
     ```Bash
     # compile Apache module
-    passenger-install-apache2-module  --languages ruby,nodejs
+    rvmsudo passenger-install-apache2-module  --languages ruby,nodejs
 
     > ...
     
@@ -83,26 +83,26 @@ for Ruby, Python, Node.js, Meteor
 * Create an Apache configuration file _/usr/local/etc/apache24/modules.d/080_mod_passenger.conf_:
 
     ```Apacheconf
-    LoadModule passenger_module /home/freebsd/.rvm/gems/ruby-2.3.0@PhusionPassenger/gems/passenger-5.0.29/buildout/apache2/mod_passenger.so
+    LoadModule passenger_module /home/passenger/.rvm/gems/ruby-2.3.0@PhusionPassenger/bundler/gems/passenger-36cbbff03958/buildout/apache2/mod_passenger.so
     <IfModule mod_passenger.c>
       # Write a debug file with warnings
       # https://www.phusionpassenger.com/library/config/apache/reference/#logging-and-debugging-options
       # Log level from 0 (crit) - 7 (debug 3)
-      # PassengerLogLevel 2
+      # PassengerLogLevel 3
       # PassengerLogFile /var/log/passenger_debug.log
 
       # Turn on extended error pages
       # https://www.phusionpassenger.com/library/config/apache/reference/#passengerfriendlyerrorpages
-      # PassengerFriendlyErrorPages on
+      PassengerFriendlyErrorPages on
 
-      PassengerRoot /home/freebsd/.rvm/gems/ruby-2.3.0@PhusionPassenger/gems/passenger-5.0.29
+      PassengerRoot /home/passenger/.rvm/gems/ruby-2.3.0@PhusionPassenger/bundler/gems/passenger-36cbbff03958
     </IfModule>
     ```
 
 * Test the installation
 
     ```Bash
-    passenger-config validate-install
+    rvmsudo passenger-config validate-install
 
     > -------------------------------------------------------------------------
 
@@ -120,7 +120,7 @@ for Ruby, Python, Node.js, Meteor
     ```
 
     ```Bash
-    passenger-memory-stats
+    rvmsudo passenger-memory-stats
 
     > Version: 5.0.29
     > Date   : 2016-05-03 23:21:34 +0200
@@ -169,13 +169,41 @@ for Ruby, Python, Node.js, Meteor
 
 ### Passenger does not serve [[Rails | Ruby On Rails]] applications anymore
 
-:exclamation: This issue is fixed with Apache version 2.4.20
-
   > Forbidden
 
   > You don't have permission to access / on this server.
 
-**Cause**: Apache 2.4.17 mod_autoindex incompatibility (see phusion/passenger#1642)
+#### 1st cause
+
+Could not load OpenSSL.
+
+You must recompile Ruby with OpenSSL support or change the sources in your Gemfile from
+'https' to 'http'. Instructions for compiling with OpenSSL using RVM are available at
+http://rvm.io/packages/openssl.
+
+**Solution**:
+
+`cd $HOME/PhusionPassenger && rvm reinstall ruby-2.3.0`
+
+
+#### 2nd cause
+
+Shared object "libkvm.so.6" not found, required by "PassengerAgent"
+
+[Sun Dec 11 19:09:26.203060 2016] [passenger:error] [pid 2487] *** Passenger could not be initialized because of this error: Unable to start the Phusion Passenger watchdog: it seems to have crashed during startup for an unknown reason, with exit code 1
+
+**Solution**:
+
+Recompile the Apache module again: `rvmsudo passenger-install-apache2-module  --languages ruby,nodejs`
+
+:exclamation: Do not forget to reboot the system, to ensure that the newly compiled version is used.
+
+
+#### 3rd cause
+
+:exclamation: This issue is fixed with Apache version 2.4.20
+
+Apache 2.4.17 mod_autoindex incompatibility (see phusion/passenger#1642)
 
 **Solution**:
 
