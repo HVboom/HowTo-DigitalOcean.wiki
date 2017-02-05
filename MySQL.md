@@ -12,7 +12,7 @@
 * Follow the instruction to setup [MySQL](https://www.digitalocean.com/community/tutorials/how-to-install-an-apache-mysql-and-php-famp-stack-on-freebsd-10-1):
 
     ```Bash
-    sudo pkg install mysql56-server
+    sudo pkg install mysql57-server
     sudo sysrc mysql_enable=yes
     sudo service mysql-server start
     ```
