@@ -16,7 +16,7 @@ you can do much more with PHP.
 * Follow the instruction to setup [PHP](https://www.digitalocean.com/community/tutorials/how-to-install-an-apache-mysql-and-php-famp-stack-on-freebsd-10-1):
 
     ```Bash
-    sudo pkg install mod_php70 php70-mysqli
+    sudo pkg install mod_php70 php70-mysqli php70-openssl
     sudo cp /usr/local/etc/php.ini-production /usr/local/etc/php.ini
     # ensure, that the _ini_ file is readable by the apache process
     sudo chmod o+r /usr/local/etc/php.ini
