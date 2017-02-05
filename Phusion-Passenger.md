@@ -36,26 +36,27 @@ for Ruby, Python, Node.js, Meteor
 * Install the _passenger_ gem by creating a specific _$HOME/PhusionPassenger/Gemfile_
 
     ```Ruby
-    #ruby=ruby-2.3.0
+    #ruby=ruby-2.4.0
     #ruby-gemset=PhusionPassenger
     #
     source 'https://rubygems.org'
     
     # Run Rails applications in an Apache web server (see Phusion Passenger homepage https://www.phusionpassenger.com)
-    gem 'passenger', '~>5.0'
+    gem 'passenger', '~>5.1'
     ```
 
     * The way [[RVM]] is installed ensures, that the gem is automatically installed, if you go into the directory with `cd $HOME/PhusionPassenger`:
 
         ```Bash
-        > ruby-2.3.0 - #gemset created /home/freebsd/.rvm/gems/ruby-2.3.0@PhusionPassenger
-        > ruby-2.3.0 - #generating PhusionPassenger wrappers..........
+        ...
+        > ruby-2.4.0 - #gemset created /home/passenger/.rvm/gems/ruby-2.4.0@PhusionPassenger
+        > ruby-2.4.0 - #generating PhusionPassenger wrappers..........
         > installing gem bundler --no-ri --no-rdoc.
         > Fetching gem metadata from https://rubygems.org/..........
         > Fetching version metadata from https://rubygems.org/..
         > Resolving dependencies...
-        > Installing rack 1.6.4
-        > Installing passenger 5.0.29 with native extensions
+        > Installing rack 2.0.1
+        > Installing passenger 5.1.2 with native extensions
         > Bundle complete! 1 Gemfile dependency, 4 gems now installed.
         > Use `bundle show [gemname]` to see where a bundled gem is installed.
         ```
@@ -83,19 +84,20 @@ for Ruby, Python, Node.js, Meteor
 * Create an Apache configuration file _/usr/local/etc/apache24/modules.d/080_mod_passenger.conf_:
 
     ```Apacheconf
-    LoadModule passenger_module /home/passenger/.rvm/gems/ruby-2.3.0@PhusionPassenger/bundler/gems/passenger-36cbbff03958/buildout/apache2/mod_passenger.so
+    LoadModule passenger_module /home/passenger/.rvm/gems/ruby-2.4.0@PhusionPassenger/gems/passenger-5.1.2/buildout/apache2/mod_passenger.so
     <IfModule mod_passenger.c>
       # Write a debug file with warnings
       # https://www.phusionpassenger.com/library/config/apache/reference/#logging-and-debugging-options
       # Log level from 0 (crit) - 7 (debug 3)
-      # PassengerLogLevel 3
-      # PassengerLogFile /var/log/passenger_debug.log
+      PassengerLogLevel 3
+      PassengerLogFile /var/log/passenger_debug.log
 
       # Turn on extended error pages
       # https://www.phusionpassenger.com/library/config/apache/reference/#passengerfriendlyerrorpages
       PassengerFriendlyErrorPages on
 
-      PassengerRoot /home/passenger/.rvm/gems/ruby-2.3.0@PhusionPassenger/bundler/gems/passenger-36cbbff03958
+      PassengerRoot /home/passenger/.rvm/gems/ruby-2.4.0@PhusionPassenger/gems/passenger-5.1.2
+      PassengerDefaultRuby /home/passenger/.rvm/gems/ruby-2.4.0@PhusionPassenger/wrappers/ruby
     </IfModule>
     ```
 
