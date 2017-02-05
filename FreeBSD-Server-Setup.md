@@ -243,7 +243,22 @@ I choose:
     ```
 
 
-#### Setup SSH agent
+#### Setup SSH 
+
+* Allow login with SSH key only changing following settings in _/etc/ssh/sshd_config_ (see [[wiki page | https://wiki.archlinux.org/index.php/Secure_Shell#Force_public_key_authentication]]):
+
+    ```Bash
+    # Change to yes to enable built-in password authentication.
+    PasswordAuthentication no
+    PermitEmptyPasswords no
+
+    # Change to no to disable PAM authentication
+    ChallengeResponseAuthentication no 
+    ```
+
+    * Restart SSH deamon to use the new configuration files `sudo service sshd restart`
+
+##### SSH agent
 
 * Running the SSH agent automatically by creating _/usr/local/share/bash/.ssh_agent_:
 
