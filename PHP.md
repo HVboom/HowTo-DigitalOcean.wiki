@@ -46,7 +46,7 @@ sudo pkg install php70-phar php70-hash
 
 # download and verify a setup script
 sudo php -r "readfile('https://getcomposer.org/installer');" > /tmp/composer-setup.php
-sudo php -r "chdir('/tmp'); if (hash_file('SHA384', 'composer-setup.php') === 'a52be7b8724e47499b039d53415953cc3d5b459b9d9c0308301f867921c19efc623b81dfef8fc2be194a5cf56945d223') { echo 'Installer verified'; } else { echo 'Installer corrupt'; unlink('composer-setup.php'); } echo PHP_EOL;"
+sudo php -r "chdir('/tmp'); if (hash_file('SHA384', 'composer-setup.php') === '55d6ead61b29c7bdee5cccfb50076874187bd9f21f65d8991d46ec5cc90518f447387fb9f76ebae1fbbacf329e583e30') { echo 'Installer verified'; } else { echo 'Installer corrupt'; unlink('composer-setup.php'); } echo PHP_EOL;"
 
 # install _/usr/local/bin/composer_ script
 sudo php composer-setup.php --install-dir=/usr/local/bin --filename=composer
