@@ -2,14 +2,34 @@
 
 I choose:
 
-* Minimal pricing plan for 5$ a month
-* FreeBSD 10.1
-* FQDN: Dev.HVboom.net (living on 46.101.219.241 - IPV6: 2a03:b0c0:3:d0::4b:3001)
+* Standard pricing plan for 20$ a month
+* FreeBSD 11.0 zfs
+* Select additional options _Private Networking_ and _IPv6_
+* FQDN: HVboom.org (living on 46.101.195.202 - IPv6: 2a03:b0c0:3:d0::4b:3001)
 * Create the necessary SSH keys for the default user _freebsd_ and paste the public key to DigitalOcean
 
   ```bash
-  key-gen -t rsa -C Dev.HVboom.net
-  ...
+  Generating public/private rsa key pair.
+  Enter file in which to save the key (/Users/develop/.ssh/id_rsa): .ssh/hvboom_org_rsa
+  Enter passphrase (empty for no passphrase): 
+  Enter same passphrase again: 
+  Your identification has been saved in .ssh/hvboom_org_rsa.
+  Your public key has been saved in .ssh/hvboom_org_rsa.pub.
+  The key fingerprint is:
+  SHA256:LKD/SdThI8waPnvvr+Ng3+OFSajwTaYrr0+PP/Es028 HVboom.org
+  The key's randomart image is:
+  +---[RSA 2048]----+
+  |                 |
+  |                 |
+  |    .   .        |
+  |   . + + o       |
+  |  . o * S .      |
+  |   o * O.o o     |
+  |    = O .=o .    |
+  |    .B.B=.=.E    |
+  |    o*B=OO++.    |
+  +----[SHA256]-----+
+  
   cat $HOME/.ssh/id_rsa.pub
   ```
 
@@ -19,18 +39,18 @@ I choose:
 
 * Setup DNS to reach the droplet by name see [DNS Setup](https://www.digitalocean.com/community/tutorials/how-to-set-up-a-host-name-with-digitalocean)
 
-    | Record type | Name | IP address              | Comment                |
-    |:-----------:|:----:|:------------------------|:-----------------------|
-    | A           | @    | 46.101.219.241          |                        |
-    | AAAA        | @    | 2a03:b0c0:3:d0::4b:3001 |                        |
-    | CNAME       | *    | hvboom.net.             | enable virtual hosts   |
-    | TXT         | @    | v=spf1 a -all           | legitimate mail server |
+    | Record type | Name | IP address                | Comment                |
+    |:-----------:|:----:|:--------------------------|:-----------------------|
+    | A           | @    | 46.101.195.202            |                        |
+    | AAAA        | @    | 2a03:b0c0:3:d0::2e68:6001 |                        |
+    | CNAME       | *    | hvboom.org.               | enable virtual hosts   |
+    | TXT         | @    | v=spf1 a -all             | legitimate mail server |
 
 
 ### Basic setup
 
 * Follow the instructions for the [Initial Server Setup](https://www.digitalocean.com/community/tutorials/how-to-get-started-with-freebsd-10-1)
-    * Login `ssh freebsd@HVboom.net`
+    * Login `ssh freebsd@HVboom.org`
     * Follow the instruction to change the default shell to _Bash_
 
 * Update everything to the latest versions: 
@@ -39,6 +59,7 @@ I choose:
       Change the configuration file _/etc/freebsd-update.conf_:
 
         ```Bash
+        sudo vi /etc/freebsd-update.conf
         ...
         # Components of the base system which should be kept updated.
         # Components src world kernel
@@ -60,7 +81,7 @@ I choose:
         sudo pkg upgrade
         ```
     
-    * Upgrade installed ports
+    * Optional: Upgrade installed ports - I do not use ports at all
     
         1. First time to upgrade installed ports
 
@@ -202,7 +223,8 @@ I choose:
     alias mkdir='mkdir -p'
     alias myps='ps -Ax | grep `whoami` | sort -b -k 6,6'
     alias count='ls -1 | wc -l'
-
+    alias r='fc -s'
+    
     # use VIM, if installed
     if [ -x `which vim` ]
     then
@@ -272,7 +294,8 @@ I choose:
     firewall_quiet="YES"
     firewall_type="workstation"
     # 8080: default port for Tomcat
-    firewall_myservices="ssh http https sftp 8080"
+    # firewall_myservices="ssh http https sftp 8080"
+    firewall_myservices="ssh http https"
     firewall_allowservices="any"
     firewall_logdeny="YES"  
     ```
@@ -291,7 +314,6 @@ I choose:
 
 * Select appropriate timezone for the server located in _Frankfurt_:
     * `sudo tzsetup`
-    * _No_ to the UTC question
     * _8 Europe_
     * _15 Germany_
     * _1 most locations_
@@ -309,4 +331,3 @@ I choose:
 ### Extra swap space
 
 * Follow the instruction for the configuration of [extra swap space](https://www.digitalocean.com/community/tutorials/recommended-steps-for-new-freebsd-10-1-servers)
-
