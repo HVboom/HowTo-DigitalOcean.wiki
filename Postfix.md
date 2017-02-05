@@ -104,7 +104,7 @@ VERP envelope return addresses and others.
 * Setup system mail forward by setting an external mail address for _root_ user in _/etc/aliases_
     * Don't forget to reload this aliases: `sudo newaliases`
 
-* Start _postfix_ service: `sudo service postfix restart`
+* Start _postfix_ service: `sudo service postfix start`
 
 * Send test mail to 
     * an external mail address: `echo "This is the body of the email" | mail -s "This is the subject line" <mail address>`
