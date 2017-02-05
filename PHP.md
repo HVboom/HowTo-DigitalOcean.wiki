@@ -42,7 +42,7 @@ you can do much more with PHP.
 
 ```Bash
 # install necessary PHP modules
-sudo pkg install php70-phar php70-hash
+sudo pkg install php70-phar php70-hash php70-json php70-filter php70-iconv php70-zlib php70-openssl
 
 # download and verify a setup script
 sudo php -r "readfile('https://getcomposer.org/installer');" > /tmp/composer-setup.php
