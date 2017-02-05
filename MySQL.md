@@ -20,5 +20,12 @@
 * Secure MySQL by running: `sudo mysql_secure_installation`
 
 * Test the installation by executing: `mysqladmin --user root --password version status proc`
+  * Troubleshooting:
+    ```Bash
+    mysqladmin: connect to server at 'localhost' failed
+    error: 'Your password has expired. To log in you must change it using a client that supports expired passwords.'
+    ```
+
+    Login with `mysql --user root --password` and execute `ALTER USER USER() IDENTIFIED BY '<new_password>';`
 
 * Setup [[phpMyAdmin]] to maintain your data bases
