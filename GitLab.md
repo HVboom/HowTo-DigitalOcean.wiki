@@ -46,11 +46,13 @@
 
     [[images/phpMyAdmin_AddGitLabUser.png]]
 
+* Change the collation for the _GitLab_ data base to `utf8mb4_unicode_ci`
+
 
 ### Login as _git_ user
 
 
-### Clone [GitLab](https://gitlab.com/gitlab-org/gitlab-ce.git) branch 8-7-stable:
+### Clone [GitLab](https://gitlab.com/gitlab-org/gitlab-ce) branch 8-16-stable:
 
 ```Bash
 # Allow Apache to reach GitLab
@@ -60,7 +62,7 @@ chmod o+rx $HOME
 mkdir gitlab
 chgrp www gitlab
 cd $HOME/gitlab
-git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-7-stable .
+git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-16-stable .
 ```
 
 
@@ -74,7 +76,7 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-7-stable .
      ## GitLab settings
     gitlab:
       ## Web server settings (note: host is the FQDN, do not include http://)
-      host: gitlab.hvboom.net
+      host: gitlab.hvboom.org
       port: 80 # Set to 443 if using HTTPS, see installation.md#using-https for additional HTTPS configuration details
       https: false # Set to true if using HTTPS, see installation.md#using-https for additional HTTPS configuration details
 
@@ -84,9 +86,26 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-7-stable .
       # Uncomment and set to false if you need to disable email sending from GitLab (default: true)
       # email_enabled: true
       # Email address used in the "From" field in mails sent by GitLab
-      email_from: GitLab@HVboom.net
+      email_from: GitLab@HVboom.org
       email_display_name: GitLab
-      email_reply_to: noreply@HVboom.net
+      email_reply_to: noreply@HVboom.org
+
+    ...
+
+    # ATTENTION: no symbolic linked directories allowed
+    satellites:
+      path: /usr/home/git/gitlab-satellites/
+
+    repositories:
+      storages: # You must have at least a `default` storage path.
+        default: /usr/home/git/repositories/
+
+    ...
+
+    # ATTENTION: no symbolic linked directories allowed
+    gitlab_shell:
+      path: /usr/home/git/gitlab-shell/
+      hooks_path: /usr/home/git/gitlab-shell/hooks/
 
     ...
 
@@ -127,7 +146,15 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-7-stable .
     omniauth:
       # Allow login via Twitter, Google, etc. using OmniAuth providers
       enabled: true
- 
+
+    ...
+
+      # CAUTION!
+      # This allows users to login without having a user account first. Define the allowed providers
+      # using an array, e.g. ["saml", "twitter"], or as true/false to allow all providers or none.
+      # User accounts will be created automatically when authentication was successful.
+      allow_single_sign_on: ["github"] 
+
     ...
 
       providers:
@@ -144,7 +171,6 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-7-stable .
             app_id: '<Client ID>',
             app_secret: '<Client Secret>',
             args: { scope: 'user:email' } }
-
     ...
     ```
 
@@ -214,6 +240,7 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-7-stable .
 ```Bash
 cd $HOME
 mkdir gitlab-satellites && chmod ug=rwx,o= gitlab-satellites
+mkdir repositories && chmod ug=rwx,o= repositories
 ```
 
 
@@ -223,7 +250,8 @@ mkdir gitlab-satellites && chmod ug=rwx,o= gitlab-satellites
 
     ```Bash
     # necessary for gem: Rugged
-    sudo pkg install make
+    sudo pkg install gmake
+    sudo pkg install cmake
     sudo pkg install pkgconf
     ```
 
@@ -235,6 +263,7 @@ mkdir gitlab-satellites && chmod ug=rwx,o= gitlab-satellites
     mkdir -p $HOME/gitlab/.bundle && touch $HOME/gitlab/.bundle/config
     echo "---"                                                        >> $HOME/gitlab/.bundle/config
     echo "BUNDLE_WITHOUT: development:test:kerberos:postgres:unicorn" >> $HOME/gitlab/.bundle/config
+    echo "BUNDLE_WITH: mysql"                                         >> $HOME/gitlab/.bundle/config
     echo "BUNDLE_FROZEN: '1'"                                         >> $HOME/gitlab/.bundle/config
     echo "BUNDLE_PATH: vendor/bundle"                                 >> $HOME/gitlab/.bundle/config
     echo "BUNDLE_DISABLE_SHARED_GEMS: '1'"                            >> $HOME/gitlab/.bundle/config
@@ -244,6 +273,8 @@ mkdir gitlab-satellites && chmod ug=rwx,o= gitlab-satellites
 
     bundle install   # --without development test kerberos postgres unicorn - these options are already set in .bundle/config
     ```
+
+    >❗Excecuting _rake_ tasks with `bundle exec` seems not to read the configuration file. Therefore the _mysql_ group has to be activated manually in the _Gemfile_. 
 
 2. Install GitLab shell
 
@@ -268,7 +299,6 @@ mkdir gitlab-satellites && chmod ug=rwx,o= gitlab-satellites
         gitlab_url: http://GitLab.HVboom.net/
         http_settings:
           self_signed_cert: false
-        repos_path: "/usr/home/git/repositories/"
         auth_file: "/usr/home/git/.ssh/authorized_keys"
         redis:
           bin: "/usr/local/bin/redis-cli"
@@ -335,7 +365,7 @@ mkdir gitlab-satellites && chmod ug=rwx,o= gitlab-satellites
         # Remove everything but the Sidekiq part
         
         # PROVIDE: sidekiq
-        # REQUIRE: redis
+        # REQUIRE: redis mysql
         # KEYWORD: shutdown
         #
         # Requirements:
@@ -385,7 +415,7 @@ mkdir gitlab-satellites && chmod ug=rwx,o= gitlab-satellites
         
         # _bundle=/usr/local/bin/bundle
         # _bundle=/home/git/.rvm/gems/ruby-2.2.1/bin/bundle
-        _bundle=`su - git -c "cd ${sidekiq_chdir} >/dev/null 2>&1 && command -v bundle >/dev/null 2>&1 && command -v bundle"`
+        _bundle=`/usr/bin/su - git -c "cd ${sidekiq_chdir} >/dev/null 2>&1 && command -v bundle >/dev/null 2>&1 && command -v bundle"`
         
         PID_PATH="${sidekiq_chdir}/tmp/pids"
         pidfile="${PID_PATH}/${name}.pid"
@@ -415,8 +445,9 @@ mkdir gitlab-satellites && chmod ug=rwx,o= gitlab-satellites
         }
         
         sidekiq_execute(){
+          # ${_printf} '  Execute %s ...\n' "$1"
           # use - option to setup full environment
-          su - ${sidekiq_user} -c "$1"
+          /usr/bin/su - ${sidekiq_user} -c "$1"
         }
         
         sidekiq_check_if_running(){
@@ -425,7 +456,7 @@ mkdir gitlab-satellites && chmod ug=rwx,o= gitlab-satellites
         
           # check if sidekiq process is already running
           if [ -f $pidfile ]; then
-            __pid=`${_pgrep} -F $pidfile`
+            __pid=`${_pgrep} -F $pidfile 2>/dev/null`
         
             if [ x"${__pid}" != x ]; then
               __status=`${_ps} auxww | ${_grep} ${__pid} | ${_grep} -v "grep" | ${_wc} -l`
@@ -567,7 +598,7 @@ mkdir gitlab-satellites && chmod ug=rwx,o= gitlab-satellites
 
   > AH01276: Cannot serve directory /home/git/gitlab/public/: No matching DirectoryIndex (none) found, and server-generated directory index forbidden by Options directive
 
-**Cause**: [[Phusion Passenger]] is not able to read file _$HOME/gitlab/config.ru_ and therefore do not switch the user to run the [[Rails]] application as user _git_
+**Cause**: [[Phusion Passenger]] is not able to read file _$HOME/gitlab/config.ru_ and therefore do not switch the user to run the [[Ruby On Rails]] application as user _git_
 
 **Solution**:
 
@@ -590,11 +621,12 @@ mkdir gitlab-satellites && chmod ug=rwx,o= gitlab-satellites
 
 
 ### Create DB error
-
   ❗_utf8mb4_ character encoding works with MySQL 5.7, with following settings:
-    * innodb_large_prefix=on
-    * innodb_file_format=barracuda
-    * innodb_file_per_table=true
+
+  * innodb_large_prefix=on
+  * innodb_file_format=barracuda
+  * innodb_file_per_table=on
+
 
   > ActiveRecord::StatementInvalid: Mysql2::Error: Specified key was too long; max key length is 767 bytes: CREATE  INDEX `index_audit_events_on_entity_id_and_entity_type` USING btree ON `audit_events` (`entity_id`, `entity_type`)
 
