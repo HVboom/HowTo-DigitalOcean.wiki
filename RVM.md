@@ -84,6 +84,21 @@
     * Enhance your _$HOME/.profile_ to enable RVM automatically
 
         ```Bash
+        if [ `echo "$PATH" | grep -c "/usr/local/bin"` == 0 ] 
+        then
+          export PATH="$PATH:/usr/local/bin" # Add standard commands to PATH
+        fi
+        
+        if [ `echo "$PATH" | grep -c "/usr/local/share/bin"` == 0 ] 
+        then
+          export PATH="$PATH:/usr/local/share/bin" # Add shared commands to PATH
+        fi
+        
+        if [ `echo "$PATH" | grep -c "$HOME/.rvm/bin"` == 0 ] 
+        then
+          export PATH="$PATH:$HOME/.rvm/bin" # Add RVM to PATH for scripting
+        fi
+        
         if [ -z $FIRST_RUN ]
         then
           export PATH="$PATH:$HOME/.rvm/bin" # Add RVM to PATH for scripting
