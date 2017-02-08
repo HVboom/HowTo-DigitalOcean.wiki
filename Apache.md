@@ -89,7 +89,7 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 * Create an Apache configuration file _/usr/local/etc/apache24/modules.d/080_mod_passenger.conf_:
 
     ```ApacheConf
-    LoadModule passenger_module /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.16/buildout/apache2/mod_passenger.so
+    LoadModule passenger_module /home/passenger/.rvm/gems/ruby-2.4.0@PhusionPassenger/gems/passenger-5.1.2/buildout/apache2/mod_passenger.so
     <IfModule mod_passenger.c>
       # Write a debug file with warnings
       # https://www.phusionpassenger.com/library/config/apache/reference/#logging-and-debugging-options
@@ -100,8 +100,9 @@ threading, use of APR, native IPv6 and SSL support, and many more.
       # https://www.phusionpassenger.com/library/config/apache/reference/#passengerfriendlyerrorpages
       PassengerFriendlyErrorPages on
 
-      PassengerRoot /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/gems/passenger-5.0.16
-      PassengerDefaultRuby /home/freebsd/.rvm/gems/ruby-2.2.1@PhusionPassenger/wrappers/ruby
+      PassengerRoot /home/passenger/.rvm/gems/ruby-2.4.0@PhusionPassenger/gems/passenger-5.1.2
+      # Do not set the default ruby, because otherwise you have to set the ruby version in the vhost too
+      # PassengerDefaultRuby /home/passenger/.rvm/gems/ruby-2.4.0@PhusionPassenger/wrappers/ruby
     </IfModule>
     ```
 
@@ -126,6 +127,9 @@ threading, use of APR, native IPv6 and SSL support, and many more.
       DocumentRoot "/home/git/gitlab/public"
       # Necessary to find used scripts like the "bash" shell
       PassengerLoadShellEnvvars on
+
+      # Do not use the default ruby
+      # PassengerRuby /home/git/.rvm/wrappers/ruby-2.3.3/ruby
 
       RailsBaseURI "/"
       <Directory "/home/git/gitlab/public">
