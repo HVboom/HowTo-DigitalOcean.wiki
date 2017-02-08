@@ -586,6 +586,36 @@ mkdir repositories && chmod ug=rwx,o= repositories
 
 ## Troubleshooting
 
+### Wrong environment setup
+
+* Accessing web page _gitlab.hvboom.org_:
+
+  > env: bash: No such file or directory
+
+**Cause**: [[Phusion Passenger]] is not able to access all environment settings
+
+**Solution**:
+
+1. Check the _PATH_ variable settings in _$HOME/.profile_:
+
+    ```Bash
+    if [ `echo "$PATH" | grep -c "/usr/local/bin"` == 0 ] 
+    then
+      export PATH="$PATH:/usr/local/bin" # Add standard commands to PATH
+    fi
+    
+    if [ `echo "$PATH" | grep -c "/usr/local/share/bin"` == 0 ] 
+    then
+      export PATH="$PATH:/usr/local/share/bin" # Add shared commands to PATH
+    fi
+    
+    if [ `echo "$PATH" | grep -c "$HOME/.rvm/bin"` == 0 ] 
+    then
+      export PATH="$PATH:$HOME/.rvm/bin" # Add RVM to PATH for scripting
+    fi
+    ```
+
+
 ### Permission denied
 
 * Accessing web page _gitlab.hvboom.net_:
