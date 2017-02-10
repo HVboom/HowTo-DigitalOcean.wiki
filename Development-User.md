@@ -14,7 +14,7 @@
 # -h - = <disable password based login>
 # -w yes = <password is the same as the user name>
 # -p 0m = expire password on first login
-sudo pw useradd -n "<user name>" -G staff,www -m -k /var/empty -c "Rails developer" -s /usr/local/bin/bash -w yes -p 0m
+sudo pw useradd -n "<user name>" -G staff,www -m -k /var/empty -c "Rails developer" -s /usr/local/bin/bash -w yes -p +0m
 ```
 
 ## Setup SSH access
@@ -40,7 +40,7 @@ ssh-keygen -t rsa -C "<user email>"
 ### Add user to [[GitLab]]
 
 * Login as an administration user
-* Create a new user account: [GitLab](http://gitlab.hvboom.net/admin/users/new)
+* Create a new user account: [GitLab](http://gitlab.hvboom.org/admin/users/new)
 
 ### Configure [[Git]] (see [GitPro](http://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup))
 
