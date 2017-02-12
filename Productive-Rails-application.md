@@ -11,14 +11,14 @@
 
     ```Bash
     # create a directory and make sure Passenger could access it
-    mkdir -p $HOME/RubyOnRails && chown o+rx $HOME $HOME/RubyOnRails
+    mkdir -p $HOME/RubyOnRails && chmod o+rx $HOME $HOME/RubyOnRails
     ```
 * Checkout the [[GitLab]] repository of the application
 
     ```Bash
     cd $HOME/RubyOnRails
 
-    git clone git@gitlab.hvboom.net:<application repository>.git  # example: git clone git@gitlab.hvboom.net:HVboom/BuildingIntegrationModeling.git
+    git clone git@gitlab.hvboom.org:<application repository>.git  # example: git clone git@gitlab.hvboom.org:HVboom/BuildingIntegrationModeling.git
 
     ln -s <application> $USER  # example: ln -s BuildingIntegrationModeling bim
     ```
