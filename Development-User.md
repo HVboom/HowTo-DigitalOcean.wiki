@@ -49,3 +49,9 @@ git config --global user.name "<full user name>"
 git config --global user.email "<user email>"
 ```
 
+### Create development directory
+
+```Bash
+# create a directory and make sure Passenger could access it
+mkdir -p $HOME/RubyOnRails && chmod o+rx $HOME && chgrp www $HOME/RubyOnRails
+```
