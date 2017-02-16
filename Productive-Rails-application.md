@@ -7,12 +7,6 @@
 ## Install the application
 
 * login into the new user account
-* Prepare the [[Ruby On Rails]] environment
-
-    ```Bash
-    # create a directory and make sure Passenger could access it
-    mkdir -p $HOME/RubyOnRails && chmod o+rx $HOME $HOME/RubyOnRails
-    ```
 * Checkout the [[GitLab]] repository of the application
 
     ```Bash
@@ -22,9 +16,10 @@
 
     ln -s <application> $USER  # example: ln -s BuildingIntegrationModeling bim
     ```
-* Prepare [Bundler](http://bundler.io/v1.13/man/bundle-config.1.html) production settings by creating a config file _$HOME/RubyOnRails/<application>/.bundler/config_
+* Prepare [Bundler](http://bundler.io/v1.13/man/bundle-config.1.html) production settings by creating a config file _$HOME/RubyOnRails/\<application>/.bundler/config_
 
     ```Bash
+    mkdir -p "$HOME/RubyOnRails/$USER/.bundle"
     touch "$HOME/RubyOnRails/$USER/.bundle/config" >/dev/null 2>&1
     if [ -w "$HOME/RubyOnRails/$USER/.bundle/config" ]
     then
@@ -33,7 +28,7 @@
       echo 'BUNDLE_FROZEN: true'                >> $HOME/RubyOnRails/$USER/.bundle/config
       echo 'BUNDLE_PATH: "vendor/bundle"'       >> $HOME/RubyOnRails/$USER/.bundle/config
       echo 'BUNDLE_DISABLE_SHARED_GEMS: true'   >> $HOME/RubyOnRails/$USER/.bundle/config
-    end
+    fi
 
     # run 'bundle install' automatically
     cd $HOME/RubyOnRails/$USER
@@ -41,6 +36,10 @@
 
 
 ## Setup the [[Ruby On Rails]] application
+
+* Create database user for the application user (e.g. _bim_) with [phpMyAdmin](http://phpmyadmin.hvboom.org)
+
+  [[images/phpMyAdmin_AddApplicationUser.png]]
 
 * Create and edit a _config/secrets.yml_ file (`cp config/secrets.yml.example config/secrets.yml`)
 * Compile assets: `RAILS_ENV=production bundle exec rake assets:precompile`
