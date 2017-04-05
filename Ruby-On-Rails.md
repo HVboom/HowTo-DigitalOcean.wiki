@@ -52,7 +52,7 @@
     # --skip-bundle : the Gemfile has to be fixed first
     #    the changed Gemfile does not contain the Gemset definition anymore
     #    the path to the Rails gem is wrong
-    bundle exec rails new . --dev --force --skip-bundle
+    bundle exec rails new . --dev --force --skip-bundle --database=mysql
     
     # Fix Gemfile
     tmp_gemfile=/tmp/Gemfile_$project
