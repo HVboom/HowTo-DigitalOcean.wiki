@@ -30,8 +30,8 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 
     ```ApacheConf
     <VirtualHost *:80>
-      ServerName hvboom.net
-      ServerAlias www.hvboom.net dev.hvboom.net
+      ServerName hvboom.org
+      ServerAlias www.hvboom.org dev.hvboom.org
       DocumentRoot "/usr/local/www/apache24/data"
     </VirtualHost>
     ```
@@ -123,7 +123,7 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 
     ```ApacheConf
     <VirtualHost *:80>
-      ServerName GitLab.HVboom.net
+      ServerName GitLab.HVboom.org
       DocumentRoot "/home/git/gitlab/public"
       # Necessary to find used scripts like the "bash" shell
       PassengerLoadShellEnvvars on
@@ -156,7 +156,7 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 
     ```ApacheConf
     <VirtualHost *:80>
-      ServerName phpMyAdmin.HVboom.net
+      ServerName phpMyAdmin.HVboom.org
       DocumentRoot "/usr/local/www/apache24/data/admin/phpMyAdmin"
 
       <Directory "/usr/local/www/apache24/data/admin/phpMyAdmin">
@@ -182,7 +182,7 @@ threading, use of APR, native IPv6 and SSL support, and many more.
     > Remark: [Rails](Ruby On Rails) application served through [[Phusion Passenger]]
 
     * The application has to be located in /home/*user*/RubyOnRails/*application*
-    * The URL to serve the application will be *user*.*application*.ror.HVboom.net
+    * The URL to serve the application will be *user*.*application*.ror.HVboom.org
 
     ```ApacheConf
     LoadModule vhost_alias_module libexec/apache24/mod_vhost_alias.so
@@ -191,14 +191,13 @@ threading, use of APR, native IPv6 and SSL support, and many more.
       # Serve user specific rails applications in development mode
       #
       # The application has to be located in /home/<user>/RubyOnRails/<application>
-      # The URL to serve the application will be <user>.<application>.ror.HVboom.net
+      # The URL to serve the application will be <user>.<application>.ror.HVboom.org
       #
       # ATTENTION: <user> and <application> have to be all lowercase
 
       UseCanonicalName Off
 
-      # ServerName RailsAppTemplate.HVboom.net
-      ServerAlias *.ror.HVboom.net
+      ServerAlias *.ror.HVboom.org
       VirtualDocumentRoot "/home/%1/RubyOnRails/%2/public"
 
       PassengerAppEnv "development"
@@ -225,8 +224,8 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 
     > Remark: [Rails](Ruby On Rails) application served through [[Phusion Passenger]]
 
-    * The application has to be located in /home/*user*/RubyOnRails/*application*
-    * The URL to serve the application will be *user*.*application*.ror.HVboom.net
+    * The application has to be located in /home/*application*/RubyOnRails/*application*
+    * The URL to serve the application will be *application*.HVboom.org
 
     ```ApacheConf
     LoadModule vhost_alias_module libexec/apache24/mod_vhost_alias.so
@@ -235,13 +234,13 @@ threading, use of APR, native IPv6 and SSL support, and many more.
       # Serve user specific rails applications in development mode
       #
       # The application has to be located in /home/<application>/RubyOnRails/<application>
-      # The URL to serve the application will be <application>.HVboom.net
+      # The URL to serve the application will be <application>.HVboom.org
       #
       # ATTENTION: <application> has to be all lowercase
 
       UseCanonicalName Off
 
-      ServerAlias *.HVboom.net
+      ServerAlias *.HVboom.org
       VirtualDocumentRoot "/home/%1/RubyOnRails/%1/public"
 
       PassengerAppEnv "production"
