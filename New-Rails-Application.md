@@ -23,18 +23,8 @@
 ```Yaml
 ...
 
-# Use MySQL as the database for Active Record
-gem 'mysql2'
-# Use Puma as the app server
-#   disabled - we are using always Phusion Passenger
-# gem 'puma', '~> 3.7'
-
-...
-
 # Use jquery as the JavaScript library
 gem 'jquery-rails'
-
-...
 
 # HAML is my preferred template language
 gem 'haml-rails'
@@ -52,8 +42,6 @@ group :development, :test do
   gem 'rspec-rails'
   gem 'factory_girl_rails'
   gem 'faker'
-
-  ...
 
   # Better console
   gem 'pry-rails'
@@ -214,6 +202,7 @@ end
 * Testing
     ```Bash
     rails generate rspec:install
+    # Optional, if you do not want to user RSpec for integration tests too
     rails generate cucumber:install
     ```
 
