@@ -94,7 +94,7 @@ end
     #
     default: &default
       adapter: mysql2
-      encoding: utf8
+      encoding: utf8mb4
       pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
       socket: /tmp/mysql.sock
       database: <%= Rails.application.secrets.mysql_db %>
