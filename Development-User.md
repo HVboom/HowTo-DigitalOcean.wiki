@@ -22,11 +22,12 @@ sudo pw useradd -n "<user name>" -G staff,www -m -k /var/empty -c "Rails develop
 ### Generate SSH key for the new user
 
 ```Bash
-# login as user <user name>
+# login as user <user name> or use `su - <user name>`
 ssh-keygen -t rsa -C "<user email>"
 ```
 
 * Add public keys of all your remote machines to the file _$HOME/.ssh/authorized_keys_
+  * permissions of that file has to be `600`
 
 
 ## Setup [Rails](Ruby-on-Rails) development environment
@@ -41,6 +42,7 @@ ssh-keygen -t rsa -C "<user email>"
 
 * Login as an administration user
 * Create a new user account: [GitLab](http://gitlab.hvboom.org/admin/users/new)
+* Add the public SSH key to that user
 
 ### Configure [[Git]] (see [GitPro](http://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup))
 
