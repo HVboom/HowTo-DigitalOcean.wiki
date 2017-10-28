@@ -676,3 +676,72 @@ mkdir repositories && chmod ug=rwx,o= repositories
 
 * Setup HTTPS
 * Define _logrotate_ for GitLab and Phusion Passenger log files
+
+
+## Upgrade
+
+Refer to the installation guides: [GitLab-CE update](https://gitlab.com/gitlab-org/gitlab-ce/tree/master/doc/update)
+
+* GitLab - run commands in directory `/home/git/gitlab`
+  * Gem option for GPGME: `bundle config build.gpgme --use-system-libraries`
+  * Backup: `bundle exec rake gitlab:backup:create RAILS_ENV=production`
+  * Upgrade
+    ```Bash
+    git fetch --all
+    git checkout -- db/schema.rb
+    git checkout -- locale
+    git checkout 10-1-stable
+    bundle install
+    bundle clean
+    bundle exec rake db:migrate RAILS_ENV=production
+    bundle exec rake gettext:compile RAILS_ENV=production
+    bundle exec rake yarn:install gitlab:assets:clean gitlab:assets:compile RAILS_ENV=production NODE_ENV=production
+    bundle exec rake cache:clear RAILS_ENV=production
+
+    bundle exec rake "gitlab:workhorse:install[/home/git/gitlab-workhorse]" RAILS_ENV=production
+
+    bundle exec rake "gitlab:gitaly:install[/home/git/gitaly]" RAILS_ENV=production
+    # Restrict Gitaly socket access
+    chmod 0700 /home/git/gitlab/tmp/sockets/private
+    chown git /home/git/gitlab/tmp/sockets/private
+    # /home/git/gitlab/config/gitlab.yml
+    gitlab:
+      repositories:
+        storages:
+          default:
+            path: /home/git/repositories
+            gitaly_address: unix:/home/git/gitlab/tmp/sockets/private/gitaly.socket
+      gitaly:
+        token: '<secret token>'
+    # /home/git/gitaly/config.toml - check token
+    ```
+  * Check configuration: `git diff origin/8-16-stable:config/gitlab.yml.example origin/10-1-stable:config/gitlab.yml.example`
+* GitLab Shell - run commands in directory `/home/git/gitlab-shell`
+  * Upgrade
+    ```Bash
+    git fetch --all --tags
+    git checkout v$(</home/git/gitlab/GITLAB_SHELL_VERSION)
+    bin/compile
+    ```
+* GitLab Workhorse - run commands in directory `/home/git/gitlab-workhorse`
+  * Upgrade
+    ```Bash
+    git fetch --all --tags
+    git checkout v$(</home/git/gitlab/GITLAB_WORKHORSE_VERSION)
+    make
+    ```
+* Gitaly - run commands in directory `/home/git/gitaly`
+  * Upgrade
+    ```Bash
+    git fetch --all --tags
+    git checkout v$(</home/git/gitlab/GITALY_SERVER_VERSION)
+    make
+    mv env env.old
+    cp config.toml.example config.toml
+    ```
+* Check installation
+    ```Bash
+    /home/git/gitlab
+    bundle exec rake gitlab:env:info RAILS_ENV=production
+    bundle exec rake gitlab:check RAILS_ENV=production
+    ```
