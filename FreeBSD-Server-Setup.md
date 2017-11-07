@@ -346,3 +346,40 @@ I choose:
 ### Extra swap space
 
 * Follow the instruction for the configuration of [extra swap space](https://www.digitalocean.com/community/tutorials/recommended-steps-for-new-freebsd-10-1-servers)
+
+
+# Update to version 11.1
+
+## Issue
+* After upgrading the kernel and a reboot the next call to `sudo /usr/sbin/freebsd-update fetch install` the server could not be rebooted again
+
+## Solution
+* The file `/etc/rc.subr` provided with the update on the *Digital Ocean* platform has to be substituted
+    ```Bash
+    cd /etc
+    sudo mv rc.subr rc.subr.save
+    sudo wget "https://raw.githubusercontent.com/freebsd/freebsd/release/11.1.0/etc/rc.subr"
+    sudo chmod 644 rc.subr
+    ```
+* Add the *Digital Ocean* specific changes to the file `/etc/rc.subr` before line 1369
+    ```Bash
+    load_rc_config()
+    {
+      local _name _rcvar_val _var _defval _v _msg _new _d
+      _name=$1
+
+          # Digital Ocean specific addition
+          if [ -L /etc/rc.digitalocean.d/droplet.conf -a -f /etc/rc.digitalocean.d/droplet.conf ]
+          then
+              . /etc/rc.digitalocean.d/droplet.conf
+          fi
+
+      if ${_rc_conf_loaded:-false}; then
+        :
+      else
+    ...
+    ```
+
+## Hint usage of the Digital Ocean console
+* ensure, that you have a password set for the _freebsd_ user to be able to login through the console
+* configure your keyboard layout to US, because that is strictly enforced by the console
