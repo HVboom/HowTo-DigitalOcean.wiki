@@ -77,8 +77,10 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-16-stable .
     gitlab:
       ## Web server settings (note: host is the FQDN, do not include http://)
       host: gitlab.hvboom.org
-      port: 80 # Set to 443 if using HTTPS, see installation.md#using-https for additional HTTPS configuration details
-      https: false # Set to true if using HTTPS, see installation.md#using-https for additional HTTPS configuration details
+      # port: 80 # Set to 443 if using HTTPS, see installation.md#using-https for additional HTTPS configuration details
+      # https: false # Set to true if using HTTPS, see installation.md#using-https for additional HTTPS configuration details
+      port: 443 # Set to 443 if using HTTPS, see installation.md#using-https for additional HTTPS configuration details
+      https: true # Set to true if using HTTPS, see installation.md#using-https for additional HTTPS configuration details
 
     ...
 
@@ -230,7 +232,7 @@ git clone https://gitlab.com/gitlab-org/gitlab-ce.git -b 8-16-stable .
       ActionMailer::Base.smtp_settings = {
         address: "localhost",
         port: 25,
-        domain: "Dev.HVboom.net"
+        domain: "HVboom.org"
       }
     end
     ```
@@ -296,9 +298,11 @@ mkdir repositories && chmod ug=rwx,o= repositories
         ```Yaml
         ---
         user: git
-        gitlab_url: http://GitLab.HVboom.net/
+        gitlab_url: https://gitlab.hvboom.org/
         http_settings:
           self_signed_cert: false
+          ca_file: "/usr/local/etc/letsencrypt/live/hvboom.org/fullchain.pem"
+          ca_path: "/usr/local/etc/letsencrypt/live/hvboom.org"
         auth_file: "/usr/home/git/.ssh/authorized_keys"
         redis:
           bin: "/usr/local/bin/redis-cli"
@@ -674,11 +678,12 @@ mkdir repositories && chmod ug=rwx,o= repositories
 
 ## TODO
 
-* Setup HTTPS
 * Define _logrotate_ for GitLab and Phusion Passenger log files
 
 
 ## Upgrade
+
+❗not working on FreeBSD do to issues with gem 'grpc'
 
 Refer to the installation guides: [GitLab-CE update](https://gitlab.com/gitlab-org/gitlab-ce/tree/master/doc/update)
 
