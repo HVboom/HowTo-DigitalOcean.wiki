@@ -4,6 +4,21 @@
   * installed files are stored in `/usr/local/etc/letsencrypt`
   * log file can be found in `/var/log/letsencrypt/letsencrypt.log`
 
+* Obtain all certificates
+  ```Bash
+  sudo certbot certonly --webroot \
+    -w /home/jekyll/Live/Homepage -d hvboom.org -d www.hvboom.org \
+    -w /home/git/gitlab/public -d gitlab.hvboom.org \
+    -w /usr/local/www/apache24/data/admin/phpMyAdmin -d phpmyadmin.hvboom.org \
+    -w /home/hvdigitalsafe/RubyOnRails/hvdigitalsafe/public -d hvdigitalsafe.hvboom.org \
+    -w /home/hvkeyguard/RubyOnRails/hvkeyguard/public -d hvkeyguard.hvboom.org \
+    -w /home/mario/RubyOnRails/HVDigitalSafe/public -d hvdigitalsafe.demo.hvboom.org \
+    -w /home/mario/RubyOnRails/HVKeyGuard/public -d hvkeyguard.demo.hvboom.org \
+    -w /home/jekyll/Projects -d jekyll.hvboom.org \
+    -w /home/jekyll/Preview -d preview.hvboom.org \
+    -w /home/jekyll/Live -d docs.hvboom.org
+  ```
+
 * Setup Rails application to serve HTTPS only (hints from [SSL with Rails 5](http://blog.bigbinary.com/2016/08/24/rails-5-adds-more-control-to-fine-tuning-ssl-usage.html))
   ## :exclamation: ATTENTION: currently a _to many redirects_ error occur with the following settings :exclamation:
   * add followings lines to `config/environments/development.rb` and `config/environments/production.rb`
@@ -20,20 +35,10 @@
   * change following Apache configuration files and restart the server `sudo service apache24 restart`
     ```Bash
     cd /usr/local/etc/apache24/Includes
-    sudo mv 040_vhost_443_rails_development.conf 040_vhost_443_rails_development.conf_
-    sudo vi 045_vhost_080_rails_development.conf
+    sudo mv 000_vhost_080_default.conf 000_vhost_080_default.conf_
     ```
+  * You have to temporarily change all ports to _80_
 
-    ```ApacheConf
-    ...
-    UseCanonicalName Off
-
-    ServerAlias *.ror.HVboom.org
-    # remove comment of next line before you renew your Let's Encrypt certificates
-    ServerAlias *.ror.ssl.HVboom.org
-    VirtualDocumentRoot "/home/%1/RubyOnRails/%2/public"
-    ...
-    ```
 * Update the certificates and adjust the file permissions
     ```Bash
     sudo certbot renew
