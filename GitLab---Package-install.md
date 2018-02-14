@@ -119,38 +119,11 @@ switched from 9.4.x to 10.1.x, please follow the instructions in the guide at:
 http://gitlab.toco-domains.de/FreeBSD/GitLab-docu/blob/master/update/9.4-to-10.1-freebsd.md
 ```
 
-## Gitlab
+## GitLab
 
 * Installed in `/usr/local/www/gitlab`
 
-### MySQL
-
-* Create a MySQL user for the _GitLab_ data base using phpMyAdmin interface
-
-    [[images/phpMyAdmin_AddGitLabUser.png]]
-
-* Change the collation for the _GitLab_ data base to `utf8mb4_unicode_ci`
-
-* Add _mysql2_ and _peek_mysql2_ to _Gemfile_
-   ```Gemfile
-   ...
-   # Supported DBs
-   gem 'pg', '>= 0.18.2', group: :postgres
-   gem 'mysql2' #, group: :mysql
-   ...
-
-   ...
-   # Perf bar
-   gem 'peek', '~> 1.0.1'
-   ...
-   gem 'peek-mysql2' #, group: :mysql
-   ...
-
-   ```
-
-* Install gems `sudo gem install mysql2 peek-mysql2`
-
-* Migrate DB: `sudo su -l git -c "cd /usr/local/www/gitlab && rake db:migrate RAILS_ENV=production"`
+ ❗**Attention** GitLab does not support MySQL
 
 ## Gitlab Shell
 
