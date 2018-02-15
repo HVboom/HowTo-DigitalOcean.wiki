@@ -378,6 +378,29 @@ diff smtp_settings.rb  smtp_settings.rb.sample
 
 * Installed in `/usr/local/share/gitlab-shell`
 
+* Adjust configuration `config.yml`
+
+```Bash
+diff config.yml config.yml.sample 
+16c16
+< gitlab_url: "https://gitlab.hvboom.org/"
+---
+> gitlab_url: "http://localhost:8080"
+19a20,24
+> #  read_timeout: 300
+> #  user: someone
+> #  password: somepass
+> #  ca_file: /etc/ssl/cert.pem
+> #  ca_path: /etc/pki/tls/certs
+21,22d25
+<   ca_file: "/usr/local/etc/letsencrypt/live/hvboom.org/fullchain.pem"
+<   ca_path: "/usr/local/etc/letsencrypt/live/hvboom.org"
+37c40
+<   bin: /usr/local/bin/redis-cli
+---
+>   bin: /usr/bin/redis-cli
+```
+
 ## Gitaly
 
 * Installed in `/usr/local/share/gitaly`
