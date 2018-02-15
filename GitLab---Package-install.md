@@ -222,7 +222,7 @@ for more information.
 * Setup _GitLab_ database
 ```Bash
 # ATTENTION: for first installation superuser rights are needed; after installation this should be removed!
-psql -d template1 -U pgsql -c "CREATE USER git CREATEDB SUPERUSER;"
+psql -d template1 -U pgsql -c "CREATE USER git CREATEDB SUPERUSER PASSWORD '<secure password>';"
 
 # Create the GitLab production database & grant all privileges on database
 psql -d template1 -U pgsql -c "CREATE DATABASE gitlab OWNER git;"
@@ -231,10 +231,44 @@ psql -d template1 -U pgsql -c "CREATE DATABASE gitlab OWNER git;"
 psql -U pgsql -d gitlab -c "CREATE EXTENSION IF NOT EXISTS pg_trgm;"
 ```
 
+* Adjust `config/database.yml`
+```Yaml
+production:
+  adapter: postgresql
+  encoding: utf8
+  database: gitlab
+  pool: 10
+  username: git
+  password: <secure password>
+```
 
 ### Configuration
 
-* _gitlab.yml_
+* Setup permissions for user `git`
+```Bash
+sudo chgrp -R git .
+sudo chmod -R g+rwX .
+sudo chmod -R o-rwx .
+```
+
+* Setup permissions for user `www`
+  We are using _Apache_ and _Phusion Passenger_ to serve _GitLab_
+```Bash
+sudo chmod o+rx .
+sudo chmod o+r config.ru
+```
+
+* Setup _Bundler_ - file `.bundle/config`
+```Yaml
+---
+BUNDLE_WITHOUT: "development:test:kerberos:mysql:unicorn"
+BUNDLE_WITH: "postgres"
+BUNDLE_FROZEN: "true"
+BUNDLE_PATH: "vendor/bundle"
+BUNDLE_DISABLE_SHARED_GEMS: "false"
+```
+
+* Adjust `config/gitlab.yml`
 ```Bash
  diff gitlab.yml gitlab.yml.sample 
 32,34c32,34
@@ -319,6 +353,26 @@ psql -U pgsql -d gitlab -c "CREATE EXTENSION IF NOT EXISTS pg_trgm;"
 >       # bantime: 3600
 ```
 
+* Setup SMTP settings
+```Bash
+cd config/initializers
+sudo cp smtp_settings.rb.sample smtp_settings.rb
+
+diff smtp_settings.rb  smtp_settings.rb.sample
+15,17c15,22
+<     address: "localhost",
+<     port: 25,
+<     domain: "HVboom.org"
+---
+>     address: "email.server.com",
+>     port: 465,
+>     user_name: "smtp",
+>     password: "123456",
+>     domain: "gitlab.company.com",
+>     authentication: :login,
+>     enable_starttls_auto: true,
+>     openssl_verify_mode: 'peer' # See ActionMailer documentation for other possible options
+```
 
 ## Gitlab Shell
 
