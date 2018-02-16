@@ -258,14 +258,20 @@ sudo chmod o+rx .
 sudo chmod o+r config.ru
 ```
 
-* Setup _Bundler_ - file `.bundle/config`
-```Yaml
----
-BUNDLE_WITHOUT: "development:test:kerberos:mysql:unicorn"
-BUNDLE_WITH: "postgres"
-BUNDLE_FROZEN: "true"
-BUNDLE_PATH: "vendor/bundle"
-BUNDLE_DISABLE_SHARED_GEMS: "false"
+* Setup `upload` directory
+```Bash
+sudo chown -R git public
+sudo mkdir -p public/uploads/tmp
+sudo chmod go= public/uploads
+sudo chmod go= public/uploads/tmp
+```
+
+* Setup `/usr/home/git/repositories`
+```Bash
+sudo su -l git -c "mkdir -p /usr/home/git/repositories"
+sudo chmod -R ug+rwX,o= /usr/home/git/repositories/
+sudo chmod -R ug-s /usr/home/git/repositories/
+sudo find /usr/home/git/repositories/ -type d -print0 | xargs -0 chmod g+s
 ```
 
 * Adjust `config/gitlab.yml`
@@ -378,6 +384,14 @@ diff smtp_settings.rb  smtp_settings.rb.sample
 
 * Installed in `/usr/local/share/gitlab-shell`
 
+* Setup `log` directory
+```Bash
+sudo mkdir log
+sudo chgrp git log
+sudo chmod g+rwX log
+sudo chmod o+rX log
+```
+
 * Adjust configuration `config.yml`
 
 ```Bash
@@ -399,6 +413,10 @@ diff config.yml config.yml.sample
 <   bin: /usr/local/bin/redis-cli
 ---
 >   bin: /usr/bin/redis-cli
+55c58
+< log_file: "/usr/local/share/gitlab-shell/log/gitlab-shell.log"
+---
+> log_file: "/var/log/gitlab-shell/gitlab-shell.log"
 ```
 
 ## Gitaly
