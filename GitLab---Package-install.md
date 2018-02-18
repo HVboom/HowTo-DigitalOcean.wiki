@@ -252,10 +252,10 @@ sudo chmod -R o-rwx .
 ```
 
 * Setup permissions for user `www`
-  We are using _Apache_ and _Phusion Passenger_ to serve _GitLab_
+  We are using _Apache_ to serve _GitLab_ including static pages
 ```Bash
-sudo chmod o+rx .
-sudo chmod o+r config.ru
+sudo chmod o+rX .
+sudo chmod -R o+rX public
 ```
 
 * Setup `upload` directory
