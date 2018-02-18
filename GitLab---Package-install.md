@@ -422,3 +422,42 @@ diff config.yml config.yml.sample
 ## Gitaly
 
 * Installed in `/usr/local/share/gitaly`
+
+## Use _Apache_ web server
+
+* Setup based on official SSL recipe: https://gitlab.com/gitlab-org/gitlab-recipes/blob/master/web-server/apache/gitlab-ssl-apache24.conf
+
+❗**Attention** misleading error `Can't verify CSRF token authenticity` can occur due to a template error
+
+```Bash
+Started POST "/users/sign_in" for 80.218.160.176 at 2018-02-18 08:36:10 +0100
+Processing by SessionsController#create as HTML
+  Parameters: {"utf8"=>"✓", "authenticity_token"=>"[FILTERED]", "user"=>{"login"=>"root", "password"=>"[FILTERED]", "remember_me"=>"0"}}
+Can't verify CSRF token authenticity
+Completed 401 Unauthorized in 1606ms (ActiveRecord: 33.2ms)
+
+ActionController::InvalidAuthenticityToken (ActionController::InvalidAuthenticityToken):
+  lib/gitlab/middleware/multipart.rb:93:in `call'
+  lib/gitlab/request_profiler/middleware.rb:14:in `call'
+  lib/gitlab/middleware/go.rb:17:in `call'
+  lib/gitlab/etag_caching/middleware.rb:11:in `call'
+  lib/gitlab/middleware/read_only.rb:30:in `call'
+  lib/gitlab/request_context.rb:18:in `call'
+  lib/gitlab/metrics/requests_rack_middleware.rb:27:in `call'
+```
+
+**Solution**
+
+Change the second _ProxyPassReverse_ to use http**s** instead of http
+
+```Apache
+  <Location />
+    # New authorization commands for apache 2.4 and up
+    # http://httpd.apache.org/docs/2.4/upgrading.html#access
+    Require all granted
+
+    #Allow forwarding to gitlab-workhorse
+    ProxyPassReverse http://127.0.0.1:8181
+    ProxyPassReverse https://YOUR_SERVER_FQDN/
+  </Location>
+```
