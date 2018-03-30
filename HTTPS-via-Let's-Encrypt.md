@@ -36,8 +36,8 @@
     ```Bash
     cd /usr/local/etc/apache24/Includes
     sudo mv 000_vhost_080_default.conf 000_vhost_080_default.conf_
+    sudo mv 000_vhost_080_certbot.conf_ 000_vhost_080_certbot.conf
     ```
-  * You have to temporarily change all ports to _80_
 
 * Update the certificates and adjust the file permissions
     ```Bash
