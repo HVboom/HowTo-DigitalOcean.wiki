@@ -461,3 +461,27 @@ Change the second _ProxyPassReverse_ to use http**s** instead of http
     ProxyPassReverse https://YOUR_SERVER_FQDN/
   </Location>
 ```
+
+## Troubleshooting
+
+### Gitlab Shell check failed
+
+```Bash
+...
+Running /usr/local/share/gitlab-shell/bin/check
+Check GitLab API access: FAILED: Failed to connect to internal API
+gitlab-shell self-check failed
+  Try fixing it:
+  Make sure GitLab is running;
+  Check the gitlab-shell configuration file:
+  sudo -u git -H editor /usr/local/share/gitlab-shell/config.yml
+  Please fix the error above and rerun the checks.
+
+Checking GitLab Shell ... Finished
+...
+```
+
+**Solution**
+
+Set the correct _GitLab_ user in `/usr/local/share/gitlab-shell/config.yml`
+
