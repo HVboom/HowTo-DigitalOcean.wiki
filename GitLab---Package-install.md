@@ -483,5 +483,6 @@ Checking GitLab Shell ... Finished
 
 **Solution**
 
-Set the correct _GitLab_ user in `/usr/local/share/gitlab-shell/config.yml`
+* Set the correct _GitLab_ user in `/usr/local/share/gitlab-shell/config.yml`
+* Check the proxy port used in the Apache configuration and in the `unicorn.rb` configuration file are the same
 
