@@ -457,7 +457,7 @@ Change the second _ProxyPassReverse_ to use http**s** instead of http
     Require all granted
 
     #Allow forwarding to gitlab-workhorse
-    ProxyPassReverse http://127.0.0.1:8181
+    ProxyPassReverse http://127.0.0.1:8080
     ProxyPassReverse https://YOUR_SERVER_FQDN/
   </Location>
 ```
