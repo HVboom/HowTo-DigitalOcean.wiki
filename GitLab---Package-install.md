@@ -486,3 +486,10 @@ Checking GitLab Shell ... Finished
 * Set the correct _GitLab_ user in `/usr/local/share/gitlab-shell/config.yml`
 * Check the proxy port used in the Apache configuration and in the `unicorn.rb` configuration file are the same
 
+
+### Permission denied (publickey).
+
+If check to login via `ssh -Tv git@hvboom.org` results in a `Permission denied (publickey)` you have to ensure following settings:
+* The *home* directory has 755 as permission and is owned by the user: `drwxr-xr-x  13 git            git            21 May 26 23:19 git/`
+* The *.ssh* directory has 700 as permission and is owned by the user: `drwx------   2 git   git        4 May 26 23:19 .ssh/`
+* The *authorized_keys* file has 600 as permission and is owned by the user: `-rw-------   1 git  git  1550 Mar 31 00:02 authorized_keys` 
