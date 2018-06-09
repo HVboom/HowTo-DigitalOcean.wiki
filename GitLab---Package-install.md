@@ -434,11 +434,18 @@ diff config.yml config.yml.sample
 
 ```Bash
 # login as git user
+
 cd /user/local/www/gitlab
 sudo chown -R git:www .
-sudo chmod -R g+rX .
-sudo chmod -R o-rwx .
+chmod -R g+rX .
+chmod -R o-rwx .
 chmod -R g+w public log tmp
+
+cd public/uploads
+chmod -R g-rwx .
+
+cd /home/git
+sudo chown -R git repositories
 ```
 
 
