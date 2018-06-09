@@ -427,6 +427,25 @@ diff config.yml config.yml.sample
 
 * Setup based on official SSL recipe: https://gitlab.com/gitlab-org/gitlab-recipes/blob/master/web-server/apache/gitlab-ssl-apache24.conf
 
+
+## Upgrade
+
+* Before following the instructions mentioned in the package upgrade message ensure proper file permissions
+
+```Bash
+# login as git user
+cd /user/local/www/gitlab
+sudo chown -R git:www .
+sudo chmod -R g+rX .
+sudo chmod -R o-rwx .
+chmod -R g+w public log tmp
+```
+
+
+## Troubleshooting
+
+### Apache configuration
+
 ❗**Attention** misleading error `Can't verify CSRF token authenticity` can occur due to a template error
 
 ```Bash
@@ -461,8 +480,6 @@ Change the second _ProxyPassReverse_ to use http**s** instead of http
     ProxyPassReverse https://YOUR_SERVER_FQDN/
   </Location>
 ```
-
-## Troubleshooting
 
 ### Gitlab Shell check failed
 
