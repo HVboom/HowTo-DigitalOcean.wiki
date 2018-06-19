@@ -219,7 +219,7 @@ Add following script `/usr/local/etc/rc.d/jekyll` to start the project servers a
 #
 #  jekyll_enable="YES"
 
-PATH="/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin"
+PATH="/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/local/share/bin"
 
 . /etc/rc.subr
 
@@ -420,3 +420,27 @@ esac
 
 exit
 ```
+
+
+## Useful plugins
+
+### [jekyll-admin](https://jekyll.github.io/jekyll-admin/)
+
+A Jekyll plugin that provides users with a traditional CMS-style graphical interface to author content and administer Jekyll sites. The project is divided into two parts. A Ruby-based HTTP API that handles Jekyll and filesystem operations, and a Javascript-based front end, built on that API.
+
+### [jekyll-plantuml](https://github.com/yegor256/jekyll-plantuml)
+
+It's an add-on to integrate UML diagrams into your static pages
+
+* Example: [Sequence diagram](https://jekyll.hvboom.org/HVKeyGuard/sequence-diagram.html)
+* Precondition
+  * Installation of [[Java]] and [[Graphviz]]
+  * Download the necessary [`plantuml.jar`](http://sourceforge.net/projects/plantuml/files/plantuml.jar/download) file and create a setup script `/usr/local/share/bin/plantuml`:
+    ```Bash
+    #!/usr/local/bin/bash
+    
+    java -jar /usr/local/share/bin/plantuml.jar "$1" "$2"
+    ```
+    * Adopt the system startup script `/usr/local/etc/rc.d/jekyll` to include the path `/usr/local/share/bin`
+* Usage documentation see [PlantUML.com](http://plantuml.com)
+  * Before you do a final build it is necessary to cleanup the generated `uml` subdirectory
