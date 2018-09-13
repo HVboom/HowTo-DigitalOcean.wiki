@@ -435,7 +435,7 @@ diff config.yml config.yml.sample
 ```Bash
 # login as git user
 
-cd /user/local/www/gitlab
+cd /usr/local/www/gitlab
 sudo chown -R git:www .
 chmod -R g+rX .
 chmod -R o-rwx .
