@@ -445,6 +445,7 @@ cd public/uploads
 chmod -R g-rwx .
 
 cd /home/git
+sudo chown git .
 sudo chown -R git repositories
 ```
 
