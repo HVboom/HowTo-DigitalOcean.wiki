@@ -30,15 +30,14 @@
 
 ## Renew certificates
 
-* always run a _dry-run_ first: `sudo certbot renew --dry-run`
-* because some sites are only reachable via HTTPS it is necessary to relax that setting for the update
-  * change following Apache configuration files and restart the server `sudo service apache24 restart`
+* Because some sites are only reachable via HTTPS it is necessary to relax that setting for the update
+  * Change following Apache configuration files and restart the server `sudo service apache24 restart`
     ```Bash
     cd /usr/local/etc/apache24/Includes
     sudo mv 000_vhost_080_default.conf 000_vhost_080_default.conf_
     sudo mv 000_vhost_080_certbot.conf_ 000_vhost_080_certbot.conf
     ```
-
+* Always run a _dry-run_ first: `sudo certbot renew --dry-run`
 * Update the certificates and adjust the file permissions
     ```Bash
     sudo certbot renew
@@ -46,3 +45,9 @@
     sudo chmod -R go+rX .
     ```
 * Reinforce the HTTPS settings by reverting the above changes and do not forget to restart the Apache server afterwards
+    ```Bash
+    cd /usr/local/etc/apache24/Includes
+    sudo mv 000_vhost_080_default.conf_ 000_vhost_080_default.conf
+    sudo mv 000_vhost_080_certbot.conf 000_vhost_080_certbot.conf_
+    sudo service apache24 restart
+    ```
