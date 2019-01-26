@@ -29,7 +29,7 @@ fetch https://raw.githubusercontent.com/tuaris/meteor-freebsd/master/install.sh
 
 #### Manual adjustments
 
-1. Allow freebsd as supported platform in `tools/utils/archinfo.js` based on commit [2fa38bd](https://github.com/meteor/meteor/commit/2fa38bdf4c2bb66ad0c4f64502b5261c4f394609)
+1. Allow FreeBSD as supported platform in `tools/utils/archinfo.js` based on commit [2fa38bd](https://github.com/meteor/meteor/commit/2fa38bdf4c2bb66ad0c4f64502b5261c4f394609)
 
     ```Java
     ...
@@ -58,6 +58,38 @@ fetch https://raw.githubusercontent.com/tuaris/meteor-freebsd/master/install.sh
             throw new Error("Unsupported architecture: " + machine);
           }
         }
+
+    ...
+    ```
+
+2. Allow FreeBSD as supported platform in `meteor` based on commit [e8612e5](https://github.com/meteor/meteor/commit/e8612e59ec12c56421161f1610f9c5ce29185f0e)
+
+    ```Bash
+    ...
+
+    UNAME=$(uname)
+    # allow FreeBSD
+    if [ "$UNAME" != "Linux" -a "$UNAME" != "FreeBSD" -a "$UNAME" != "Darwin" ] ; then
+        echo "Sorry, this OS is not supported."
+        exit 1
+    fi
+
+    ...
+
+    # allow FreeBSD
+    elif [ "$UNAME" = "Linux" -o "$UNAME" != "FreeBSD" ] ; then
+        ARCH="$(uname -m)"
+        # allow amd64
+        if [ "$ARCH" = "amd64" ] ; then
+            ARCH="x86_64"
+        fi
+        if [ "$ARCH" != "i686" -a "$ARCH" != "x86_64" ] ; then
+            echo "Unsupported architecture: $ARCH"
+            echo "Meteor only supports i686 and x86_64 for now."
+            exit 1
+        fi
+    fi
+    PLATFORM="${UNAME}_${ARCH}"
 
     ...
     ```
