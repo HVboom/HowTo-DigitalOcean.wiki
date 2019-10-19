@@ -448,6 +448,16 @@ chmod -R g-rwx .
 
 ## Troubleshooting
 
+### DB migration fails
+
+If you face an issue like the following after applying a bigger package upgrade, try to reboot your system
+
+```Bash
+ActiveRecord::StatementInvalid: PG::InvalidParameterValue: ERROR:  invalid value for parameter "TimeZone": "UTC"
+: SET SESSION timezone TO 'UTC'
+```
+
+
 ### Apache configuration
 
 ❗**Attention** misleading error `Can't verify CSRF token authenticity` can occur due to a template error
