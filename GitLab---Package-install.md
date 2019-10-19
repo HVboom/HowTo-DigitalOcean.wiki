@@ -430,7 +430,7 @@ diff config.yml config.yml.sample
 
 ## Upgrade
 
-* Before following the instructions mentioned in the package upgrade message ensure proper file permissions
+* Before following the [instructions](https://gitlab.fechner.net/mfechner/Gitlab-docu/tree/master/update) mentioned in the package upgrade message ensure proper file permissions
 
 ```Bash
 # login as git user
@@ -443,10 +443,6 @@ chmod -R g+w public log tmp
 
 cd public/uploads
 chmod -R g-rwx .
-
-cd /home/git
-sudo chown git .
-sudo chown -R git repositories
 ```
 
 
