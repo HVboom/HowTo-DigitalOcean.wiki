@@ -119,3 +119,16 @@
   * Make the described changes to _/etc/login.conf_ and _/etc/rc.conf_
   * Change the default shell to `/usr/local/bin/bash` for the newly created _postgresql_ user: `sudo vipw -d /etc`
   * Initialize DB: `sudo service postgresql initdb` and `sudo service postgresql start`
+
+
+## Upgrade data base
+
+* Backup old data bases
+  * List all existing data base `psql --username=postgres -l`
+  * For each data base run: `pg_dump --create --encoding=UTF8 --column-inserts --format=p --inserts --dbname=gitlab --username=git --file=postgresql_backup/gitlab_git_20191031.sql`
+
+* Upgrade to new PostgreSQL version `sudo pkg install postgresql11-server postgresql11-contrib`
+
+* Import saved data bases
+  * For each data base run: `psql -U postgres -c "DROP DATABASE gitlab;"`
+  * For each export file run: `psql -U postgres -f postgresql_backup/gitlab_git_20191031.sql | tee postgresql_backup/gitlab_import.log`
