@@ -125,107 +125,15 @@ http://gitlab.toco-domains.de/FreeBSD/GitLab-docu/blob/master/update/9.4-to-10.1
 
  ❗**Attention** GitLab does not support MySQL
 
-### PostgreSQL
+### [[PostgreSQL]]
 
-```Bash
-sudo pkg install postgresql95-server postgresql95-contrib
-
-...
-
-[1/2] Installing postgresql95-server-9.5.10...
-===> Creating groups.
-Creating group 'pgsql' with gid '70'.
-===> Creating users
-Creating user 'pgsql' with uid '70'.
-
-  =========== BACKUP YOUR DATA! =============
-  As always, backup your data before
-  upgrading. If the upgrade leads to a higher
-  minor revision (e.g. 8.3.x -> 8.4), a dump
-  and restore of all databases is
-  required. This is *NOT* done by the port!
-
-  Press ctrl-C *now* if you need to pg_dump.
-  ===========================================
-[1/2] Extracting postgresql95-server-9.5.10: 100%
-[2/2] Installing postgresql95-contrib-9.5.10...
-Extracting postgresql95-contrib-9.5.10: 100%
-Message from postgresql95-server-9.5.10:
-
-For procedural languages and postgresql functions, please note that
-you might have to update them when updating the server.
-
-If you have many tables and many clients running, consider raising
-kern.maxfiles using sysctl(8), or reconfigure your kernel
-appropriately.
-
-The port is set up to use autovacuum for new databases, but you might
-also want to vacuum and perhaps backup your database regularly. There
-is a periodic script, /usr/local/etc/periodic/daily/502.pgsql, that
-you may find useful. You can use it to backup and perform vacuum on all
-databases nightly. Per default, it performs `vacuum analyze'. See the
-script for instructions. For autovacuum settings, please review
-~pgsql/data/postgresql.conf.
-
-If you plan to access your PostgreSQL server using ODBC, please
-consider running the SQL script /usr/local/share/postgresql/odbc.sql
-to get the functions required for ODBC compliance.
-
-Please note that if you use the rc script,
-/usr/local/etc/rc.d/postgresql, to initialize the database, unicode
-(UTF-8) will be used to store character data by default.  Set
-postgresql_initdb_flags or use login.conf settings described below to
-alter this behaviour. See the start rc script for more info.
-
-To set limits, environment stuff like locale and collation and other
-things, you can set up a class in /etc/login.conf before initializing
-the database. Add something similar to this to /etc/login.conf:
----
-postgres:\
-	:lang=en_US.UTF-8:\
-	:setenv=LC_COLLATE=C:\
-	:tc=default:
----
-and run `cap_mkdb /etc/login.conf'.
-Then add 'postgresql_class="postgres"' to /etc/rc.conf.
-
-======================================================================
-
-To initialize the database, run
-
-  /usr/local/etc/rc.d/postgresql initdb
-
-You can then start PostgreSQL by running:
-
-  /usr/local/etc/rc.d/postgresql start
-
-For postmaster settings, see ~pgsql/data/postgresql.conf
-
-NB. FreeBSD's PostgreSQL port logs to syslog by default
-    See ~pgsql/data/postgresql.conf for more info
-
-======================================================================
-
-To run PostgreSQL at startup, add
-'postgresql_enable="YES"' to /etc/rc.conf
-Message from postgresql95-contrib-9.5.10:
-
-The PostgreSQL contrib utilities have been installed. Please see
-/usr/local/share/doc/postgresql/contrib/README
-for more information.
-```
-
-* Setting UTF8 as system default - see [FreeBSD UTF8](https://www.b1c1l1.com/blog/2011/05/09/using-utf-8-unicode-on-freebsd/)
-* Make the described changes to _/etc/login.conf_ and _/etc/rc.conf_
-* Change the default shell to `/usr/local/bin/bash` for the newly created _pqsql_ user: `sudo vipw -d /etc`
-* Initialize DB: `sudo service postgresql initdb` and `sudo service postgresql start`
 * Setup _GitLab_ database
 ```Bash
 # ATTENTION: for first installation superuser rights are needed; after installation this should be removed!
-psql -d template1 -U pgsql -c "CREATE USER git CREATEDB SUPERUSER PASSWORD '<secure password>';"
+psql -d template1 -U postgres -c "CREATE USER git CREATEDB SUPERUSER PASSWORD '<secure password>';"
 
 # Create the GitLab production database & grant all privileges on database
-psql -d template1 -U pgsql -c "CREATE DATABASE gitlab OWNER git;"
+psql -d template1 -U postgres -c "CREATE DATABASE gitlab OWNER git;"
 
 # Connect as superuser to gitlab db and enable pg_trgm extension if not installed
 psql -U pgsql -d gitlab -c "CREATE EXTENSION IF NOT EXISTS pg_trgm;"
