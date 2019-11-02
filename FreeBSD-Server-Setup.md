@@ -348,6 +348,14 @@ I choose:
 * Follow the instruction for the configuration of [extra swap space](https://www.digitalocean.com/community/tutorials/recommended-steps-for-new-freebsd-10-1-servers)
 
 
+
+# Upgrade to version 12.0
+
+* Create a snapshot of your droplet, before starting the update
+* Install the new version with `sudo /usr/sbin/freebsd-update -r 12.0-RELEASE upgrade`
+
+
+
 # Update to version 11.1
 
 ## Issue
