@@ -349,10 +349,10 @@ I choose:
 
 
 
-# Upgrade to version 12.0
+# Upgrade to version 12.1
 
 * Create a snapshot of your droplet, before starting the update
-* Install the new version with `sudo /usr/sbin/freebsd-update -r 12.0-RELEASE upgrade`
+* Install the new version with `sudo /usr/sbin/freebsd-update -r 12.1-RELEASE upgrade`
 
 ## Issue
 * After upgrade [[Phusion Passenger]] is not able to serve Rails applications anymore
@@ -377,7 +377,7 @@ I choose:
 * Create the Apache module: `passenger-install-apache2-module --languages ruby,nodejs`
 * Update the module configuration with the newest links: `vi /usr/local/etc/apache24/modules.d/080_mod_passenger.conf`
 * Check, if Apache can be restarted: `sudo service apache24 restart`
-* Reboot the system: `sudo shutdown -r`
+* Reboot the system: `sudo shutdown -r now`
 
 
 
