@@ -354,6 +354,31 @@ I choose:
 * Create a snapshot of your droplet, before starting the update
 * Install the new version with `sudo /usr/sbin/freebsd-update -r 12.0-RELEASE upgrade`
 
+## Issue
+* After upgrade [[Phusion Passenger]] is not able to serve Rails applications anymore
+     ```Bash
+    [ W 2019-11-03 09:44:21.0860 2933/T4 age/Wat/AgentWatcher.cpp:97 ]: Passenger core (pid=57246) crashed with signal SIGSEGV, restarting it...
+    [ W 2019-11-03 09:44:21.1853 57268/T1 Ser/AcceptLoadBalancer.h:295 ]: Cannot disable Nagle's algorithm on a TCP socket: Invalid argument (errno=22)
+    [ W 2019-11-03 09:44:21.1874 57268/T1 Ser/Server.h:798 ]: [ApiServer] Cannot disable Nagle's algorithm on a TCP socket: Invalid argument (errno=22)
+     ```
+
+## Solution
+* Reinstall RVM for the _passenger_ user: `rvm implode; setup_rvm`
+* Install latest ruby version: `rvm list known; rvm install 2.6.5`
+  * If you get following errors, please try `rvm install 2.6.5 --disable-binary`
+    ```Bash
+     ruby-2.6.5 - #importing gemset /home/passenger/.rvm/gemsets/global.gems.................there was an error installing gem gem-wrappers
+    ..................there was an error installing gem rubygems-bundler
+    .................there was an error installing gem rake
+    ..................there was an error installing gem rvm
+    ..................there was an error installing gem bundler
+    ```
+* Update the Gemfile to the newest ruby and passenger versions and run `bundle install`
+* Create the Apache module: `passenger-install-apache2-module --languages ruby,nodejs`
+* Update the module configuration with the newest links: `vi /usr/local/etc/apache24/modules.d/080_mod_passenger.conf`
+* Check, if Apache can be restarted: `sudo service apache24 restart`
+* Reboot the system: `sudo shutdown -r`
+
 
 
 # Update to version 11.1
