@@ -29,3 +29,40 @@
     Login with `mysql --user root --password` and execute `ALTER USER USER() IDENTIFIED BY '<new_password>';`
 
 * Setup [[phpMyAdmin]] to maintain your data bases
+
+
+## Backup all databases
+
+* Create a backup script `/usr/local/share/bin/mysql_backup`
+
+  ```Bash
+  #!/usr/local/bin/bash
+  
+  TODAY=$(date '+%Y%m%d_%H%M%S')
+  BACKUPDIR=$HOME/mysql_backup/$TODAY
+  
+  # Options for InnoDB
+  OPTIONS="--all-databases --triggers --routines --events"
+  
+  echo "Save MySQL backups into $BACKUPDIR"
+  mkdir -p $BACKUPDIR
+  cd $BACKUPDIR
+  
+  DATABASES=`mysql --login-path=local -Bse 'show databases'`
+  for DATABASE in $DATABASES; do
+    if [ "$DATABASE" != "information_schema" ]; then
+      echo "  Backup $DATABASE..."
+      mysqldump --login-path=local $DATABASE $OPTIONS > ${DATABASE}.sql
+    fi
+  done
+  ```
+
+* Store an encrypted version of the _root_ user password 
+  * you will be prompted to enter the password
+  * the command will create the file `$HOME/.mylogin.cnf`
+
+  ```Bash
+  mysql_config_editor set --login-path=local --host=localhost --user=root --password
+  ```
+
+* Run the backup script at any time: `mysql_backup`
