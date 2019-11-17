@@ -66,3 +66,12 @@
   ```
 
 * Run the backup script at any time: `mysql_backup`
+
+
+## Upgrade to new version
+
+* Create a backup of your databases: `mysql_backup`
+* Follow the instructions to check [prerequisites](https://dev.mysql.com/doc/refman/8.0/en/upgrade-prerequisites.html)
+* Shutdown MySQL: `sudo service mysql-server stop` or `mysqladmin --login-path=local shutdown`
+* Upgrade to newest version: `sudo pkg install mysql80-server`
+* Start the MySQL daemon again, which will automatically run necessary upgrades: `sudo service mysql-server start` 
