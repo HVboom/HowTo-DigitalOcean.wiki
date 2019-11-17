@@ -37,17 +37,17 @@
 
   ```Bash
   #!/usr/local/bin/bash
-  
+
   TODAY=$(date '+%Y%m%d_%H%M%S')
   BACKUPDIR=$HOME/mysql_backup/$TODAY
-  
+
   # Options for InnoDB
-  OPTIONS="--all-databases --triggers --routines --events"
-  
+  OPTIONS="--single-transaction --set-gtid-purged=OFF --add-drop-database --triggers --routines --events"
+
   echo "Save MySQL backups into $BACKUPDIR"
   mkdir -p $BACKUPDIR
   cd $BACKUPDIR
-  
+
   DATABASES=`mysql --login-path=local -Bse 'show databases'`
   for DATABASE in $DATABASES; do
     if [ "$DATABASE" != "information_schema" ]; then
