@@ -363,21 +363,44 @@ I choose:
      ```
 
 ## Solution
-* Reinstall RVM for the _passenger_ user: `rvm implode; setup_rvm`
-* Install latest ruby version: `rvm list known; rvm install 2.6.5`
-  * If you get following errors, please try `rvm install 2.6.5 --disable-binary`
-    ```Bash
-     ruby-2.6.5 - #importing gemset /home/passenger/.rvm/gemsets/global.gems.................there was an error installing gem gem-wrappers
-    ..................there was an error installing gem rubygems-bundler
-    .................there was an error installing gem rake
-    ..................there was an error installing gem rvm
-    ..................there was an error installing gem bundler
+1. Upgrade to newest ruby and gem versions
+  * Reinstall RVM for the _passenger_ user: `rvm implode; setup_rvm`
+  * Install latest ruby version: `rvm list known; rvm install 2.6.5`
+    * If you get following errors, please try `rvm install 2.6.5 --disable-binary`
+      ```Bash
+       ruby-2.6.5 - #importing gemset /home/passenger/.rvm/gemsets/global.gems.................there was an error installing gem gem-wrappers
+      ..................there was an error installing gem rubygems-bundler
+      ..................there was an error installing gem rake
+      ..................there was an error installing gem rvm
+      ..................there was an error installing gem bundler
+      ```
+  * Update the Gemfile to the newest ruby and passenger versions and run `bundle install`
+  * Create the Apache module: `passenger-install-apache2-module --languages ruby,nodejs`
+  * Update the module configuration with the newest links: `vi /usr/local/etc/apache24/modules.d/080_mod_passenger.conf`
+  * Check, if Apache can be restarted: `sudo service apache24 restart`
+  * Reboot the system: `sudo shutdown -r now`
+2. Install passenger package
+  * Installation: `sudo pkg install rubygem-passenger-apache-6.0.4_1`
+  * Adjust `/usr/local/etc/apache24/modules.d/080_mod_passenger.conf`
+    ```ApacheConf
+    LoadModule passenger_module /usr/local/lib/ruby/gems/2.6/gems/passenger-6.0.4/buildout/apache2/mod_passenger.so
+    
+    <IfModule mod_passenger.c>
+      # Write a debug file with warnings
+      # https://www.phusionpassenger.com/library/config/apache/reference/#logging-and-debugging-options
+      # Log level from 0 (crit) - 7 (debug 3)
+      PassengerLogLevel 2
+      PassengerLogFile /var/log/passenger_debug.log
+    
+      # Turn on extended error pages
+      # https://www.phusionpassenger.com/library/config/apache/reference/#passengerfriendlyerrorpages
+      PassengerFriendlyErrorPages on
+    
+      PassengerRoot /usr/local/lib/ruby/gems/2.6/gems/passenger-6.0.4
+      # Do not set the default ruby, because otherwise you have to set the ruby version in the vhost too
+      # PassengerDefaultRuby /home/passenger/.rvm/gems/ruby-2.6.0@PhusionPassenger/wrappers/ruby
+    </IfModule>
     ```
-* Update the Gemfile to the newest ruby and passenger versions and run `bundle install`
-* Create the Apache module: `passenger-install-apache2-module --languages ruby,nodejs`
-* Update the module configuration with the newest links: `vi /usr/local/etc/apache24/modules.d/080_mod_passenger.conf`
-* Check, if Apache can be restarted: `sudo service apache24 restart`
-* Reboot the system: `sudo shutdown -r now`
 
 
 
