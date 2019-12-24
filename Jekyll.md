@@ -455,6 +455,43 @@ A great theme with awesome features. :star2:
     ...
     ```
 
+
+### [jekyll-target-blank](https://keith-mifsud.me/projects/jekyll-target-blank)
+
+Helper plugin to automatically open external links in a new window.
+* In addition following custom stylesheet shows an external link icon `_sass/custom.scss`:
+    ```scss
+    /* Step 1: Common Properties: All required to make icons render reliably */
+    @mixin icon {
+      display: inline-block;
+      font-style: normal;
+      font-variant: normal;
+      text-rendering: auto;
+      -webkit-font-smoothing: antialiased;
+    
+      font-family: "Font Awesome 5 Free";
+      font-weight: 900;
+    }
+    
+    /* Step 2: Reference Individual Icons */
+    /* external link icon, but not for buttons like GitHub or LinkedIn */
+    a:not(.button).external::after {
+      @include icon;
+    
+      font-size: smaller;
+      vertical-align: super;
+      margin-left: .15em;
+      content: " \f35d";
+    }
+    ```
+* To activate the icon following entry is necessary in `_config.yml`, which adds the _external_ class to the link:
+    ```yaml
+    ...
+    target-blank:
+      add_css_classes: external
+    ...
+    ```
+
 ### [jekyll-plantuml](https://github.com/yegor256/jekyll-plantuml)
 
 #### :exclamation: Remark: Not necessary anymore, because the the [jekyll-text-theme](https://tianqi.name/jekyll-TeXt-theme/) provides the same possibility with the [mermaid](https://tianqi.name/jekyll-TeXt-theme/post/2017/06/06/mermaid.html#sequence-diagram) extension
