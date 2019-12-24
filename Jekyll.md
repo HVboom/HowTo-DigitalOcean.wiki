@@ -428,7 +428,36 @@ exit
 
 A Jekyll plugin that provides users with a traditional CMS-style graphical interface to author content and administer Jekyll sites. The project is divided into two parts. A Ruby-based HTTP API that handles Jekyll and filesystem operations, and a Javascript-based front end, built on that API.
 
+
+### [jekyll-text-theme](https://tianqi.name/jekyll-TeXt-theme/)
+
+A great theme with awesome features. :star2:
+
+* Setup is really simple - see [Quick start](https://tianqi.name/jekyll-TeXt-theme/docs/en/quick-start#setup-your-site), but do not forget to **copy** the `variables.yml` file into your own `_data` directory.
+* Adjust the `_config.yml` to your needs
+    ```yaml
+    ...
+
+    theme: jekyll-text-theme
+    
+    ## => Author and Social
+    ##############################
+    author:
+      type      : # "person" (default), "organization"
+      name      : Mario Lotz
+      url       :
+      avatar    : /assets/images/Mario.jpg
+      bio       : 
+      email     : Mario@HVboom.ch
+      linkedin  : mario-lotz # "user_name" the last part of your profile url, e.g. https://www.linkedin.com/in/user_name
+      github    : HVboom # "user_name" the last part of your profile url, e.g. https://github.com/user_name
+    
+    ...
+    ```
+
 ### [jekyll-plantuml](https://github.com/yegor256/jekyll-plantuml)
+
+#### :exclamation: Remark: Not necessary anymore, because the the [jekyll-text-theme](https://tianqi.name/jekyll-TeXt-theme/) provides the same possibility with the [mermaid](https://tianqi.name/jekyll-TeXt-theme/post/2017/06/06/mermaid.html#sequence-diagram) extension
 
 It's an add-on to integrate UML diagrams into your static pages
 
