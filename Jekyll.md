@@ -475,20 +475,22 @@ Helper plugin to automatically open external links in a new window.
     
     /* Step 2: Reference Individual Icons */
     /* external link icon, but not for buttons like GitHub or LinkedIn */
-    a:not(.button).external::after {
-      @include icon;
-    
-      font-size: smaller;
-      vertical-align: super;
-      margin-left: .15em;
-      content: " \f35d";
+    :not(.button).target-blank {
+      &__icon::after {
+        @include icon;
+      
+        font-size: smaller;
+        vertical-align: super;
+        margin-left: .15em;
+        content: " \f35d";
+      }
     }
     ```
 * To activate the icon following entry is necessary in `_config.yml`, which adds the _external_ class to the link:
     ```yaml
     ...
     target-blank:
-      add_css_classes: external
+      add_css_classes: target-blank target-blank__icon
     ...
     ```
 
