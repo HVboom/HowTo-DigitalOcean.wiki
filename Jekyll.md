@@ -433,26 +433,51 @@ A Jekyll plugin that provides users with a traditional CMS-style graphical inter
 
 A great theme with awesome features. :star2:
 
-* Setup is really simple - see [Quick start](https://tianqi.name/jekyll-TeXt-theme/docs/en/quick-start#setup-your-site), but do not forget to **copy** the `variables.yml` file into your own `_data` directory.
+* Setup is really simple - see [Quick start](https://tianqi.name/jekyll-TeXt-theme/docs/en/quick-start#setup-your-site). But do not forget to **copy** the whole `_data` directory (`bundle show jekyll-text-theme`) into your own directory and adjust the files accordingly.
+* Set default author
+    ```yaml
+    Mario:
+      name      : Mario Lotz
+      type      : # "person" (default), "organization"
+      url       :
+      avatar    : /assets/images/Mario.jpg
+      bio       :
+      email     : Mario@HVboom.ch
+      linkedin  : mario-lotz # "user_name" the last part of your profile url, e.g. https://www.linkedin.com/in/user_name
+      github    : HVboom # "user_name" the last part of your profile url, e.g. https://github.com/user_name
+    ```
 * Adjust the `_config.yml` to your needs
     ```yaml
     ...
 
     theme: jekyll-text-theme
     
-    ## => Author and Social
-    ##############################
-    author:
-      type      : # "person" (default), "organization"
-      name      : Mario Lotz
-      url       :
-      avatar    : /assets/images/Mario.jpg
-      bio       : 
-      email     : Mario@HVboom.ch
-      linkedin  : mario-lotz # "user_name" the last part of your profile url, e.g. https://www.linkedin.com/in/user_name
-      github    : HVboom # "user_name" the last part of your profile url, e.g. https://github.com/user_name
-    
-    ...
+    defaults:
+      -
+        scope:
+          path: ''
+        values:
+          author: Mario
+          layout: 'article'
+          full_width: false
+          show_title: true
+          show_tags: true
+          aside:
+            toc: true
+      -
+        scope:
+          path: '_features'
+        values:
+          author: Mario
+          layout: 'article'
+          full_width: false
+          show_title: true
+          show_tags: true
+          nav_key: 'features'
+          sidebar:
+            nav: 'features'
+          aside:
+            toc: true
     ```
 
 
