@@ -451,6 +451,16 @@ A great theme with awesome features. :star2:
     ...
 
     theme: jekyll-text-theme
+
+    author:
+      name      : Mario Lotz
+      type      : # "person" (default), "organization"
+      url       :
+      avatar    : /assets/images/Mario.jpg
+      bio       :
+      email     : Mario@HVboom.ch
+      linkedin  : mario-lotz # "user_name" the last part of your profile url, e.g. https://www.linkedin.com/in/user_name
+      github    : HVboom # "user_name" the last part of your profile url, e.g. https://github.com/user_name
     
     defaults:
       -
