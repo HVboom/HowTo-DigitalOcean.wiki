@@ -494,7 +494,7 @@ A great theme with awesome features. :star2:
 ### [jekyll-target-blank](https://keith-mifsud.me/projects/jekyll-target-blank)
 
 Helper plugin to automatically open external links in a new window.
-* In addition following custom stylesheet shows an external link icon `_sass/custom.scss`:
+* In addition following custom stylesheet shows an external link icon `_sass/_target-blank.scss`:
     ```scss
     /* Step 1: Common Properties: All required to make icons render reliably */
     @mixin icon {
@@ -520,6 +520,11 @@ Helper plugin to automatically open external links in a new window.
         content: " \f35d";
       }
     }
+    ```
+* Import that additional stylesheet into the `_sass/custom.scss` file
+    ```scss
+    @import '_target-blank';
+    ...
     ```
 * To activate the icon following entry is necessary in `_config.yml`, which adds the _external_ class to the link:
     ```yaml
