@@ -502,7 +502,8 @@ A great theme with awesome features. :star2:
     // original definition: $font: map-get($base, font-weight) #{map-get($base, font-size)}/#{map-get($base, line-height)} map-get($base, font-family);
     // $font: map-get($base, font-weight) #{map-get($base, font-size)}/#{map-get($base, line-height)} $font-family;
  
-    // $font-family-code: (Menlo, Monaco, Consolas, Andale Mono, lucida console, Courier New, monospace);
+    // use Anonymous Pro as default monospace font - others are 1:1 from the theme
+    $font-family-code: ('Anonymous Pro', Menlo, Monaco, Consolas, Andale Mono, lucida console, Courier New, monospace);
  
  
     html {
@@ -520,13 +521,17 @@ A great theme with awesome features. :star2:
       font-family: $font-family;
     }
  
-    /*
     pre, code {
       // font-family: map-get($base, font-family-code);
       font-family: $font-family-code;
     }
-    */
     ```
+* Add the necessary stylesheet for the font to the file `_includes/head/custom.html` as described on the [Google Fonts](https://developers.google.com/fonts) page:
+    ```scss
+    <link rel='stylesheet' href='https://fonts.googleapis.com/css?family=Lato:400,400i,700,700i&display=swap'>
+     <link rel='stylesheet' href='https://fonts.googleapis.com/css?family=Anonymous+Pro:400,400i,700,700i&display=swap'>
+    ```
+
 
 ### [jekyll-target-blank](https://keith-mifsud.me/projects/jekyll-target-blank)
 
