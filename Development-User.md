@@ -49,6 +49,7 @@ ssh-keygen -t rsa -C "<user email>"
 ```Bash
 git config --global user.name "<full user name>"
 git config --global user.email "<user email>"
+git config --global push.followTags true
 ```
 
 ### Create development directory
