@@ -39,11 +39,13 @@
 
 ## Setup the [[Ruby On Rails]] application
 
-* Create database user for the application user (e.g. _bim_) with [phpMyAdmin](http://phpmyadmin.hvboom.org)
+* MySQL only: Create database user for the application user (e.g. _bim_) with [phpMyAdmin](http://phpmyadmin.hvboom.org)
 
   [[images/phpMyAdmin_AddApplicationUser.png]]
 
-* Create and edit a _config/secrets.yml_ file (`cp config/secrets.yml.example config/secrets.yml`)
+* If you have the `config/master.key` file, then you are lucky - otherwise
+  * Delete the file `config/credentials.yml.enc`
+  * Create a new one with `EDITOR=vim bundle exec rails credentials:edit` using the content of `config/credentials.yml.example`
 * Compile assets: `RAILS_ENV=production bundle exec rake assets:precompile`
 * Setup the database: `RAILS_ENV=production bundle exec rake db:create db:schema:load db:seed`
 * Cleanup _log_ and _tmp_ directory: `RAILS_ENV=production bundle exec rake log:clear tmp:clear`
