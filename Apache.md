@@ -21,6 +21,7 @@ threading, use of APR, native IPv6 and SSL support, and many more.
     sudo sysrc apache24_enable=yes
     sudo service apache24 start
     ```
+* All configuration files can be found in GitLab repository [ApacheConfiguration](https://gitlab.hvboom.org/HVboom/ApacheConfiguration)
 
 ### Enable virtual hosts
 
