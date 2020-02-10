@@ -7,6 +7,8 @@
 ## Install the application
 
 * login into the new user account
+* add `export RAILS_ENV='production'` to your `$HOME/.profile`to ensure the right environment
+  * logout and login again or run the command `export RAILS_ENV='production'` in the current shell
 * Checkout the [[GitLab]] repository of the application
 
     ```Bash
