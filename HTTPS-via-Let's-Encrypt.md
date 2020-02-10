@@ -10,12 +10,12 @@
     -w /home/jekyll/Live/Homepage -d hvboom.org -d www.hvboom.org \
     -w /usr/local/www/gitlab-ce/public -d gitlab.hvboom.org \
     -w /usr/local/www/apache24/data/admin/phpMyAdmin -d phpmyadmin.hvboom.org \
-    -w /home/hvdigitalsafe/RubyOnRails/hvdigitalsafe/public -d hvdigitalsafe.hvboom.org \
-    -w /home/hvkeyguard/RubyOnRails/hvkeyguard/public -d hvkeyguard.hvboom.org \
+    -w /home/hvdigitalsafe/RubyOnRails/HVDigitalSafe/public -d hvdigitalsafe.hvboom.org \
+    -w /home/hvkeyguard/RubyOnRails/HVKeyGuard/public -d hvkeyguard.hvboom.org \
+    -w /home/hvworkout/RubyOnRails/HVWorkout/public -d hvworkout.hvboom.org \
     -w /home/mario/RubyOnRails/HVDigitalSafe/public -d hvdigitalsafe.demo.hvboom.org \
     -w /home/mario/RubyOnRails/HVKeyGuard/public -d hvkeyguard.demo.hvboom.org \
-    -w /home/mario/RubyOnRails/HVWorkout/public -d hvworkout.api.demo.hvboom.org \
-    -w /home/mario/RubyOnRails/HVWorkout/public/frontend -d hvworkout.demo.hvboom.org \
+    -w /home/mario/RubyOnRails/HVWorkout/public -d hvworkout.demo.hvboom.org \
     -w /home/jekyll/Projects -d jekyll.hvboom.org \
     -w /home/jekyll/Preview -d preview.hvboom.org \
     -w /home/jekyll/Live -d docs.hvboom.org
