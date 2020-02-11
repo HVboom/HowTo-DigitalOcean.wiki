@@ -365,6 +365,25 @@ ActiveRecord::StatementInvalid: PG::InvalidParameterValue: ERROR:  invalid value
 : SET SESSION timezone TO 'UTC'
 ```
 
+### Sidekiq not started
+
+If Sidekiq is not running and you find following entries in `/usr/local/www/gitlab-ce/log/sidekiq.log`:
+```Log
+bundler: command not found: sidekiq
+Install missing gem executables with `bundle install`
+```
+the executable cannot be found anymore.
+
+**Solution**
+
+Create symbolic links towards the current sidekiq version
+```Bash
+cd /usr/local/bin
+sudo ln -s sidekiq5 sidekiq
+sudo ln -s sidekiqctl5 sidekiqctl
+sudo chmod -h o+rw sidekiq sidekiqctl
+```
+
 
 ### Apache configuration
 
