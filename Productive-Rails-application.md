@@ -46,7 +46,7 @@
 * If you have the `config/master.key` file, then you are lucky - otherwise
   * Delete the file `config/credentials.yml.enc`
   * Create a new one with `EDITOR=vim bundle exec rails credentials:edit` using the content of `config/credentials.yml.example`
-* Compile assets: `RAILS_ENV=production bundle exec rake assets:precompile`
+* Compile assets: `NODE_ENV=production RAILS_ENV=production bundle exec rake assets:precompile`
 * Setup the database: `RAILS_ENV=production bundle exec rake db:create db:schema:load db:seed`
 * Cleanup _log_ and _tmp_ directory: `RAILS_ENV=production bundle exec rake log:clear tmp:clear`
 * Restart application: `RAILS_ENV=production bundle exec rake restart`
@@ -57,7 +57,7 @@
 * Checkout new version: `cd $HOME/RubyOnRails/$USER && git pull`
 * Update to newest Gem versions: `RAILS_ENV=production bundle install`
 * Remove obsolete Gem version: `RAILS_ENV=production bundle clean --force`
-* Compile assets: `RAILS_ENV=production bundle exec rake assets:precompile`
+* Compile assets: `NODE_ENV=production RAILS_ENV=production bundle exec rake assets:precompile`
 * Setup the database: `RAILS_ENV=production bundle exec rake db:migrate`
 * Cleanup _log_ and _tmp_ directory: `RAILS_ENV=production bundle exec rake log:clear tmp:clear`
 * Restart application: `RAILS_ENV=production bundle exec rake restart`
