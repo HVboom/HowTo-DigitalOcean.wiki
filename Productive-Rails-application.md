@@ -56,6 +56,7 @@
 
 * Checkout new version: `cd $HOME/RubyOnRails/$USER && git pull`
 * Update to newest Gem versions: `RAILS_ENV=production bundle install`
+* Remove obsolete Gem version: `RAILS_ENV=production bundle clean --force`
 * Compile assets: `RAILS_ENV=production bundle exec rake assets:precompile`
 * Setup the database: `RAILS_ENV=production bundle exec rake db:migrate`
 * Cleanup _log_ and _tmp_ directory: `RAILS_ENV=production bundle exec rake log:clear tmp:clear`
