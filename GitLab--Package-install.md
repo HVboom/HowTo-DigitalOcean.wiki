@@ -358,12 +358,19 @@ chmod -R g-rwx .
 
 ### DB migration fails
 
-If you face an issue like the following after applying a bigger package upgrade, try to reboot your system
-
-```Bash
-ActiveRecord::StatementInvalid: PG::InvalidParameterValue: ERROR:  invalid value for parameter "TimeZone": "UTC"
-: SET SESSION timezone TO 'UTC'
-```
+* If you face an issue like the following after applying a bigger package upgrade, try to reboot your system
+  ```Bash
+  ActiveRecord::StatementInvalid: PG::InvalidParameterValue: ERROR:  invalid value for parameter "TimeZone": "UTC"
+  : SET SESSION timezone TO 'UTC'
+  ```
+* If you face an issue with a library which cannot be loaded just reinstall the Gem with `sudo gem pristine charlock_holmes`
+  ```Bash
+  rake aborted!
+  LoadError: Shared object "libicudata.so.66" not found, required by "charlock_holmes.so" - /usr/local/lib/ruby/gems/2.6/gems/charlock_holmes-0.7.7/lib/charlock_holmes/charlock_holmes.so
+  /usr/local/www/gitlab-ce/config/application.rb:14:in `<top (required)>'
+  /usr/local/www/gitlab-ce/Rakefile:5:in `<top (required)>'
+  (See full trace by running task with --trace)
+  ```
 
 ### Sidekiq not started
 
