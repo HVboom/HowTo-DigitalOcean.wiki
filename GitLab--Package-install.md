@@ -458,3 +458,32 @@ If check to login via `ssh -Tv git@hvboom.org` results in a `Permission denied (
 * The *home* directory has 755 as permission and is owned by the user: `drwxr-xr-x  13 git            git            21 May 26 23:19 git/`
 * The *.ssh* directory has 700 as permission and is owned by the user: `drwx------   2 git   git        4 May 26 23:19 .ssh/`
 * The *authorized_keys* file has 600 as permission and is owned by the user: `-rw-------   1 git  git  1550 Mar 31 00:02 authorized_keys` 
+
+
+### Cannot compile assets
+
+The `rake` task to compile the assets get's killed due to missing memory
+
+**Solution**
+
+Enhance temporarily the Swap space and run `RAILS_ENV=production NODE_ENV=production USE_DB=false SKIP_STORAGE_VALIDATION=true NODE_OPTIONS='--max_old_space_size=8192' bundle exec rake gitlab:assets:compile`
+
+Add additional swap space:
+```Bash
+sudo swapinfo -g
+cat /etc/fstab 
+sudo truncate -s 4G /tmp_swapfile
+sudo chmod 0600 /tmp_swapfile 
+sudo sh -c 'echo "md98 none swap sw,file=/tmp_swapfile,late 0 0" >> /etc/fstab'
+sudo swapon -aqL
+sudo swapinfo -g
+```
+
+Reset the swap space:
+```Bash
+sudo swapoff -a
+sudo vi /etc/fstab 
+sudo rm /tmp_swapfile 
+sudo swapon -aqL
+sudo swapinfo -g
+```
