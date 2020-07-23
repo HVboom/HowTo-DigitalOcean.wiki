@@ -56,6 +56,7 @@
 
 * Checkout new version: `cd $HOME/RubyOnRails/$USER && git pull`
 * Update to newest Gem versions: `RAILS_ENV=production bundle install`
+* Update to newest Node versions: `yarn install --production`
 * Remove obsolete Gem version: `RAILS_ENV=production bundle clean --force`
 * Compile assets: `NODE_ENV=production RAILS_ENV=production bundle exec rake assets:precompile`
 * Setup the database: `RAILS_ENV=production bundle exec rake db:migrate`
