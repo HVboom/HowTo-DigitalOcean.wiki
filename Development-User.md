@@ -58,3 +58,33 @@ git config --global push.followTags true
 # create a directory and make sure Passenger could access it
 mkdir -p $HOME/RubyOnRails && chmod o+rx $HOME && chgrp www $HOME/RubyOnRails
 ```
+
+
+## Access the remote environment from Mac OS X
+
+### Install [Fuse for macOS](https://osxfuse.github.io)
+
+* Download and install the latest package - I installed 4.0.1
+
+### Install [SSHFS](https://github.com/libfuse/sshfs/releases)
+
+* Download and install the latest package - I installed 2.5.0 using the link provided on [Fuse for macOS](https://osxfuse.github.io)
+  * Current release of SSHFS is 3.7.1, but I don't want to compile it on my own for the time being
+* To use such an "_old_" version a symbolic link with the correct access rights has to be created
+  ```Bash
+  cd /usr/local/lib
+  sudo ln -s libosxfuse.2.dylib libosxfuse_i64.2.dylib 
+  sudo chmod -h 755 libosxfuse_i64.2.dylib
+  ```
+
+### Create a volume
+
+* Create a shell script based on following template. Just substitute `<Remote Home>`, `<Remote User>` and `<Local User>`, `<Local Directory>` accordingly.
+  * Details regarding the SSHFS options can be found in the [OSX Fuse Wiki](https://github.com/osxfuse/osxfuse/wiki/Mount-options)
+
+  ```Bash
+  #!/usr/bin/env bash
+  
+  # sshfs -o reconnect,auto_cache,auto_xattr,noappledouble,noapplexattr,volname=RubyOnRails <Remote User>@hvboom.org:RubyOnRails /Users/<Local User>/<Local Directory>/RubyOnRails
+  sshfs -o reconnect,auto_cache,auto_xattr,noappledouble,noapplexattr,volname=RubyOnRails mario@hvboom.org:RubyOnRails /Users/hvboom/HVboomRemote/RubyOnRails
+  ```
