@@ -33,11 +33,12 @@
 ## Renew certificates
 
 * Because some sites are only reachable via HTTPS it is necessary to relax that setting for the update
-  * Change following Apache configuration files and restart the server `sudo service apache24 restart`
+  * Change following Apache configuration files and restart the server
     ```Bash
     cd /usr/local/etc/apache24/Includes
     sudo mv 000_vhost_080_default.conf 000_vhost_080_default.conf_
     sudo mv 000_vhost_080_certbot.conf_ 000_vhost_080_certbot.conf
+    sudo service apache24 restart
     ```
 * Always run a _dry-run_ first: `sudo certbot renew --dry-run`
 * Update the certificates and adjust the file permissions
