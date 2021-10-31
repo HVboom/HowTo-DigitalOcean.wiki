@@ -349,6 +349,15 @@ I choose:
 
 
 
+# Upgrade to version 13.0
+
+* Create a snapshot of your droplet, before starting the update
+* Install the new version with `sudo /usr/sbin/freebsd-update -r 13.0-RELEASE upgrade`
+* Further details can be found in the article on [cyberciti.biz](https://www.cyberciti.biz/open-source/freebsd-13-released-how-to-update-upgrade-freebsd-12-to-13/)
+
+*Attention*: Same fix as described for version 11.1 of `/etc/rc.subr` has to be considered.
+
+
 # Upgrade to version 12.1
 
 * Create a snapshot of your droplet, before starting the update
