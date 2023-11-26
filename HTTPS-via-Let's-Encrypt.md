@@ -6,19 +6,46 @@
 
 * Obtain all certificates
   ```Bash
-  sudo certbot certonly --webroot \
+  sudo certbot certonly --dry-run --webroot \
     -w /home/jekyll/Live/Homepage -d hvboom.org -d www.hvboom.org \
-    -w /usr/local/www/gitlab-ce/public -d gitlab.hvboom.org \
-    -w /usr/local/www/apache24/data/admin/phpMyAdmin -d phpmyadmin.hvboom.org \
     -w /home/hvdigitalsafe/RubyOnRails/HVDigitalSafe/public -d hvdigitalsafe.hvboom.org \
     -w /home/hvkeyguard/RubyOnRails/HVKeyGuard/public -d hvkeyguard.hvboom.org \
-    -w /home/hvworkout/RubyOnRails/HVWorkout/public -d hvworkout.hvboom.org \
-    -w /home/mario/RubyOnRails/HVDigitalSafe/public -d hvdigitalsafe.demo.hvboom.org \
-    -w /home/mario/RubyOnRails/HVKeyGuard/public -d hvkeyguard.demo.hvboom.org \
-    -w /home/mario/RubyOnRails/HVWorkout/public -d hvworkout.demo.hvboom.org \
+    -w /home/demo/RubyOnRails/HVDigitalSafe/public -d hvdigitalsafe.demo.hvboom.org \
+    -w /home/demo/RubyOnRails/HVKeyGuard/public -d hvkeyguard.demo.hvboom.org \
+    -w /home/mario/RubyOnRails/HVDigitalSafe/public -d hvdigitalsafe.mario.hvboom.org \
+    -w /home/mario/RubyOnRails/HVKeyGuard/public -d hvkeyguard.mario.hvboom.org \
+    -w /home/demo/RubyOnRails/HVPlayground/public -d hvplayground.demo.hvboom.org \
+    -w /home/mario/RubyOnRails/HVPlayground/public -d hvplayground.mario.hvboom.org \
+    -w /home/mario/RubyOnRails/HVLookBook/public -d hvlookbook.mario.hvboom.org \
+    -w /home/mario/RubyOnRails/HVControlTower/public -d hvcontroltower.mario.hvboom.org \
+    -w /home/mario/RubyOnRails/HVMembership/public -d hvmembership.mario.hvboom.org \
+    -w /home/mario/RubyOnRails/HVEntitlement/public -d hventitlement.mario.hvboom.org \
+    -w /home/mario/RubyOnRails/HVLogger/public -d hvlogger.mario.hvboom.org \
+    -w /home/mario/RubyOnRails/HVTurtleGraphics/public -d hvturtlegraphics.mario.hvboom.org \
     -w /home/jekyll/Projects -d jekyll.hvboom.org \
     -w /home/jekyll/Preview -d preview.hvboom.org \
     -w /home/jekyll/Live -d docs.hvboom.org
+    
+  
+  
+  # Demo
+    -w /home/demo/RubyOnRails/HVLookBook/public -d hvlookbook.demo.hvboom.org \
+    -w /home/demo/RubyOnRails/HVControlTower/public -d hvcontroltower.demo.hvboom.org \
+    -w /home/demo/RubyOnRails/HVMembership/public -d hvmembership.demo.hvboom.org \
+    -w /home/demo/RubyOnRails/HVEntitlement/public -d hventitlement.demo.hvboom.org \
+    -w /home/demo/RubyOnRails/HVLogger/public -d hvlogger.demo.hvboom.org \
+  
+    -w /home/demo/RubyOnRails/HVTurtleGraphics/public -d hvturtlegraphics.demo.hvboom.org \
+  
+  
+  # Production
+    -w /home/hvlookbook/RubyOnRails/HVLookBook/public -d hvlookbook.hvboom.org \
+    -w /home/hvcontroltower/RubyOnRails/HVControlTower/public -d hvcontroltower.hvboom.org \
+    -w /home/hvmembership/RubyOnRails/HVMembership/public -d hvmembership.hvboom.org \
+    -w /home/hventitlement/RubyOnRails/HVEntitlement/public -d hventitlement.hvboom.org \
+    -w /home/hvlogger/RubyOnRails/HVLogger/public -d hvlogger.hvboom.org \
+  
+    -w /home/hvturtlegraphics/RubyOnRails/HVTurtleGraphics/public -d hvturtlegraphics.hvboom.org \
   ```
 
 * Setup Rails application to serve HTTPS only (hints from [SSL with Rails 5](http://blog.bigbinary.com/2016/08/24/rails-5-adds-more-control-to-fine-tuning-ssl-usage.html))
