@@ -21,9 +21,15 @@ sudo pw useradd -n "<user name>" -G staff,www -m -k /var/empty -c "Rails develop
 
 ### Generate SSH key for the new user
 
+See [ssh-keygen](https://www.ssh.com/academy/ssh/keygen) for further details.
+
 ```Bash
 # login as user <user name> or use `su - <user name>`
-ssh-keygen -t rsa -C "<user email>"
+ssh-keygen -t ed25519
+
+# and for the GitHub access - use registered GitHub email
+# e.g. ssh-keygen -t ed25519 -C "HVboom@HVboom.org" -f .ssh/github_ed25519
+ssh-keygen -t ed25519 -C "<GitHub mail>" -f .ssh/github_ed25519
 ```
 
 * Add public keys of all your remote machines to the file _$HOME/.ssh/authorized_keys_
@@ -34,15 +40,23 @@ ssh-keygen -t rsa -C "<user email>"
 
 ### Install [RVM](RVM#setup-script-to-install-rvm-into-a-users-home-directory)
 
+See [RVM Security](https://rvm.io/rvm/security) for further details.
+
 ```Bash
+# Download the gpg keys
+gpg2 --keyserver keyserver.ubuntu.com --recv-keys 409B6B1796C275462A1703113804BB82D39DC0E3 7D2BAF1CF37B13E2069D6956105BD0E739499BDB
+
 /usr/local/share/bin/setup_rvm
 ```
 
-### Add user to [[GitLab]]
+### Add user to [GitHub](https://github.com/settings/keys)
 
-* Login as an administration user
-* Create a new user account: [GitLab](http://gitlab.hvboom.org/admin/users/new)
-* Add the public SSH key to that user
+* Login to your GitHub account
+* Add the public SSH key `cat .ssh/github_ed25519.pub`
+* Ensure, that your GitHub key is added to the SSH agent `ssh-add .ssh/github_ed25519`
+* Test the connection with `ssh -T github.com`
+  * This message should be printed: `Hi <GitHub user>! You've successfully authenticated, but GitHub does not provide shell access.`
+  * If not please see [GitHub Troubleshooting SSH](https://docs.github.com/en/authentication/troubleshooting-ssh/error-permission-denied-publickey)
 
 ### Configure [[Git]] (see [GitPro](http://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup))
 
