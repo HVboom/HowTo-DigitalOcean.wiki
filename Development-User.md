@@ -25,11 +25,10 @@ See [ssh-keygen](https://www.ssh.com/academy/ssh/keygen) for further details.
 
 ```Bash
 # login as user <user name> or use `su - <user name>`
-ssh-keygen -t ed25519
-
-# and for the GitHub access - use registered GitHub email
-# e.g. ssh-keygen -t ed25519 -C "HVboom@HVboom.org" -f .ssh/github_ed25519
-ssh-keygen -t ed25519 -C "<GitHub mail>" -f .ssh/github_ed25519
+#   -t ed25519 = newest standard encryption algorithm
+#   -a 150     = how many times the generated key is mangled around - good values are between 80 and 200 turnaround
+#   -b 521     = number of bits for the key - allowed values are 256, 384 or 521 bits
+ssh-keygen -t ed25519 -a 150 -b 521
 ```
 
 * Add public keys of all your remote machines to the file _$HOME/.ssh/authorized_keys_
