@@ -1,5 +1,35 @@
 # Setup [Let's Encrypt](https://letsencrypt.org/getting-started/)
 
+## Wildcard Certificates
+
+In the meantime DigitalOcean supports the usage of [wildcard](https://certbot-dns-digitalocean.readthedocs.io/en/stable/) certificates from Let's Encrypt.
+
+* To use this feature you have to install an additional security package
+  ```bash
+  sudo pkg install py39-certbot-dns-digitalocean-2.6.0  
+  ```
+
+  * To schedule an automatic renewal of your certificates add `weekly_certbot_enable="YES"` to `/etc/periodic.conf`
+  * More config details can be found in the certbot periodic script: `/usr/local/etc/periodic/weekly/500.certbot-3.9`
+
+* Create a [DigitalOcean Applications & API Token](https://cloud.digitalocean.com/settings/api/tokens)
+  <img width="1237" alt="Digital Ocean - Access Token" src="https://github.com/HVboom/HowTo-DigitalOcean/assets/817468/76a22485-c7d3-4f5a-9213-00f541a61417">
+  * Store the generated token in `~/.ssh/cerbot.token` with content `dns_digitalocean_token = <token>`
+
+* Revoke your current certificates (use delete option) and retrieve wildcard certificates for your domain
+
+  do not forget to remove the `--dry-run` option :wink:
+
+  ```bash
+  sudo certbot revoke --dry-run --cert-path /usr/local/etc/letsencrypt/live/hvboom.org/cert.pem --reason superseded
+  sudo certbot certonly --dry-run --dns-digitalocean --dns-digitalocean-credentials ~/.ssh/cerbot.token -d hvboom.org -d '*.hvboom.org' -d   '*.demo.hvboom.org' -d '*.<user>.hvboom.org'
+  ```
+
+
+## Dedicated Certificates
+
+If you like to have a certificate for each application, then please follow the instructions below
+
 * Install the [Certbot](https://certbot.eff.org/#freebsd-apache) client by running `sudo certbot certonly`
   * installed files are stored in `/usr/local/etc/letsencrypt`
   * log file can be found in `/var/log/letsencrypt/letsencrypt.log`
@@ -57,7 +87,7 @@
      config.ssl_options = { hsts: { preload: true } }
     ```
 
-## Renew certificates
+### Renew certificates
 
 * Because some sites are only reachable via HTTPS it is necessary to relax that setting for the update
   * Change following Apache configuration files and restart the server
@@ -72,7 +102,9 @@
     ```Bash
     sudo certbot renew
     cd /usr/local/etc/letsencrypt/
-    sudo chmod -R go+rX .
+    sudo chgrp -RL www .
+    sudo chmod -R g+rX .
+    sudo chmod -R o-rwx .
     ```
 * Reinforce the HTTPS settings by reverting the above changes and do not forget to restart the Apache server afterwards
     ```Bash
