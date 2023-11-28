@@ -8,6 +8,136 @@ for Ruby, Python, Node.js, Meteor
 
 * [PhusionPassenger.com](https://www.phusionpassenger.com)
 
+## Install Phusion Passenger
+
+> [!IMPORTANT]
+> I do not build Phusion Passenger from the source anymore.
+>
+> I use the package instead `sudo pkg install rubygem-passenger-apache-6.0.18`
+>
+
+### Setup Apache
+
+Create an Apache configuration file /usr/local/etc/apache24/modules.d/080_mod_passenger.conf:
+
+```Apacheconf
+LoadModule passenger_module /usr/local/lib/ruby/gems/3.1/gems/passenger/buildout/apache2/mod_passenger.so
+
+<IfModule mod_passenger.c>
+  # Write a debug file with warnings
+  # https://www.phusionpassenger.com/library/config/apache/reference/#logging-and-debugging-options
+  # Log level from 0 (crit) - 7 (debug 3)
+  PassengerLogLevel 2
+  PassengerLogFile /var/log/passenger_debug.log
+
+  # Turn on extended error pages
+  # https://www.phusionpassenger.com/library/config/apache/reference/#passengerfriendlyerrorpages
+  PassengerFriendlyErrorPages on
+
+  PassengerRoot /usr/local/lib/ruby/gems/3.1/gems/passenger
+  # Do not set the default ruby, because otherwise you have to set the ruby version in the vhost too
+  # PassengerDefaultRuby /home/passenger/.rvm/gems/ruby-3.1.0@PhusionPassenger/wrappers/ruby
+</IfModule>
+```
+
+## Runtime checks
+
+### Status information
+
+```Bash
+sudo /usr/local/bin/passenger-status
+
+________
+
+
+Version : 6.0.18
+Date    : 2023-11-28 18:51:03 +0100
+Instance: thjoMye6 (Apache/2.4.58 (FreeBSD) OpenSSL/1.1.1t-freebsd Phusion_Passenger/6.0.18)
+
+----------- General information -----------
+Max pool size : 6
+App groups    : 5
+Processes     : 5
+Requests in top-level queue : 0
+
+----------- Application groups -----------
+/home/mario/RubyOnRails/kg (development):
+  App root: /home/mario/RubyOnRails/kg
+  Requests in queue: 0
+  * PID: 96740   Sessions: 0       Processed: 10      Uptime: 1d 7h 26m 12s
+    CPU: 0%      Memory  : 180M    Last used: 9h 21
+
+/home/hvkeyguard/RubyOnRails/hvkeyguard (production):
+  App root: /home/hvkeyguard/RubyOnRails/hvkeyguard
+  Requests in queue: 0
+  * PID: 660     Sessions: 0       Processed: 44      Uptime: 1d 5h 7m 39s
+    CPU: 0%      Memory  : 127M    Last used: 38m 58
+
+/home/hvdigitalsafe/RubyOnRails/hvdigitalsafe (production):
+  App root: /home/hvdigitalsafe/RubyOnRails/hvdigitalsafe
+  Requests in queue: 0
+  * PID: 3398    Sessions: 0       Processed: 45      Uptime: 1d 3h 35m 43s
+    CPU: 0%      Memory  : 87M     Last used: 42m 1
+
+/home/mario/RubyOnRails/HVPlayground (development):
+  App root: /home/mario/RubyOnRails/HVPlayground
+  Requests in queue: 0
+  * PID: 90336   Sessions: 0       Processed: 13      Uptime: 1d 11h 3m 17s
+    CPU: 0%      Memory  : 90M     Last used: 9h 21
+
+/home/mario/RubyOnRails/ds (development):
+  App root: /home/mario/RubyOnRails/ds
+  Requests in queue: 0
+  * PID: 94093   Sessions: 0       Processed: 12      Uptime: 1d 8h 53m 26s
+    CPU: 0%      Memory  : 121M    Last used: 9h 14
+```
+
+### Memory usage
+
+```Bash
+sudo /usr/local/bin/passenger-memory-stats
+
+________
+
+
+Version: 6.0.18
+Date   : 2023-11-28 18:51:47 +0100
+
+---------- Apache processes ----------
+PID    PPID   VMSize   Resident  Name
+--------------------------------------
+8745   90129  40.0 MB  17.2 MB   /usr/local/sbin/httpd -DNOHTTPACCEPT
+10236  90129  40.0 MB  17.2 MB   /usr/local/sbin/httpd -DNOHTTPACCEPT
+15324  90129  40.0 MB  17.3 MB   /usr/local/sbin/httpd -DNOHTTPACCEPT
+15351  90129  40.0 MB  17.2 MB   /usr/local/sbin/httpd -DNOHTTPACCEPT
+42369  90129  40.0 MB  17.1 MB   /usr/local/sbin/httpd -DNOHTTPACCEPT
+43603  90129  40.0 MB  17.1 MB   /usr/local/sbin/httpd -DNOHTTPACCEPT
+46760  90129  40.0 MB  17.1 MB   /usr/local/sbin/httpd -DNOHTTPACCEPT
+90129  1      40.0 MB  17.0 MB   /usr/local/sbin/httpd -DNOHTTPACCEPT
+90138  90129  40.0 MB  17.3 MB   /usr/local/sbin/httpd -DNOHTTPACCEPT
+90140  90129  40.0 MB  17.3 MB   /usr/local/sbin/httpd -DNOHTTPACCEPT
+90784  90129  40.0 MB  17.2 MB   /usr/local/sbin/httpd -DNOHTTPACCEPT
+
+
+-------- Nginx processes ---------
+
+
+
+----- Passenger processes ------
+PID    VMSize    Resident  Name
+--------------------------------
+660    227.1 MB  127.4 MB  Passenger RubyApp: /home/hvkeyguard/RubyOnRails/hvkeyguard (production)
+3398   179.5 MB  87.8 MB   Passenger RubyApp: /home/hvdigitalsafe/RubyOnRails/hvdigitalsafe (production)
+90134  46.4 MB   16.2 MB   PassengerAgent watchdog
+90136  353.8 MB  123.7 MB  PassengerAgent core
+90336  227.0 MB  91.0 MB   Passenger RubyApp: /home/mario/RubyOnRails/HVPlayground (development)
+94093  237.1 MB  121.3 MB  Passenger RubyApp: /home/mario/RubyOnRails/ds (development)
+96740  321.2 MB  180.1 MB  Passenger RubyApp: /home/mario/RubyOnRails/kg (development)
+```
+
+> [!CAUTION]
+> Everything below is outdated!
+>
 
 ## Setup Phusion Passenger
 
