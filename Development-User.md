@@ -28,6 +28,7 @@ See [ssh-keygen](https://www.ssh.com/academy/ssh/keygen) for further details.
 #   -t ed25519 = newest standard encryption algorithm
 #   -a 150     = how many times the generated key is mangled around - good values are between 80 and 200 turnaround
 #   -b 521     = number of bits for the key - allowed values are 256, 384 or 521 bits
+# the usage of a passphrase is recommended
 ssh-keygen -t ed25519 -a 150 -b 521
 ```
 
@@ -51,9 +52,9 @@ gpg2 --keyserver keyserver.ubuntu.com --recv-keys 409B6B1796C275462A1703113804BB
 ### Add user to [GitHub](https://github.com/settings/keys)
 
 * Login to your GitHub account
-* Add the public SSH key `cat .ssh/github_ed25519.pub`
-* Ensure, that your GitHub key is added to the SSH agent `ssh-add .ssh/github_ed25519`
-* Test the connection with `ssh -T github.com`
+* Add the public SSH key `cat .ssh/id_ed25519.pub`
+* Ensure, that your GitHub key is added to the SSH agent `ssh-add .ssh/id_ed25519`
+* Test the connection with `ssh -T git@github.com`
   * This message should be printed: `Hi <GitHub user>! You've successfully authenticated, but GitHub does not provide shell access.`
   * If not please see [GitHub Troubleshooting SSH](https://docs.github.com/en/authentication/troubleshooting-ssh/error-permission-denied-publickey)
 
