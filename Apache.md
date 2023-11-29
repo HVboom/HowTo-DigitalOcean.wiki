@@ -21,19 +21,51 @@ threading, use of APR, native IPv6 and SSL support, and many more.
     sudo sysrc apache24_enable=yes
     sudo service apache24 start
     ```
-* All configuration files can be found in GitLab repository [ApacheConfiguration](https://gitlab.hvboom.org/HVboom/ApacheConfiguration)
+* All configuration files can be found in my GitHub repository [ApacheConfiguration](https://github.com/HVboom/ApacheConfiguration/tree/master)
 
-### Enable virtual hosts
 
-> Remark: All files in the _/usr/local/etc/apache24/Includes_ directory are automatically sourced into the configuration (see end of file _/usr/local/etc/apache24/httpd.conf_)
+> [!NOTE]
+> All files in the _/usr/local/etc/apache24/Includes_ directory are automatically sourced into the configuration (see end of file _/usr/local/etc/apache24/httpd.conf_)
 
-* Defining a default configuration _/usr/local/etc/apache24/Includes/000_vhost_080_default.conf_ as a fallback
+
+## Security Setting
+
+The main settings for secure HTTPS connections with strong encryption are defined in `/usr/local/etc/apache24/extra/httpd-ssl.conf`
+
+```ApacheConf
+...
+
+# see ciphers(1) http://www.openssl.org/docs/apps/ciphers.html
+SSLCipherSuite ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM
+SSLProxyCipherSuite ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM
+
+SSLHonorCipherOrder on 
+
+SSLProtocol -all +TLSv1.3 +TLSv1.2
+SSLProxyProtocol -all +TLSv1.3 +TLSv1.2
+
+SSLCertificateFile      /usr/local/etc/letsencrypt/live/hvboom.org/fullchain.pem
+SSLCertificateKeyFile   /usr/local/etc/letsencrypt/live/hvboom.org/privkey.pem
+
+<IfModule headers_module>
+  Header always edit Set-Cookie ^(.*)$ $1;HttpOnly;Secure
+  Header always set Strict-Transport-Security "max-age=15768000; includeSubDomains"
+</IfModule>
+
+...
+```
+
+
+### Ensure all request are redirected to HTTPS connections
+
+* Defining a default configuration `/usr/local/etc/apache24/Includes/000_vhost_080_default.conf`
 
     ```ApacheConf
     <VirtualHost *:80>
-      ServerName hvboom.org
-      ServerAlias www.hvboom.org dev.hvboom.org
-      DocumentRoot "/usr/local/www/apache24/data"
+      ServerName HVboom.org
+      ServerAlias *.HVboom.org
+      RewriteEngine on
+      RewriteRule ^ https://%{SERVER_NAME}%{REQUEST_URI} [END,QSA,R=permanent]
     </VirtualHost>
     ```
 
@@ -44,6 +76,129 @@ threading, use of APR, native IPv6 and SSL support, and many more.
         ```
 
 * Restart Apache to use the new configuration files `sudo service apache24 restart`
+
+
+## Serving [Rails](http://rubyonrails.org/) applications
+
+### Activate Phusion Passenger
+
+* [[Phusion Passenger]] installation instructions
+
+* Create a configuration file `/usr/local/etc/apache24/modules.d/080_mod_passenger.conf`
+
+    ```ApacheConf
+    LoadModule passenger_module /usr/local/lib/ruby/gems/3.1/gems/passenger/buildout/apache2/mod_passenger.so
+    
+    <IfModule mod_passenger.c>
+      # Write a debug file with warnings
+      # https://www.phusionpassenger.com/library/config/apache/reference/#logging-and-debugging-options
+      # Log level from 0 (crit) - 7 (debug 3)
+      PassengerLogLevel 2
+      PassengerLogFile /var/log/passenger_debug.log
+      
+      # Turn on extended error pages
+      # https://www.phusionpassenger.com/library/config/apache/reference/#passengerfriendlyerrorpages
+      PassengerFriendlyErrorPages on
+      
+      PassengerRoot /usr/local/lib/ruby/gems/3.1/gems/passenger
+      # Do not set the default ruby, because otherwise you have to set the ruby version in the vhost too
+      # PassengerDefaultRuby /home/passenger/.rvm/gems/ruby-3.1.0@PhusionPassenger/wrappers/ruby
+    </IfModule>
+    ```
+
+### Define virtual hosts for each application
+
+* Create a configuration file `/usr/local/etc/apache24/Includes/020_vhost_443_rails.conf`
+
+    ```ApacheConf
+    <Macro RailsProduction $user $application>
+      <VirtualHost *:443>
+        # Serve rails applications in production like mode
+      
+        UseCanonicalName Off
+      
+        ServerName $application.HVboom.org
+        VirtualDocumentRoot "/home/$user/RubyOnRails/$application/public"
+      
+        PassengerAppEnv "production"
+      
+        RailsBaseURI "/"
+        <Directory "/home/$user/RubyOnRails/$application/public">
+          Require all granted
+          Options -MultiViews 
+        </Directory>
+      
+        SSLEngine on
+      </VirtualHost>
+    </Macro>
+    
+    <Macro Rails $environment $user $application>
+      <VirtualHost *:443>
+        # Serve rails applications in production like mode
+      
+        UseCanonicalName Off
+      
+        ServerName $application.$user.HVboom.org
+        VirtualDocumentRoot "/home/$user/RubyOnRails/$application/public"
+      
+        PassengerAppEnv "$environment"
+      
+        RailsBaseURI "/"
+        <Directory "/home/$user/RubyOnRails/$application/public">
+          Require all granted
+          Options -MultiViews 
+        </Directory>
+      
+        SSLEngine on
+      </VirtualHost>
+    </Macro>
+    
+    Use Rails development mario            HVDigitalSafe
+    Use Rails demo        demo             HVDigitalSafe
+    Use RailsProduction   hvdigitalsafe    HVDigitalSafe
+    
+    Use Rails development mario            HVKeyGuard
+    Use Rails demo        demo             HVKeyGuard
+    Use RailsProduction   hvkeyguard       HVKeyGuard
+    
+    Use Rails development mario            HVPlayground
+    Use Rails demo        demo             HVPlayground
+    Use RailsProduction   hvplayground     HVPlayground
+    
+    Use Rails development mario            HVMembership
+    Use Rails demo        demo             HVMembership
+    Use RailsProduction   hvmembership     HVMembership
+    
+    Use Rails development mario            HVControlTower
+    Use Rails demo        demo             HVControlTower
+    Use RailsProduction   hvcontroltower   HVControlTower
+    
+    Use Rails development mario            HVEntitlement
+    Use Rails demo        demo             HVEntitlement
+    Use RailsProduction   hventitlement    HVEntitlement
+    
+    Use Rails development mario            HVLogger
+    Use Rails demo        demo             HVLogger
+    Use Rails production  hvlogger         HVLogger
+    
+    Use Rails development mario            HVLookBook
+    Use Rails demo        demo             HVLookBook
+    Use Rails production  hvlookbook       HVLookBook
+    
+    Use Rails development mario            HVTurtleGraphics
+    Use Rails demo        demo             HVTurtleGraphics
+    Use Rails production  hvturtlegraphics HVTurtleGraphics
+    
+    UndefMacro RailsProduction
+    UndefMacro Rails
+    ```
+
+
+
+> [!CAUTION]
+> Everything below is outdated and not used anymore
+>
+
 
 
 ### Activate PHP
@@ -83,36 +238,6 @@ threading, use of APR, native IPv6 and SSL support, and many more.
         ```
 
   
-### Activate Phusion Passenger
-
-* [[Phusion Passenger]] installation instructions
-
-* Create an Apache configuration file _/usr/local/etc/apache24/modules.d/080_mod_passenger.conf_:
-
-    ```ApacheConf
-    LoadModule passenger_module /home/passenger/.rvm/gems/ruby-2.4.0@PhusionPassenger/gems/passenger-5.1.2/buildout/apache2/mod_passenger.so
-    <IfModule mod_passenger.c>
-      # Write a debug file with warnings
-      # https://www.phusionpassenger.com/library/config/apache/reference/#logging-and-debugging-options
-      PassengerLogLevel 2
-      PassengerLogFile /var/log/passenger_debug.log
-
-      # Turn on extended error pages
-      # https://www.phusionpassenger.com/library/config/apache/reference/#passengerfriendlyerrorpages
-      PassengerFriendlyErrorPages on
-
-      PassengerRoot /home/passenger/.rvm/gems/ruby-2.4.0@PhusionPassenger/gems/passenger-5.1.2
-      # Do not set the default ruby, because otherwise you have to set the ruby version in the vhost too
-      # PassengerDefaultRuby /home/passenger/.rvm/gems/ruby-2.4.0@PhusionPassenger/wrappers/ruby
-    </IfModule>
-    ```
-
-    * ensure, that the _module configuration_ file is readable by the apache process
-
-        ```Bash
-        sudo chmod o+r /usr/local/etc/apache24/modules.d/080_mod_passenger.conf
-        ```
-
 * Restart Apache to use the new configuration files `sudo service apache24 restart`
 
 
