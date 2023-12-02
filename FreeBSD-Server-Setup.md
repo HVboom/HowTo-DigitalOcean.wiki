@@ -263,17 +263,23 @@ I choose:
 * Running the SSH agent automatically by creating _/usr/local/share/bash/.ssh_agent_:
 
     ```Bash
+    #!/usr/local/bin/bash
+    
     SSH_DIR="${HOME}/.ssh"
     SSH_ENV="${SSH_DIR}/environment"
+    SSH_ED25519_ID="${SSH_DIR}/id_ed25519"
+    SSH_RSA_ID="${SSH_DIR}/id_rsa"
     
     function start_agent {
-      echo "Initialising new SSH agent..."
-      mkdir -p "${SSH_DIR}" && chmod 750 "${SSH_DIR}"
-      /usr/bin/ssh-agent | sed 's/^echo/#echo/' > "${SSH_ENV}"
-      chmod 600 "${SSH_ENV}"
-      . "${SSH_ENV}" > /dev/null
-      /usr/bin/ssh-add;
-      ps -efp ${SSH_AGENT_PID} > /dev/null && echo succeeded
+      if [ -e "${SSH_ED25519_ID}" ] || [ -e "${SSH_ID}" ]; then
+        echo "Initialising new SSH agent..."
+        mkdir -p "${SSH_DIR}" && chmod 750 "${SSH_DIR}"
+        /usr/bin/ssh-agent | sed 's/^echo/#echo/' > "${SSH_ENV}"
+        chmod 600 "${SSH_ENV}"
+        . "${SSH_ENV}" > /dev/null
+        /usr/bin/ssh-add
+        ps -efp ${SSH_AGENT_PID} > /dev/null && echo "succeeded"
+      fi
     }
     
     # Source SSH settings, if applicable
