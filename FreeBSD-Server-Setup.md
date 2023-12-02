@@ -9,28 +9,35 @@ I choose:
 * Create the necessary SSH keys for the default user _freebsd_ and paste the public key to DigitalOcean
 
   ```bash
-  Generating public/private rsa key pair.
-  Enter file in which to save the key (/Users/develop/.ssh/id_rsa): .ssh/hvboom_org_rsa
+  # Options:
+  #   -t ed25519 = newest standard encryption algorithm
+  #   -a 150     = how many times the generated key is mangled around - good values are between 80 and 200 turnaround
+  #   -b 521     = number of bits for the key - allowed values are 256, 384 or 521 bits
+  # the usage of a passphrase is recommended
+  ssh-keygen -t ed25519 -a 150 -b 521
+
+  Generating public/private ed25519 key pair.
+  Enter file in which to save the key (/home/freebsd/.ssh/id_ed25519): .ssh/id_ed25519
   Enter passphrase (empty for no passphrase): 
   Enter same passphrase again: 
-  Your identification has been saved in .ssh/hvboom_org_rsa.
-  Your public key has been saved in .ssh/hvboom_org_rsa.pub.
+  Your identification has been saved in /home/freebsd/.ssh/id_ed25519.
+  Your public key has been saved in /home/freebsd/.ssh/id_ed25519.pub.
   The key fingerprint is:
-  SHA256:LKD/SdThI8waPnvvr+Ng3+OFSajwTaYrr0+PP/Es028 HVboom.org
+  SHA256:d+GfdZeyxCZNsfunSg8AgKxRThawbJP8v1OOSl5P83E
   The key's randomart image is:
-  +---[RSA 2048]----+
-  |                 |
-  |                 |
-  |    .   .        |
-  |   . + + o       |
-  |  . o * S .      |
-  |   o * O.o o     |
-  |    = O .=o .    |
-  |    .B.B=.=.E    |
-  |    o*B=OO++.    |
+  +--[ED25519 256]--+
+  |  .+=o.      .   |
+  | o.*o  .      o  |
+  |  Bo.   .   .o   |
+  | ..o     . .+.. .|
+  |    .   S o.oB .+|
+  |     .  .. o+.+oo|
+  |    . o+o . E.o..|
+  |   o .o+.o + o ..|
+  |    o.... . ..o  |
   +----[SHA256]-----+
   
-  cat $HOME/.ssh/id_rsa.pub
+  cat $HOME/.ssh/id_ed25519.pub
   ```
 
 ## Doing the basic setup to secure the VPS and install the basics:
