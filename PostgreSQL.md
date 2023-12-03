@@ -127,8 +127,27 @@
   * List all existing data base `psql --username=postgres -l`
   * For each data base run: `pg_dump --create --encoding=UTF8 --column-inserts --format=p --inserts --dbname=gitlab --username=git --file=postgresql_backup/gitlab_git_20191031.sql`
 
-* Upgrade to new PostgreSQL version `sudo pkg install postgresql11-server postgresql11-contrib`
+* Upgrade to new PostgreSQL version `sudo pkg install postgresql16-server postgresql16-contrib`
 
 * Import saved data bases
   * For each data base run: `psql -U postgres -c "DROP DATABASE gitlab;"`
   * For each export file run: `psql -U postgres -f postgresql_backup/gitlab_git_20191031.sql | tee postgresql_backup/gitlab_import.log`
+
+
+## Install [pgAdmin](https://www.pgadmin.org)
+
+* Download and install the [OSX package](https://www.pgadmin.org/download/pgadmin-4-macos/)
+* Create a new Server connection
+  * General settings
+        
+    <img width="706" alt="pgAdmin - General" src="https://github.com/HVboom/HowTo-DigitalOcean/assets/817468/87a60578-a4c6-4ea0-a074-97cc01e04a8c">
+
+  * Connection settings
+    
+    <img width="706" alt="pgAdmin - Connection" src="https://github.com/HVboom/HowTo-DigitalOcean/assets/817468/14f6bdd4-2b7b-40b3-b18d-153584ca076a">
+
+  * SSH Tunnel settings
+    
+    <img width="706" alt="pgAdmin - SSH Tunnel" src="https://github.com/HVboom/HowTo-DigitalOcean/assets/817468/493ad0c3-f747-41a8-8172-d64df8601407">
+
+    
