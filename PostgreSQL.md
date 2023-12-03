@@ -120,6 +120,12 @@
   * Change the default shell to `/usr/local/bin/bash` for the newly created _postgresql_ user: `sudo vipw -d /etc`
   * Initialize DB: `sudo service postgresql initdb` and `sudo service postgresql start`
 
+> [!CAUTION]
+> **ToDo** - secure the DB
+> * [How to Configure SSL on PostgreSQL](https://www.cherryservers.com/blog/how-to-configure-ssl-on-postgresql)
+> * [How to Secure Your PostgreSQL Server?](https://www.cherryservers.com/blog/how-to-secure-your-postgresql-server)
+>
+
 
 ## Upgrade data base
 
