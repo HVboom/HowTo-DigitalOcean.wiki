@@ -1,3 +1,163 @@
+## Create a new application using the latest released [Ruby](https://www.ruby-lang.org/en/downloads/) & [Rails](http://rubyonrails.org) version
+
+### Precondition
+
+* A [[Development User]] is created including the [[RVM]] setup
+* Create a new directory for your application and inside follow the next steps.
+
+### Define an initial `Gemfile`
+
+```Ruby
+#ruby=ruby-3.2.2
+#ruby-gemset=HVPlayground
+#
+source 'https://rubygems.org'
+git_source(:github) do |repo_name|
+  repo_name = "#{repo_name}/#{repo_name}" unless repo_name.include?("/")
+  "https://github.com/#{repo_name}.git"
+end
+
+ruby '3.2.2'
+
+gem 'rails', '7.1.2'
+```
+
+### Create the new application
+
+```Bash
+# --force : update the Gemfile
+# --skip-bundle : the Gemfile has to be fixed first
+#    the changed Gemfile does not contain the Gemset definition anymore
+#    the path to the Rails gem is wrong
+bundle exec rails new . --force --skip-bundle --skip-test --database=postgresql --css=tailwind
+```
+
+#### Adjust the updated `Gemfile` to contain the Gemset definition again
+
+```Ruby
+#ruby=ruby-3.2.2
+#ruby-gemset=HVPlayground
+#
+source 'https://rubygems.org'
+git_source(:github) do |repo_name|
+  repo_name = "#{repo_name}/#{repo_name}" unless repo_name.include?("/")
+  "https://github.com/#{repo_name}.git"
+end
+
+ruby '3.2.2'
+
+...
+````
+
+#### Install all Gems
+
+Run commands: 
+
+```Bash
+bundle install
+bundle update
+bundle clean --force
+```
+
+### Setup the DB connection
+
+#### Store the connection attributes in the Credential file
+
+Edit the file: `rails credentials:edit`
+
+Example:
+
+```Ruby
+# Used as the base secret for all MessageVerifiers in Rails, including the one protecting cookies.
+secret_key_base: <run command 'rails secret'>
+
+
+db_connection: &db_connection
+  db_username: hvplayground
+  db_password: <secret password>
+
+development:
+  db_name: hvplayground_dev
+  <<: *db_connection
+
+test:
+  db_name: hvplayground_test
+  <<: *db_connection
+
+demo:
+  db_name: hvplayground_demo
+  <<: *db_connection
+
+production:
+  db_name: hvplayground_prod
+  <<: *db_connection
+```
+
+#### Adjust the database configuration `config/database.yml`
+
+The connection parameter are safely stored in the _Credentials_ file
+
+```Ruby
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  database: <%= Rails.application.credentials[Rails.env.to_sym][:db_name] %>
+  username: <%= Rails.application.credentials[Rails.env.to_sym][:db_username] %>
+  password: <%= Rails.application.credentials[Rails.env.to_sym][:db_password] %>
+
+development:
+  <<: *default
+
+test:
+  <<: *default
+
+demo:
+  <<: *default
+
+production:
+  <<: *default
+```
+
+#### Create a DB user for the application
+
+```PLSQL
+psql -U postgres
+
+CREATE ROLE hvplayground WITH LOGIN CREATEDB PASSWORD '<secure password>';
+
+\q
+```
+
+#### Create the development DB
+
+```Bash
+rails db:setup
+rails db:migrate
+```
+
+### Allow connections to the application running by [[Phusion Passenger]]
+
+Add following line to the end of `config/application.rb`
+
+```Ruby
+...
+
+    # Allow everything from my hosts
+    config.hosts << /\Ahv.*\.hvboom\.org\Z/
+  end
+end
+```
+
+### Visit your application
+
+https://hvplayground.mario.hvboom.org 🥳 
+
+
+> [!CAUTION]
+> Everything below is outdated!
+>
+
 ## Create a new application using *edge* [Rails](http://rubyonrails.org)
 
 * Use script _create_edge_rails_project_ stored at _/usr/local/share/bin_:
