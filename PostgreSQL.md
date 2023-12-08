@@ -126,6 +126,59 @@
 > * [How to Secure Your PostgreSQL Server?](https://www.cherryservers.com/blog/how-to-secure-your-postgresql-server)
 >
 
+## Secure access
+
+### Restrict connections to _localhost_ only
+
+```bash
+psql -U postgres
+
+listen_addresses = 'localhost';
+
+\q
+```
+
+### Enforce password for the _postgres_ user
+
+Set a password for the DB superuser
+
+  ```PLSQL
+  psql -U postgres
+  
+  ALTER SYSTEM password_encryption = 'scram-sha-256';
+  ALTER SYSTEM scram_iterations = '4096';
+  
+  ALTER USER postgres WITH PASSWORD '<secure password>';
+  
+  \q
+  ```
+
+> [!CAUTION]
+> **DELETE** your `~/.psql_history` to not leak your _secure password_!!!
+>
+
+Edit configuration `/var/db/postgres/data16/pg_hba.conf`
+
+  ```INI
+  # TYPE  DATABASE        USER            ADDRESS                 METHOD
+  
+  # "local" is for Unix domain socket connections only
+  local   all             postgres                                scram-sha-256
+  local   sameuser        all                                     peer
+  local   all             all                                     reject
+  
+  # IPv4 local connections - DISABLED:
+  # host    all             all             127.0.0.1/32            trust
+
+  # IPv6 local connections:
+  host    all             postgres        ::1/128                 scram-sha-256
+  ```
+
+Restart the DB service `sudo service postgresql restart`.
+
+> [!Note]
+> Trying to access the DB console with `psql -U postgres` should ask you for the password.
+>
 
 ## Upgrade data base
 
