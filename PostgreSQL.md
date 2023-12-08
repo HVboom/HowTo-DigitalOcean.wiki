@@ -164,6 +164,7 @@ Edit configuration `/var/db/postgres/data16/pg_hba.conf`
   
   # "local" is for Unix domain socket connections only
   local   all             postgres                                scram-sha-256
+  local   all             /^hv                                    scram-sha-256
   local   sameuser        all                                     peer
   local   all             all                                     reject
   
