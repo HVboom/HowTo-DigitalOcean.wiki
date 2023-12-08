@@ -130,7 +130,7 @@
 
 ### Restrict connections to _localhost_ only
 
-```bash
+```PLSQL
 psql -U postgres
 
 listen_addresses = 'localhost';
