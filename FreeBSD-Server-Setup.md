@@ -265,6 +265,18 @@ I choose:
 
     * Restart SSH deamon to use the new configuration files `sudo service sshd restart`
 
+* Hardening the [Security](https://ozgurkazancci.com/ssh-server-security-audit-hardening-freebsd/)
+
+    ```Bash
+    sudo ssh-keygen -M generate -O bits=3072 moduli
+    sudo ssh-keygen -M screen -f moduli moduli-final
+    sudo mv /etc/ssh/moduli /etc/ssh/moduli.SAVE
+    sudo mv moduli-final /etc/ssh/moduli
+    sudo service sshd restart
+    ```
+
+  * check the setting via [SSH Audit](https://www.sshaudit.com)
+
 ##### SSH agent
 
 * Running the SSH agent automatically by creating _/usr/local/share/bash/.ssh_agent_:
