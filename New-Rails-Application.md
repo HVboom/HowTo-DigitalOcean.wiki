@@ -97,9 +97,9 @@ end
       encoding: utf8mb4
       pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
       socket: /tmp/mysql.sock
-      database: <%= Rails.application.secrets.mysql_db %>
-      username: <%= Rails.application.secrets.mysql_username %>
-      password: <%= Rails.application.secrets.mysql_password %>
+      database: <%= Rails.application.credentials[:mysql_db] %>
+      username: <%= Rails.application.credentials[:mysql_username] %>
+      password: <%= Rails.application.credentials[:mysql_password] %>
     
     development:
       <<: *default
@@ -199,7 +199,16 @@ end
     ...
     ```
 
-* Create DB user via [[phpMyAdmin]]
+* Create DB user
+** via console
+    ```bash
+    mysql -u root -p
+    create user '<app>'@'localhost' identified by '<mysql_password>';
+    grant all privileges on `<app>\_%`.* TO '<app>'@'localhost';
+    quit
+    ```
+
+** via [[phpMyAdmin]]
 
     [[images/phpMyAdmin_AddApplicationUser.png]]
 
