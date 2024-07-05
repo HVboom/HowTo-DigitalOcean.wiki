@@ -12,6 +12,11 @@ I choose:
   adduser biz
   usermod -aG sudo biz
 
+  # Allow `sudo` commands without password
+  sudo EDITOR=vim visudo
+  # add following line below this one: "%sudo   ALL=(ALL:ALL) ALL"
+  biz ALL=(ALL) NOPASSWD:ALL
+
 
   # Options:
   #   -t ed25519 = newest standard encryption algorithm
@@ -92,24 +97,6 @@ I choose:
         sudo pkg upgrade
         ```
     
-    * Optional: Upgrade installed ports - I do not use ports at all
-    
-        1. First time to upgrade installed ports
-
-            ```Bash
-            sudo portsnap fetch update
-            # Install portupgrade & use it
-            cd /usr/ports/ports-mgmt/portupgrade/
-            sudo make install clean
-            sudo portupgrade -a
-            ```
-
-    
-        2. All other times
-            ```Bash
-            sudo bash -c 'portsnap fetch update && portupgrade -a'
-            ```
-
 * Automatically check for new system patches
 
     * Adding following line to _/etc/crontab_:
@@ -256,27 +243,56 @@ I choose:
 
 #### Setup SSH 
 
-* Allow login with SSH key only changing following settings in _/etc/ssh/sshd_config_ (see [[wiki page | https://wiki.archlinux.org/index.php/Secure_Shell#Force_public_key_authentication]]):
+* Hardening the [Security](https://www.sshaudit.com/hardening_guides.html#ubuntu_24_04_lts)
 
     ```Bash
-    # Change to yes to enable built-in password authentication.
+    # Login as root user
+    cd /etc/ssh
+    
+    # Re-generate the ED25519 and RSA keys
+    rm /etc/ssh/ssh_host_*
+    ssh-keygen -t ed25519 -f ./ssh_host_ed25519_key -N "" -C "HVboom.biz"
+    ssh-keygen -t rsa -b 4096 -f ./ssh_host_rsa_key -N "" -C "HVboom.biz"
+    
+    # Remove small Diffie-Hellman moduli
+    cp -p moduli moduli.ORIGIN
+    awk '$5 >= 3071' moduli > moduli.safe
+    mv moduli.safe moduli
+    
+    # Create a file sshd_config.d/ssh-audit_hardening.conf with following content
+    vi sshd_config.d/ssh-audit_hardening.conf
+    
+    ===> Start content
+    # Enforce SSH keys
+    HostKey /etc/ssh/ssh_host_ed25519_key
+    HostKey /etc/ssh/ssh_host_rsa_key
+    
+    # Restrict Root Access
+    PermitRootLogin prohibit-password
     PasswordAuthentication no
-    PermitEmptyPasswords no
-
-    # Change to no to disable PAM authentication
-    ChallengeResponseAuthentication no 
-    ```
-
-    * Restart SSH deamon to use the new configuration files `sudo service sshd restart`
-
-* Hardening the [Security](https://ozgurkazancci.com/ssh-server-security-audit-hardening-freebsd/)
-
-    ```Bash
-    sudo ssh-keygen -M generate -O bits=3072 moduli
-    sudo ssh-keygen -M screen -f moduli moduli-final
-    sudo mv /etc/ssh/moduli /etc/ssh/moduli.SAVE
-    sudo mv moduli-final /etc/ssh/moduli
-    sudo service sshd restart
+    
+    # Restrict key exchange, cipher, and MAC algorithms, as per sshaudit.com
+    # hardening guide.
+    KexAlgorithms sntrup761x25519-sha512@openssh.com,gss-curve25519-sha256-,curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group18-sha512,diffie-hellman-group-exchange-sha256,gss-group16-sha512-,diffie-hellman-group16-sha512
+    
+    Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-gcm@openssh.com,aes128-ctr
+    
+    MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com
+    
+    HostKeyAlgorithms sk-ssh-ed25519-cert-v01@openssh.com,ssh-ed25519-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,sk-ssh-ed25519@openssh.com,ssh-ed25519,rsa-sha2-512,rsa-sha2-256
+    
+    CASignatureAlgorithms sk-ssh-ed25519@openssh.com,ssh-ed25519,rsa-sha2-512,rsa-sha2-256
+    
+    GSSAPIKexAlgorithms gss-curve25519-sha256-,gss-group16-sha512-
+    
+    HostbasedAcceptedAlgorithms sk-ssh-ed25519-cert-v01@openssh.com,ssh-ed25519-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,sk-ssh-ed25519@openssh.com,ssh-ed25519,rsa-sha2-512,rsa-sha2-256
+    
+    PubkeyAcceptedAlgorithms sk-ssh-ed25519-cert-v01@openssh.com,ssh-ed25519-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,sk-ssh-ed25519@openssh.com,ssh-ed25519,rsa-sha2-512,rsa-sha2-256
+    <=== End content
+    
+    
+    # Restart the SSH service
+    sudo service ssh restart
     ```
 
   * check the setting via [SSH Audit](https://www.sshaudit.com)
@@ -325,155 +341,33 @@ I choose:
     fi
     ```
 
-### Setup [Firewall](https://www.digitalocean.com/community/tutorials/recommended-steps-for-new-freebsd-10-1-servers) (only the TCP part)
+### Setup [Firewall](https://www.digitalocean.com/community/tutorials/how-to-set-up-a-firewall-with-ufw-on-ubuntu)
 
-* Define firewall rules by editing _/etc/rc.conf_:
+* Define firewall rules:
 
     ```Bash
+    # Install the firewall
+    sudo apt-get update
+    sudo apt-get install ufw  
+
+    # Default rules
+    sudo ufw default deny incoming
+    sudo ufw default allow outgoing
+
     # Allow SSH connections
-    sshd_enable="YES"
-    
-    # Firewall settings
-    firewall_enable="YES"
-    firewall_quiet="YES"
-    firewall_type="workstation"
-    # 8080: default port for Tomcat
-    # firewall_myservices="ssh http https sftp 8080"
-    firewall_myservices="ssh http https"
-    firewall_allowservices="any"
-    firewall_logdeny="YES"  
+    sudo ufw allow OpenSSH
+    sudo ufw enable
+    sudo ufw status verbose
     ```
 
-* Limit login attempts by editing _/etc/sysctl.conf_:
-
-    ```Bash
-    ...
-    # Firewall restrictions
-    net.inet.ip.fw.verbose_limit=5 
-    ```
-
-* Restart service: `sudo service ipfw restart`
-
-### Setup [Timezone](https://www.digitalocean.com/community/tutorials/recommended-steps-for-new-freebsd-10-1-servers)
+### Setup Timezone
 
 * Select appropriate timezone for the server located in _Frankfurt_:
-    * `sudo tzsetup`
-    * _8 Europe_
-    * _15 Germany_
-    * _1 most locations_
-    * confirm _CEST_
+    * `timedatectl`
+    * `timedatectl list-timezones | grep -I europe`
+    * `sudo timedatectl set-timezone Europe/Zurich`
+ ```
 
-* Define timezone synchronisation rules by editing _/etc/rc.conf_:
-
-    ```Bash
-    ...
-    # Timezone synchronisation
-    ntpd_enable="YES"
-    ntpd_sync_on_start="YES"
-    ```
-
-### Extra swap space
-
-* Follow the instruction for the configuration of [extra swap space](https://www.digitalocean.com/community/tutorials/recommended-steps-for-new-freebsd-10-1-servers)
-
-
-
-# Upgrade to version 13.0
-
-* Create a snapshot of your droplet, before starting the update
-* Install the new version with `sudo /usr/sbin/freebsd-update -r 13.0-RELEASE upgrade`
-* Further details can be found in the article on [cyberciti.biz](https://www.cyberciti.biz/open-source/freebsd-13-released-how-to-update-upgrade-freebsd-12-to-13/)
-
-*Attention*: Same fix as described for version 11.1 of `/etc/rc.subr` has to be considered.
-
-
-# Upgrade to version 12.1
-
-* Create a snapshot of your droplet, before starting the update
-* Install the new version with `sudo /usr/sbin/freebsd-update -r 12.1-RELEASE upgrade`
-
-## Issue
-* After upgrade [[Phusion Passenger]] is not able to serve Rails applications anymore
-     ```Bash
-    [ W 2019-11-03 09:44:21.0860 2933/T4 age/Wat/AgentWatcher.cpp:97 ]: Passenger core (pid=57246) crashed with signal SIGSEGV, restarting it...
-    [ W 2019-11-03 09:44:21.1853 57268/T1 Ser/AcceptLoadBalancer.h:295 ]: Cannot disable Nagle's algorithm on a TCP socket: Invalid argument (errno=22)
-    [ W 2019-11-03 09:44:21.1874 57268/T1 Ser/Server.h:798 ]: [ApiServer] Cannot disable Nagle's algorithm on a TCP socket: Invalid argument (errno=22)
-     ```
-
-## Solution
-1. Upgrade to newest ruby and gem versions
-  * Reinstall RVM for the _passenger_ user: `rvm implode; setup_rvm`
-  * Install latest ruby version: `rvm list known; rvm install 2.6.5`
-    * If you get following errors, please try `rvm install 2.6.5 --disable-binary`
-      ```Bash
-       ruby-2.6.5 - #importing gemset /home/passenger/.rvm/gemsets/global.gems.................there was an error installing gem gem-wrappers
-      ..................there was an error installing gem rubygems-bundler
-      ..................there was an error installing gem rake
-      ..................there was an error installing gem rvm
-      ..................there was an error installing gem bundler
-      ```
-  * Update the Gemfile to the newest ruby and passenger versions and run `bundle install`
-  * Create the Apache module: `passenger-install-apache2-module --languages ruby,nodejs`
-  * Update the module configuration with the newest links: `vi /usr/local/etc/apache24/modules.d/080_mod_passenger.conf`
-  * Check, if Apache can be restarted: `sudo service apache24 restart`
-  * Reboot the system: `sudo shutdown -r now`
-2. Install passenger package
-  * Installation: `sudo pkg install rubygem-passenger-apache-6.0.4_1`
-  * Adjust `/usr/local/etc/apache24/modules.d/080_mod_passenger.conf`
-    ```ApacheConf
-    LoadModule passenger_module /usr/local/lib/ruby/gems/2.6/gems/passenger-6.0.4/buildout/apache2/mod_passenger.so
-    
-    <IfModule mod_passenger.c>
-      # Write a debug file with warnings
-      # https://www.phusionpassenger.com/library/config/apache/reference/#logging-and-debugging-options
-      # Log level from 0 (crit) - 7 (debug 3)
-      PassengerLogLevel 2
-      PassengerLogFile /var/log/passenger_debug.log
-    
-      # Turn on extended error pages
-      # https://www.phusionpassenger.com/library/config/apache/reference/#passengerfriendlyerrorpages
-      PassengerFriendlyErrorPages on
-    
-      PassengerRoot /usr/local/lib/ruby/gems/2.6/gems/passenger-6.0.4
-      # Do not set the default ruby, because otherwise you have to set the ruby version in the vhost too
-      # PassengerDefaultRuby /home/passenger/.rvm/gems/ruby-2.6.0@PhusionPassenger/wrappers/ruby
-    </IfModule>
-    ```
-
-
-
-# Update to version 11.1
-
-## Issue
-* After upgrading the kernel and a reboot the next call to `sudo /usr/sbin/freebsd-update fetch install` the server could not be rebooted again
-
-## Solution
-* The file `/etc/rc.subr` provided with the update on the *Digital Ocean* platform has to be substituted
-    ```Bash
-    cd /etc
-    sudo mv rc.subr rc.subr.save
-    sudo wget "https://raw.githubusercontent.com/freebsd/freebsd/release/11.1.0/etc/rc.subr"
-    sudo chmod 644 rc.subr
-    ```
-* Add the *Digital Ocean* specific changes to the file `/etc/rc.subr` before line 1369
-    ```Bash
-    load_rc_config()
-    {
-      local _name _rcvar_val _var _defval _v _msg _new _d
-      _name=$1
-
-          # Digital Ocean specific addition
-          if [ -L /etc/rc.digitalocean.d/droplet.conf -a -f /etc/rc.digitalocean.d/droplet.conf ]
-          then
-              . /etc/rc.digitalocean.d/droplet.conf
-          fi
-
-      if ${_rc_conf_loaded:-false}; then
-        :
-      else
-    ...
-    ```
-
-## Hint usage of the Digital Ocean console
-* ensure, that you have a password set for the _freebsd_ user to be able to login through the console
+# Hint usage of the Digital Ocean console
+* ensure, that you have a password set for the _biz_ and _root_ user to be able to login through the console
 * configure your keyboard layout to US, because that is strictly enforced by the console
