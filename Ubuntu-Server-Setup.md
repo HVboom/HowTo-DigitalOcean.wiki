@@ -366,7 +366,6 @@ I choose:
     * `timedatectl`
     * `timedatectl list-timezones | grep -I europe`
     * `sudo timedatectl set-timezone Europe/Zurich`
- ```
 
 # Hint usage of the Digital Ocean console
 * ensure, that you have a password set for the _biz_ and _root_ user to be able to login through the console
