@@ -1,6 +1,6 @@
 # Setup [Let's Encrypt](https://letsencrypt.org/getting-started/)
 
-## Wildcard Certificates
+## Wildcard Certificates for FreeBSD
 
 In the meantime DigitalOcean supports the usage of [wildcard](https://certbot-dns-digitalocean.readthedocs.io/en/stable/) certificates from Let's Encrypt.
 
@@ -22,9 +22,70 @@ In the meantime DigitalOcean supports the usage of [wildcard](https://certbot-dn
 
   ```bash
   sudo certbot revoke --dry-run --cert-path /usr/local/etc/letsencrypt/live/hvboom.org/cert.pem --reason superseded
-  sudo certbot certonly --dry-run --dns-digitalocean --dns-digitalocean-credentials ~/.ssh/cerbot.token -d hvboom.org -d '*.hvboom.org' -d   '*.demo.hvboom.org' -d '*.<user>.hvboom.org'
+  sudo certbot certonly --dry-run --dns-digitalocean --dns-digitalocean-credentials ~/.ssh/certbot.token -d hvboom.org -d '*.hvboom.org' -d '*.demo.hvboom.org' -d '*.<user>.hvboom.org'
   ```
 
+## Wildcard Certificates for Ubuntu
+
+In the meantime DigitalOcean supports the usage of [wildcard](https://www.digitalocean.com/community/tutorials/how-to-create-let-s-encrypt-wildcard-certificates-with-certbot) certificates from Let's Encrypt.
+
+* To use this feature you have to install an additional security package
+  ```bash
+  sudo apt install python3-certbot-dns-digitalocean  
+  ```
+
+* Create a [DigitalOcean Applications & API Token](https://cloud.digitalocean.com/settings/api/tokens)
+  <img width="1237" alt="Digital Ocean - Access Token" src="https://github.com/HVboom/HowTo-DigitalOcean/assets/817468/76a22485-c7d3-4f5a-9213-00f541a61417">
+  * Store the generated token in `/home/biz/.ssh/cerbot.token` with content `dns_digitalocean_token = <token>`
+
+* Enter [AAAA](https://docs.digitalocean.com/products/networking/dns/how-to/manage-records/#aaaa-records) DNS records for your domain
+  * `hvboom.biz`
+  * `*.hvboom.biz`
+  * `*.demo.hvboom.biz`
+  * `*.<user>.hvboom.biz` for each development user 
+
+* Retrieve wildcard certificates for your domain
+
+  do not forget to remove the `--dry-run` option :wink:
+
+  ```bash
+  sudo certbot certonly --dry-run --dns-digitalocean --dns-digitalocean-credentials /home/biz/.ssh/certbot.token -d hvboom.
+  biz -d '*.hvboom.biz' -d '*.demo.hvboom.biz' -d '*.mario.hvboom.biz'
+  ```
+
+  ```bash
+  Saving debug log to /var/log/letsencrypt/letsencrypt.log
+  Enter email address (used for urgent renewal and security notices)
+   (Enter 'c' to cancel): biz@hvboom.biz
+  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+  Please read the Terms of Service at
+  https://letsencrypt.org/documents/LE-SA-v1.4-April-3-2024.pdf. You must agree in
+  order to register with the ACME server. Do you agree?
+  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+  (Y)es/(N)o: Y
+  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+  Would you be willing, once your first certificate is successfully issued, to
+  share your email address with the Electronic Frontier Foundation, a founding
+  partner of the Let's Encrypt project and the non-profit organization that
+  develops Certbot? We'd like to send you email about our work encrypting the web,
+  EFF news, campaigns, and ways to support digital freedom.
+  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+  (Y)es/(N)o: N
+  Account registered.
+  Requesting a certificate for hvboom.biz and 3 more domains
+  Waiting 10 seconds for DNS changes to propagate
+  Successfully received certificate.
+  Certificate is saved at: /etc/letsencrypt/live/hvboom.biz/fullchain.pem
+  Key is saved at:         /etc/letsencrypt/live/hvboom.biz/privkey.pem
+  This certificate expires on 2024-10-21.
+  These files will be updated when the certificate renews.
+  Certbot has set up a scheduled task to automatically renew this certificate in the background.
+  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+  If you like Certbot, please consider supporting our work by: 
+   * Donating to ISRG / Let's Encrypt:   https://letsencrypt.org/donate
+   * Donating to EFF:                    https://eff.org/donate-le
+  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+  ```
 
 ## Dedicated Certificates
 
