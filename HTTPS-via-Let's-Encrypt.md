@@ -1,30 +1,5 @@
 # Setup [Let's Encrypt](https://letsencrypt.org/getting-started/)
 
-## Wildcard Certificates for FreeBSD
-
-In the meantime DigitalOcean supports the usage of [wildcard](https://certbot-dns-digitalocean.readthedocs.io/en/stable/) certificates from Let's Encrypt.
-
-* To use this feature you have to install an additional security package
-  ```bash
-  sudo pkg install py39-certbot-dns-digitalocean-2.6.0  
-  ```
-
-  * To schedule an automatic renewal of your certificates add `weekly_certbot_enable="YES"` to `/etc/periodic.conf`
-  * More config details can be found in the certbot periodic script: `/usr/local/etc/periodic/weekly/500.certbot-3.9`
-
-* Create a [DigitalOcean Applications & API Token](https://cloud.digitalocean.com/settings/api/tokens)
-  <img width="1237" alt="Digital Ocean - Access Token" src="https://github.com/HVboom/HowTo-DigitalOcean/assets/817468/76a22485-c7d3-4f5a-9213-00f541a61417">
-  * Store the generated token in `~/.ssh/cerbot.token` with content `dns_digitalocean_token = <token>`
-
-* Revoke your current certificates (use delete option) and retrieve wildcard certificates for your domain
-
-  do not forget to remove the `--dry-run` option :wink:
-
-  ```bash
-  sudo certbot revoke --dry-run --cert-path /usr/local/etc/letsencrypt/live/hvboom.org/cert.pem --reason superseded
-  sudo certbot certonly --dry-run --dns-digitalocean --dns-digitalocean-credentials ~/.ssh/certbot.token -d hvboom.org -d '*.hvboom.org' -d '*.demo.hvboom.org' -d '*.<user>.hvboom.org'
-  ```
-
 ## Wildcard Certificates for Ubuntu
 
 In the meantime DigitalOcean supports the usage of [wildcard](https://www.digitalocean.com/community/tutorials/how-to-create-let-s-encrypt-wildcard-certificates-with-certbot) certificates from Let's Encrypt.
@@ -53,7 +28,7 @@ In the meantime DigitalOcean supports the usage of [wildcard](https://www.digita
   biz -d '*.hvboom.biz' -d '*.demo.hvboom.biz' -d '*.mario.hvboom.biz'
   ```
 
-  ```bash
+  ```plain
   Saving debug log to /var/log/letsencrypt/letsencrypt.log
   Enter email address (used for urgent renewal and security notices)
    (Enter 'c' to cancel): biz@hvboom.biz
@@ -85,6 +60,36 @@ In the meantime DigitalOcean supports the usage of [wildcard](https://www.digita
    * Donating to ISRG / Let's Encrypt:   https://letsencrypt.org/donate
    * Donating to EFF:                    https://eff.org/donate-le
   - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+  ```
+
+### Check auto-renewal
+
+The `certbot` package installed a timer to automatically renew certificates, which will expire soon. If the script is running as expected can be checked with `sudo systemctl status certbot.timer`
+
+
+## Wildcard Certificates for FreeBSD
+
+In the meantime DigitalOcean supports the usage of [wildcard](https://certbot-dns-digitalocean.readthedocs.io/en/stable/) certificates from Let's Encrypt.
+
+* To use this feature you have to install an additional security package
+  ```bash
+  sudo pkg install py39-certbot-dns-digitalocean-2.6.0  
+  ```
+
+  * To schedule an automatic renewal of your certificates add `weekly_certbot_enable="YES"` to `/etc/periodic.conf`
+  * More config details can be found in the certbot periodic script: `/usr/local/etc/periodic/weekly/500.certbot-3.9`
+
+* Create a [DigitalOcean Applications & API Token](https://cloud.digitalocean.com/settings/api/tokens)
+  <img width="1237" alt="Digital Ocean - Access Token" src="https://github.com/HVboom/HowTo-DigitalOcean/assets/817468/76a22485-c7d3-4f5a-9213-00f541a61417">
+  * Store the generated token in `~/.ssh/cerbot.token` with content `dns_digitalocean_token = <token>`
+
+* Revoke your current certificates (use delete option) and retrieve wildcard certificates for your domain
+
+  do not forget to remove the `--dry-run` option :wink:
+
+  ```bash
+  sudo certbot revoke --dry-run --cert-path /usr/local/etc/letsencrypt/live/hvboom.org/cert.pem --reason superseded
+  sudo certbot certonly --dry-run --dns-digitalocean --dns-digitalocean-credentials ~/.ssh/certbot.token -d hvboom.org -d '*.hvboom.org' -d '*.demo.hvboom.org' -d '*.<user>.hvboom.org'
   ```
 
 ## Dedicated Certificates
