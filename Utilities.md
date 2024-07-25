@@ -1,3 +1,60 @@
+## Script _apply_skel.sh_
+
+Copy standard files from `/etc/skel` into all _Home_ directories. This will only copy new files or directories, but not override existing ones. The file needs to be executed with root permissions like `sudo apply_skel.sh`.
+
+    ```Bash
+    #!/usr/bin/env bash
+    
+    # Verzeichnis, aus dem die Dateien und Verzeichnisse kopiert werden sollen
+    SKEL_DIR="/etc/skel"
+    
+    # Funktion zum rekursiven Kopieren neuer Dateien und Verzeichnisse
+    copy_skel_contents() {
+      local source_dir=$1
+      local target_dir=$2
+      local username=$3
+    
+      # Durchlaufe alle Dateien und Verzeichnisse im Quellverzeichnis
+      for item in "$source_dir"/* "$source_dir"/.*; do
+        # Überprüfen, ob das Item existiert
+        [ -e "$item" ] || continue
+    
+        local basename=$(basename "$item")
+    
+        # Ignoriere die Verzeichnisse "." und ".."
+        if [ "$basename" != "." ] && [ "$basename" != ".." ]; then
+          local target_item="$target_dir/$basename"
+    
+          if [ -d "$item" ]; then
+            # Wenn das Item ein Verzeichnis ist
+            if [ ! -d "$target_item" ]; then
+              # Wenn das Zielverzeichnis nicht existiert, kopiere es
+              cp -r "$item" "$target_item"
+              chown -R "$username:$username" "$target_item"
+            else
+              # Wenn das Zielverzeichnis existiert, rekursiv die Inhalte kopieren
+              copy_skel_contents "$item" "$target_item" "$username"
+            fi
+          else
+            # Wenn das Item eine Datei ist
+            if [ ! -e "$target_item" ]; then
+              cp "$item" "$target_item"
+              chown "$username:$username" "$target_item"
+            fi
+          fi
+        fi
+      done
+    }
+    
+    # Alle Benutzer durchlaufen
+    for USER_HOME in /home/*; do
+      if [ -d "$USER_HOME" ]; then
+        USERNAME=$(basename "$USER_HOME")
+        copy_skel_contents "$SKEL_DIR" "$USER_HOME" "$USERNAME"
+      fi
+    done
+    ```
+
 ## Check permissions
 
 * Usage: `sudo -u <user> /usr/local/share/bin/check_permissions <file>`
