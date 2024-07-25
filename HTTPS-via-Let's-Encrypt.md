@@ -13,7 +13,7 @@ In the meantime DigitalOcean supports the usage of [wildcard](https://www.digita
   <img width="1237" alt="Digital Ocean - Access Token" src="https://github.com/HVboom/HowTo-DigitalOcean/assets/817468/76a22485-c7d3-4f5a-9213-00f541a61417">
   * Store the generated token in `/home/biz/.ssh/cerbot.token` with content `dns_digitalocean_token = <token>`
 
-* Enter [AAAA](https://docs.digitalocean.com/products/networking/dns/how-to/manage-records/#aaaa-records) DNS records for your domain
+* Enter [AAAA](https://docs.digitalocean.com/products/networking/dns/how-to/manage-records/#aaaa-records) DNS records for your domain - [Networking - Domains](https://cloud.digitalocean.com/networking/domains)
   * `hvboom.biz`
   * `*.hvboom.biz`
   * `*.demo.hvboom.biz`
