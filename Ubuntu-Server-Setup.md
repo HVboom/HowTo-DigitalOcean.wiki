@@ -55,19 +55,20 @@ I choose:
 
 * Setup DNS to reach the droplet by name see [DNS Setup](https://www.digitalocean.com/community/tutorials/how-to-set-up-a-host-name-with-digitalocean)
 
-    | Record type | Name                          | Value                      | Comment                        |
-    |:-----------:|:-----------------------------:|:--------------------------—|:-------------------------------|
-    | A           | @                             | 64.226.121.115             | IPV4                           |
-    | AAAA        | @                             | 2a03:b0c0:3:d0::19fc:d001  | IPV6                           |
-    | AAAA        | *                             | 2a03:b0c0:3:d0::19fc:d001  | used for wildcard certificates |
-    | AAAA        | *.demo                        | 2a03:b0c0:3:d0::19fc:d001  |                                |
-    | AAAA        | *.mario                       | 2a03:b0c0:3:d0::19fc:d001  |                                |
-    | MX          | @                             | mail.hvboom.biz.           | redirect to TIZOO mail server  |
-    | TXT         | @                             | v=spf1 +a +mx +ip4:5.182.248.186 include:mailgw.tizoo.com include:tizoo.com ~all | |
-    | TXT         | default._domainkey.hvboom.biz | v=DKIM1; k=rsa; p=MIIBIj…; |                                |
-    | NS          | @                             | ns1.digitalocean.com.      | Name server                    |
-    | NS          | @                             | ns2.digitalocean.com.      |                                |
-    | NS          | @                             | ns3.digitalocean.com.      |                                |
+
+    | Record type | Name                          | Value                                                                            | Comment                        |
+    | ----------- | ----------------------------- | -------------------------------------------------------------------------------- | ------------------------------ |
+    | A           | @                             | 64.226.121.115                                                                   | IPV4                           |
+    | AAAA        | @                             | 2a03:b0c0:3:d0::19fc:d001                                                        | IPV6                           |
+    | AAAA        | *                             | 2a03:b0c0:3:d0::19fc:d001                                                        | used for wildcard certificates |
+    | AAAA        | *.demo                        | 2a03:b0c0:3:d0::19fc:d001                                                        |                                |
+    | AAAA        | *.mario                       | 2a03:b0c0:3:d0::19fc:d001                                                        |                                |
+    | MX          | @                             | mail.hvboom.biz.                                                                 | redirect to TIZOO mail server  |
+    | TXT         | @                             | v=spf1 +a +mx +ip4:5.182.248.186 include:mailgw.tizoo.com include:tizoo.com ~all |                                |
+    | TXT         | default._domainkey.hvboom.biz | v=DKIM1; k=rsa; p=MIIBIj…;                                                       |                                |
+    | NS          | @                             | ns1.digitalocean.com.                                                            | Name server                    |
+    | NS          | @                             | ns2.digitalocean.com.                                                            |                                |
+    | NS          | @                             | ns3.digitalocean.com.                                                            |                                |
 
 
 ### Basic setup
