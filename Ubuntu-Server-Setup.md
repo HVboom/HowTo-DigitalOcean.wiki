@@ -7,7 +7,7 @@ I choose:
 * FQDN: HVboom.biz (living on 64.226.121.115 - IPv6: 2a03:b0c0:3:d0::19fc:d001)
 * Create the necessary SSH keys for a new administrator _biz_ and paste the public key to DigitalOcean
 
-  ```bash
+  ```Bash
   # New admin user:
   adduser biz
   usermod -aG sudo biz
@@ -65,161 +65,164 @@ I choose:
 
 ### Basic setup
 
-* Follow the instructions for the [Initial Server Setup](https://www.digitalocean.com/community/tutorials/how-to-get-started-with-freebsd-10-1)
-    * Login `ssh freebsd@HVboom.org`
-    * Follow the instruction to change the default shell to _Bash_
+* Follow the instructions for the [Initial Server Setup](https://www.digitalocean.com/community/tutorials/initial-server-setup-with-ubuntu)
 
 * Update everything to the latest versions: 
 
-    * Do not install source code (_/usr/src/_) for core system, because I do no plan to compile it on my own.
-      Change the configuration file _/etc/freebsd-update.conf_:
-
-        ```Bash
-        sudo vi /etc/freebsd-update.conf
-        ...
-        # Components of the base system which should be kept updated.
-        # Components src world kernel
-        Components world kernel
-        ...
-        ```
-
-    * Update core system
-
-        ```Bash
-        sudo freebsd-update fetch install
-        # Restart server after upgrading core system (not really necessary - its just a matter of safety)
-        sudo shutdown -r now
-        ```
-
-    * Upgrade installed packages
-
-        ```Bash
-        sudo pkg upgrade
-        ```
-    
-* Automatically check for new system patches
-
-    * Adding following line to _/etc/crontab_:
-
-        ```Bash
-        ...
-        # Check for core system patches 
-        @daily                                  root    freebsd-update -t freebsd cron
-        ```
+     ```Bash
+     sudo apt-get update && sudo apt-get upgrade
+     ```
         
-    * Adding following line to _/home/freebsd/.profile_, because this user is informed about core system updates by mail:
+#### Standard settings for newly created users
 
-        ```Bash
-        # Check for mail - like core system update messages
-        mail
-        ```
+All files and directories stored in `/etc/skel` are copied into the home directory of each newly created users. Therefore this is the best place to ensure a good standard setup.
 
-#### Setup _Bash_ profile for all users
+I slightly adjusted the standard files
 
-* Add following lines to the end of _/etc/profile_:
+* Set the `umask 027` in `.profile` to restrict the access to new files.
+
+* Change the `.bashrc` mainly to use VI commands on the prompt and to start automatically a `ssh-agent`:
 
     ```Bash
-    # Source global definitions
-    globalSettings="/usr/local/share/bash"
-    if [ -e "$globalSettings/profile" ]
-    then
-      . "$globalSettings/profile"
+    # ~/.bashrc: executed by bash(1) for non-login shells.
+    # see /usr/share/doc/bash/examples/startup-files (in the package bash-doc)
+    # for examples
+    
+    # If not running interactively, don't do anything
+    case $- in
+        *i*) 
+             set -o vi
+             ;;
+          *) return;;
+    esac
+    
+    # define some standard programs
+    EDITOR=vim
+    PAGER=less
+    
+    # don't put duplicate lines or lines starting with space in the history.
+    # See bash(1) for more options
+    HISTCONTROL=ignoreboth
+    
+    # append to the history file, don't overwrite it
+    shopt -s histappend
+    
+    # for setting history length see HISTSIZE and HISTFILESIZE in bash(1)
+    HISTSIZE=1000
+    HISTFILESIZE=2000
+    
+    # check the window size after each command and, if necessary,
+    # update the values of LINES and COLUMNS.
+    shopt -s checkwinsize
+    
+    # If set, the pattern "**" used in a pathname expansion context will
+    # match all files and zero or more directories and subdirectories.
+    shopt -s globstar
+    
+    # make less more friendly for non-text input files, see lesspipe(1)
+    [ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
+    
+    # set variable identifying the chroot you work in (used in the prompt below)
+    if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
+        debian_chroot=$(cat /etc/debian_chroot)
     fi
+    
+    # set a fancy prompt (non-color, unless we know we "want" color)
+    case "$TERM" in
+        xterm-color|*-256color) color_prompt=yes;;
+    esac
+    
+    # uncomment for a colored prompt, if the terminal has the capability; turned
+    # off by default to not distract the user: the focus in a terminal window
+    # should be on the output of commands, not on the prompt
+    force_color_prompt=yes
+    
+    if [ -n "$force_color_prompt" ]; then
+        if [ -x /usr/bin/tput ] && tput setaf 1 >&/dev/null; then
+        # We have color support; assume it's compliant with Ecma-48
+        # (ISO/IEC-6429). (Lack of such support is extremely rare, and such
+        # a case would tend to support setf rather than setaf.)
+        color_prompt=yes
+        else
+        color_prompt=
+        fi
+    fi
+    
+    if [ "$color_prompt" = yes ]; then
+        PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
+    else
+        PS1='${debian_chroot:+($debian_chroot)}\u@\h:\w\$ '
+    fi
+    unset color_prompt force_color_prompt
+    
+    # If this is an xterm set the title to user@host:dir
+    case "$TERM" in
+    xterm*|rxvt*)
+        PS1="\[\e]0;${debian_chroot:+($debian_chroot)}\u@\h: \w\a\]$PS1"
+        ;;
+    *)
+        ;;
+    esac
+    
+    # enable color support of ls and also add handy aliases
+    if [ -x /usr/bin/dircolors ]; then
+        test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
+        #alias ls='ls --color=auto'
+        #alias dir='dir --color=auto'
+        #alias vdir='vdir --color=auto'
+    
+        alias grep='grep --color=auto'
+        alias fgrep='fgrep --color=auto'
+        alias egrep='egrep --color=auto'
+    fi
+    
+    # colored GCC warnings and errors
+    #export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
+    
+    # Add an "alert" alias for long running commands.  Use like so:
+    #   sleep 10; alert
+    alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
+    
+    # Alias definitions.
+    # You may want to put all your additions into a separate file like
+    # ~/.bash_aliases, instead of adding them here directly.
+    # See /usr/share/doc/bash-doc/examples in the bash-doc package.
+    if [ -f ~/.bash_aliases ]; then
+        . ~/.bash_aliases
+    fi
+    
+    # enable programmable completion features (you don't need to enable
+    # this, if it's already enabled in /etc/bash.bashrc and /etc/profile
+    # sources /etc/bash.bashrc).
+    if ! shopt -oq posix; then
+      if [ -f /usr/share/bash-completion/bash_completion ]; then
+        . /usr/share/bash-completion/bash_completion
+      elif [ -f /etc/bash_completion ]; then
+        . /etc/bash_completion
+      fi
+    fi
+    
+    # Start keychain and add your key
+    eval `keychain --eval --agents ssh id_ed25519`
+    
+    # Add this line to ensure SSH_AUTH_SOCK is set correctly for systemd
+    export SSH_AUTH_SOCK=$(find /tmp/ssh-* -name 'agent.*' -user $USER -type s)
     ```
 
-* Create a global profile file _/usr/local/share/bash/profile_:
+Besides the already defined files I add following additional ones:
 
-    ```Bash
-   # setup directories
-    globalSettings="/usr/local/share/bash"
-    userSettings="$HOME"
- 
-    # no access for others :-)
-    umask 007
- 
-    # start SSH agent to simplify the passphrase usage
-    if [ -r "$globalSettings/.ssh_agent" ]
-    then
-      . "$globalSettings/.ssh_agent"
-    fi
- 
-    # create user specific directories: bin and tmp
-    if [ -z $FIRST_RUN ]
-    then
-      mkdir -p "$HOME/bin"
-      mkdir -p "$HOME/tmp"
-    fi
- 
-    set -o vi
-    set editor=vi
-    set pager=less
-    # set term=rxvt
-    [ -z "$SSH_CLIENT" ] && stty istrip
- 
-    # define prompt
-    export PS1=`whoami`'@'`hostname`':${PWD##$HOME}> '
-
-    # copy default .profile
-    if [ ! -r "$HOME/.profile" ]
-    then
-      cp "$globalSettings/.profile" "$HOME"
-    fi
-
-    # copy default RVM options
-    if [ ! -r "$HOME/.rvmrc" ]
-    then
-      cp "$globalSettings/.rvmrc" "$HOME"
-    fi
- 
-    # copy default VIM options
-    if [ ! -r "$HOME/.vimrc" ]
-    then
-      cp "$globalSettings/.vimrc" "$HOME"
-    fi
- 
-    # set user scripts as first choice
-    if [ -d "$HOME/bin" ] && [ -z $FIRST_RUN ]
-    then
-      export PATH="$HOME/bin:$PATH"
-    fi
-    
-    # global settings first
-    if [ -r "$globalSettings/.alias" ]
-    then
-      . "$globalSettings/.alias"
-    fi
-    # user settings
-    if [ -r "$userSettings/.alias" ]
-    then
-      . "$userSettings/.alias"
-    fi
-    
-    # user settings
-    if [ -r "$userSettings/.profile" ]
-    then
-      . "$userSettings/.profile"
-    fi
-    if [ -r "$userSettings/.bashrc" ]
-    then
-      . "$userSettings/.bashrc"
-    fi
-    
-    # some parts are to be executed only ones
-    export FIRST_RUN="FALSE"
-    ```   
-
-* Create a global alias file _/usr/local/share/bash/.alias_:
+* An _[alias](https://manpages.ubuntu.com/manpages/noble/man1/alias.1posix.html)_ file `.bash_aliases`:
 
     ```Bash
     alias ls='ls -AF'
     alias ll='ls -la'
     alias lll='ll | more'
     alias ltr='ll -tr'
-
+    
     alias more='less'
     alias cls='clear'
     alias mkdir='mkdir -p'
-    alias myps='ps -Ax | grep `whoami` | sort -b -k 6,6'
+    alias myps='ps -Afu `whoami` | sort -b -k 8,8'
     alias count='ls -1 | wc -l'
     alias r='fc -s'
     
@@ -228,18 +231,69 @@ I choose:
     then
       alias vi='vim'
       alias view='vim -R'
-    fi
-
+    fi  
+    
     # find shortcuts
     alias fn='find . -name '
-    alias fh='find . -name "*.h*" 2>/dev/null | xargs grep '
-    alias fcpp='find . -name "*.cpp" 2>/dev/null | xargs grep '
-    alias fm='find . -name "[mM]akefile*" 2>/dev/null | xargs grep '
-    alias fpy='find . -name "*.py" 2>/dev/null | xargs grep '
-    alias fru='find . -name "*.ru" 2>/dev/null | xargs grep '
+    alias fyml='find . -name "*.yml" 2>/dev/null | xargs grep '
+    alias frb='find . -name "*.rb" 2>/dev/null | xargs grep '
+    alias fjs='find . -name "*.js" 2>/dev/null | xargs grep '
     alias gf='find . -type f 2>/dev/null | xargs grep '
     ```
 
+* I love [VIM](https://www.vim.org/) with following settings `.vimrc`:
+
+    ```Bash
+    set shiftwidth=2
+    set backspace=indent
+    set showmode
+    set showmatch
+    set hlsearch    " highlight search
+    set incsearch   " Incremental search, search as you type
+    set ignorecase  " Ignore case when searching
+    set smartcase   " Ignore case when searching lowercase
+    set number
+    " set mouse=a
+    set showcmd
+    set guioptions+=T
+    set gtl=%t
+    set gtt=%F
+    filetype plugin indent on
+    syntax on
+    set title
+    map ,wx  :'a,.w! $HOME/tmp/XXX<CR>
+    map ,wy  :'a,.w! $HOME/tmp/YYY<CR>
+    map ,wz  :'a,.w! $HOME/tmp/ZZZ<CR>
+    map ,rx  :r $HOME/tmp/XXX<CR>
+    map ,ry  :r $HOME/tmp/YYY<CR>
+    map ,rz  :r $HOME/tmp/ZZZ<CR>
+    map ,dos :%s/\r//<CR>
+    map ,d   :set fileformat=dos<CR>:w<CR>
+    map ,u   :set fileformat=unix<CR>:w<CR>
+    " trim on save
+    function! TrimWhiteSpace()
+        %s/\s\+$//e
+    endfunction
+    autocmd BufWritePre *.rb :call TrimWhiteSpace()
+    ```
+
+* User who love [[Ruby On Rails]] just need to rename `.rvmrc_` and keep the installation up-to-date on every Rails project:
+
+    ```Bash
+    # Install the requested Ruby version automatically
+    rvm_install_on_use_flag=1
+    # Fallback to the default ruby version
+    rvm_project_rvmrc_default=1
+    # Automatically use bundler, if a Gemfile is found
+    rvm_autoinstall_bundler_flag=1
+    ```
+
+* Define a directory for local scripts and temporary files as well
+
+    ```Bash
+    sudo mkdir -p /etc/skel/bin /etc/skel/tmp
+    sudo chmod 750 /etc/skel/bin /etc/skel/tmp
+    ```
 
 #### Setup SSH 
 
@@ -296,50 +350,6 @@ I choose:
     ```
 
   * check the setting via [SSH Audit](https://www.sshaudit.com)
-
-##### SSH agent
-
-* Running the SSH agent automatically by creating _/usr/local/share/bash/.ssh_agent_:
-
-    ```Bash
-    #!/usr/local/bin/bash
-    
-    SSH_DIR="${HOME}/.ssh"
-    SSH_ENV="${SSH_DIR}/environment"
-    SSH_ED25519_ID="${SSH_DIR}/id_ed25519"
-    SSH_RSA_ID="${SSH_DIR}/id_rsa"
-    
-    function start_agent {
-      if [ -e "${SSH_ED25519_ID}" ] || [ -e "${SSH_ID}" ]; then
-        echo "Initialising new SSH agent..."
-        mkdir -p "${SSH_DIR}" && chmod 750 "${SSH_DIR}"
-        /usr/bin/ssh-agent | sed 's/^echo/#echo/' > "${SSH_ENV}"
-        chmod 600 "${SSH_ENV}"
-        . "${SSH_ENV}" > /dev/null
-        /usr/bin/ssh-add
-        ps -efp ${SSH_AGENT_PID} > /dev/null && echo "succeeded"
-      fi
-    }
-    
-    # Source SSH settings, if applicable
-    if [ -f "${SSH_ENV}" ]; then
-      . "${SSH_ENV}" > /dev/null
-      ps -efp ${SSH_AGENT_PID} > /dev/null || {
-        start_agent;
-      }
-    else
-      start_agent;
-    fi
-    ```
-
-* run that file automatically on login by adding following code to the global _/usr/local/share/bash/profile_:
-
-    ```Bash
-    # Start the SSH agent for GitHub
-    if [ -r "$globalSettings/.ssh_agent" ]; then
-      . "$globalSettings/.ssh_agent"
-    fi
-    ```
 
 ### Setup [Firewall](https://www.digitalocean.com/community/tutorials/how-to-set-up-a-firewall-with-ufw-on-ubuntu)
 
