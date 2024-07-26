@@ -85,6 +85,8 @@ I choose:
 
 All files and directories stored in `/etc/skel` are copied into the home directory of each newly created users. Therefore this is the best place to ensure a good standard setup.
 
+These files are available in the GitHub repository [HVboom/UbuntuSkeletonFiles](https://github.com/HVboom/UbuntuSkeletonFiles).
+
 I slightly adjusted the standard files
 
 * Set the `umask 027` in `.profile` to restrict the access to new files.
