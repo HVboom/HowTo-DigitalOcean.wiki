@@ -23,7 +23,6 @@ threading, use of APR, native IPv6 and SSL support, and many more.
     sudo ufw status
     sudo systemctl status apache2
     ```
-
 * On Ubuntu the configuration files are located in `/etc/apache2/`. The different aspects can be enabled with `a2enmod`, `a2dismod`, `a2ensite`, `a2dissite`, and `a2enconf`, `a2disconf`.
 
 * All configuration files can be found in my GitHub repository [UbuntuApacheConfiguration](https://github.com/HVboom/UbuntuApacheConfiguration/tree/main)
@@ -88,13 +87,15 @@ SSLCertificateKeyFile   /etc/letsencrypt/live/hvboom.biz/privkey.pem
 
 * Create the _Home Page_ in `/var/www/HVboom.biz/index.html`
 
-### Enable Modules & HTTPs redirect
+### Enable Modules & Sites
+
+* The adjusted files need to be enabled with following commands:
 
     ```Bash
     sudo a2enmod headers
     sudo a2enmod ssl
     sudo a2enmod rewrite
-
+    
     sudo a2dissite 000-default           # disable default page
     sudo a2ensite 000_vhost_080_default  # enable redirect to HTTPS
     sudo a2ensite 010_vhost_443_default  # enable Home page located in /var/www/HVboom.biz
