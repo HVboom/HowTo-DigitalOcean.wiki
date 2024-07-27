@@ -12,7 +12,100 @@ threading, use of APR, native IPv6 and SSL support, and many more.
 
 * [Apache.org](http://httpd.apache.org/)
 
-## Setup Apache
+## Setup Apache on Ubuntu
+
+* Follow the instruction to setup [Apache](https://www.digitalocean.com/community/tutorials/how-to-install-the-apache-web-server-on-ubuntu-22-04):
+
+    ```Bash
+    sudo apt install apache2
+    sudo ufw app list
+    sudo ufw allow 'Apache Full'
+    sudo ufw status
+    sudo systemctl status apache2
+    ```
+
+* On Ubuntu the configuration files are located in `/etc/apache2/`. The different aspects can be enabled with `a2enmod`, `a2dismod`, `a2ensite`, `a2dissite`, and `a2enconf`, `a2disconf`.
+
+* All configuration files can be found in my GitHub repository [UbuntuApacheConfiguration](https://github.com/HVboom/UbuntuApacheConfiguration/tree/main)
+
+
+## Security Setting
+
+The main settings for secure HTTPS connections with strong encryption are defined in `/etc/apache2/mods-available/ssl.conf`
+
+```ApacheConf
+...
+
+# see ciphers(1) http://www.openssl.org/docs/apps/ciphers.html
+SSLCipherSuite ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM
+SSLProxyCipherSuite ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM
+
+SSLHonorCipherOrder on 
+
+SSLProtocol -all +TLSv1.3 +TLSv1.2
+SSLProxyProtocol -all +TLSv1.3 +TLSv1.2
+
+SSLCertificateFile      /etc/letsencrypt/live/hvboom.biz/fullchain.pem
+SSLCertificateKeyFile   /etc/letsencrypt/live/hvboom.biz/privkey.pem
+
+<IfModule headers_module>
+  Header always edit Set-Cookie ^(.*)$ $1;HttpOnly;Secure
+  Header always set Strict-Transport-Security "max-age=15768000; includeSubDomains"
+</IfModule>
+
+...
+```
+
+
+### Ensure all request are redirected to HTTPS connections
+
+* Defining a _Redirect_ configuration `/etc/apache2/sites-available/000_vhost_080_default.conf`
+
+    ```ApacheConf
+    <VirtualHost *:80>
+      ServerName HVboom.biz
+      ServerAlias *.HVboom.biz
+      RewriteEngine on
+      RewriteRule ^ https://%{SERVER_NAME}%{REQUEST_URI} [END,QSA,R=permanent]
+    </VirtualHost>
+    ```
+
+* Defining a _Home Page_ configuration `/etc/apache2/sites-available/010_vhost_443_default.conf`
+
+    ```ApacheConf
+    <VirtualHost *:443>
+      ServerName HVboom.biz
+      ServerAlias www.HVboom.biz
+      DocumentRoot "/var/www/HVboom.biz"
+      <Directory "/var/www/HVboom.biz">
+        Options FollowSymLinks MultiViews
+        AllowOverride All 
+        Require all granted
+      </Directory>
+      SSLEngine on
+    </VirtualHost>
+    ```
+
+* Create the _Home Page_ in `/var/www/HVboom.biz/index.html`
+
+### Enable Modules & HTTPs redirect
+
+    ```Bash
+    sudo a2enmod headers
+    sudo a2enmod ssl
+    sudo a2enmod rewrite
+
+    sudo a2dissite 000-default           # disable default page
+    sudo a2ensite 000_vhost_080_default  # enable redirect to HTTPS
+    sudo a2ensite 010_vhost_443_default  # enable Home page located in /var/www/HVboom.biz
+    ```
+
+* Restart Apache to use the new configuration files `sudo systemctl restart apache2`
+
+
+
+
+## Setup Apache on FreeBSD
 
 * Follow the instruction to setup [Apache](https://www.digitalocean.com/community/tutorials/how-to-install-an-apache-mysql-and-php-famp-stack-on-freebsd-10-1):
 
