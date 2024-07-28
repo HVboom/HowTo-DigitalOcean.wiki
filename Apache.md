@@ -87,6 +87,16 @@ SSLCertificateKeyFile   /etc/letsencrypt/live/hvboom.biz/privkey.pem
 
 * Create the _Home Page_ in `/var/www/HVboom.biz/index.html`
 
+* Restrict the access to the sites to a very restrictive user `www-data`:
+
+    ```Bash
+    sudo chown -R www-data:www-data /var/www
+    sudo chmod -R 755 /var/www
+    sudo find /var/www -type f -exec chmod 644 {} \;
+    sudo chmod +t /var/www
+    sudo find /var/www -type d -exec chmod +t {} \;
+    ```
+
 ### Enable Modules & Sites
 
 * The adjusted files need to be enabled with following commands:
