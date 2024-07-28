@@ -8,7 +8,11 @@ for Ruby, Python, Node.js, Meteor
 
 * [PhusionPassenger.com](https://www.phusionpassenger.com)
 
-## Install Phusion Passenger
+## Install Phusion Passenger on Ubuntu
+
+Just follow the instruction on [PhusionPassenger.com](https://www.phusionpassenger.com/docs/advanced_guides/install_and_upgrade/apache/install/oss/jammy.html)
+
+## Install Phusion Passenger on FreeBSD
 
 > [!IMPORTANT]
 > I do not build Phusion Passenger from the source anymore.
