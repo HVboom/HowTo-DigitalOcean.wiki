@@ -13,7 +13,59 @@
 * [PostgreSQL.org](https://www.postgresql.org/)
 
 
-## Setup PostgreSQL
+## Setup PostgreSQL on Ubuntu
+
+Latest PostgreSQL versions can automatically installed with the [PostgreSQL Apt Repository](https://www.postgresql.org/download/linux/ubuntu/)
+
+* Install as APT package
+
+    ```Bash
+    sudo apt install -y postgresql-common
+    sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
+    
+    ...
+    
+    You can now start installing packages from apt.postgresql.org.
+    
+    Have a look at https://wiki.postgresql.org/wiki/Apt for more information;
+    most notably the FAQ at https://wiki.postgresql.org/wiki/Apt/FAQ
+    ```
+
+* Install latest PostgreSQL version
+
+    ```Bash
+    sudo apt update && sudo apt upgrade
+    sudo apt install postgresql
+    ```
+
+* Security check
+
+    ```Bash
+    # login with the PostgreSQL superuser
+    sudo -iu postgres psql -U postgres
+    
+    # check encryption settings
+    #  should return scram-sha-256
+    SHOW password_encryption;
+    #  should return 4096
+    SHOW scram_iterations;
+    #  should return scram-sha-256
+    SHOW listen_addresses;
+    
+    # set an encrypted password for the postgres user
+    ALTER ROLE postgres WITH ENCRYPTED PASSWORD '<password>';
+    # quit postgres
+    \q
+
+    # change the access method for the postgres user from peer to scram-sha-256
+    cd /etc/postgresql/16/main
+    sudo cp -p pg_hba.conf pg_hba.conf.ORIGIN
+    sudo vi pg_hba.conf
+    sudo systemctl reload postgresql
+    ```
+
+
+## Setup PostgreSQL on FreeBSD
 
 * Install as normal package
 
