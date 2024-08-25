@@ -19,7 +19,36 @@ VERP envelope return addresses and others.
 * [Postfix.org](http://www.postfix.org/)
 
 
-## Setup Postfix
+## Setup Postfix on Ubuntu
+
+* Package installation
+
+    ```Bash
+    sudo apt install postfix
+    sudo apt install mailutils
+    
+    # Copy Minimal settings
+    sudo cp  /usr/share/postfix/main.cf.debian main.cf
+
+    sudo systemctl restart postfix
+    ```
+
+* Ensure your DNS Records mark your mail provider (mine is [AlpHosting](https://www.alphosting.ch/de/webhosting/email/)) as a Trusted source - see [[DNS|Ubuntu-Server-Setup#setup-dns]] MX & TXT records
+
+
+* Test sending mails
+
+    ```Bash
+    # External receiver
+    echo "Test Email Body" | mail -s "Test Subject" -a "From: hvboom@hvboom.biz" m@voellmecke.ch
+    
+    # Internal receiver
+    echo "Test Email Body" | mail -s "To BIZ - no From" hvboom@hvboom.biz
+    ```
+
+
+
+## Setup Postfix on FreeBSD
 
 * Install as normal package
 
