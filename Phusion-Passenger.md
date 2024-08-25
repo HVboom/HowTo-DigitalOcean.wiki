@@ -12,6 +12,29 @@ for Ruby, Python, Node.js, Meteor
 
 Just follow the instruction on [PhusionPassenger.com](https://www.phusionpassenger.com/docs/advanced_guides/install_and_upgrade/apache/install/oss/jammy.html)
 
+```Bash
+# Install our PGP key and add HTTPS support for APT
+sudo apt-get install -y dirmngr gnupg apt-transport-https ca-certificates curl
+
+curl https://oss-binaries.phusionpassenger.com/auto-software-signing-gpg-key.txt | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/phusion.gpg >/dev/null
+
+# Add our APT repository
+sudo sh -c 'echo deb https://oss-binaries.phusionpassenger.com/apt/passenger jammy main > /etc/apt/sources.list.d/passenger.list'
+sudo apt-get update
+
+# Install Passenger + Apache module
+sudo apt-get install -y libapache2-mod-passenger
+sudo a2enmod passenger
+sudo apache2ctl restart
+
+sudo /usr/bin/passenger-config validate-install
+sudo /usr/sbin/passenger-memory-stats
+```
+
+### Trouble shooting
+
+Sometimes it could happen, that the new package source for Passenger gets updated and an error occurs, that you need to re-trust the source. In such a case just trigger the installation with an additional option `sudo apt-get update --allow-releaseinfo-change`.
+
 ## Install Phusion Passenger on FreeBSD
 
 > [!IMPORTANT]
