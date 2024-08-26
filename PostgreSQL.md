@@ -64,6 +64,25 @@ Latest PostgreSQL versions can automatically installed with the [PostgreSQL Apt 
     sudo systemctl reload postgresql
     ```
 
+  * Content of `/etc/postgresql/16/main/pg_hba.conf`
+
+    ```INI
+    # Database administrative login by Unix domain socket
+    local   all             postgres                                scram-sha-256
+    
+    # TYPE  DATABASE        USER            ADDRESS                 METHOD
+    
+    # "local" is for Unix domain socket connections only
+    local   all             /^hv                                    scram-sha-256
+    local   sameuser        all                                     peer 
+    local   all             all                                     reject
+    
+    # IPv4 local connections:
+    # host    all             all             127.0.0.1/32            scram-sha-256
+   
+    # IPv6 local connections:
+    hostssl    all           postgres       ::1/128                 scram-sha-256
+    ```
 
 ## Setup PostgreSQL on FreeBSD
 
