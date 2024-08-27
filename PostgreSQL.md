@@ -49,7 +49,7 @@ Latest PostgreSQL versions can automatically installed with the [PostgreSQL Apt 
     SHOW password_encryption;
     #  should return 4096
     SHOW scram_iterations;
-    #  should return scram-sha-256
+    #  should return localhost
     SHOW listen_addresses;
     
     # set an encrypted password for the postgres user
@@ -83,6 +83,71 @@ Latest PostgreSQL versions can automatically installed with the [PostgreSQL Apt 
     # IPv6 local connections:
     hostssl    all           postgres       ::1/128                 scram-sha-256
     ```
+
+* Enable SSL connections with [[Let's Encrypt|HTTPS via Let's Encrypt]]
+
+  * Open the Firewall to allow external connections to the PostgreSQL service: `sudo ufw allow 5432`
+
+  * Create a 'Let's Encrypt' deploy script `/etc/letsencrypt/renewal-hooks/deploy/postgresql.deploy` to automatically copy new certificates 
+
+    ```Bash
+    #!/bin/env bash
+    DOMAIN=hvboom.biz
+    SSL_DIR=/var/lib/postgresql/.ssl
+    
+    umask 0077
+    mkdir -p $SSL_DIR
+    
+    umask 0177
+    cp /etc/letsencrypt/live/$DOMAIN/fullchain.pem $SSL_DIR
+    cp /etc/letsencrypt/live/$DOMAIN/privkey.pem $SSL_DIR
+    
+    chown -R postgres:postgres $SSL_DIR
+    ```
+
+  * Update SSL section in the configuration file `/etc/postgresql/16/main/postgresql.conf`
+
+    ```Bash
+    
+    ...
+    
+    # - SSL -
+    
+    ssl = on
+    #ssl_ca_file = ''
+    #ssl_cert_file = '/etc/ssl/certs/ssl-cert-snakeoil.pem'
+    ssl_cert_file = '/var/lib/postgresql/.ssl/fullchain.pem'
+    #ssl_crl_file = ''
+    #ssl_crl_dir = ''
+    #ssl_key_file = '/etc/ssl/private/ssl-cert-snakeoil.key'
+    ssl_key_file = '/var/lib/postgresql/.ssl/privkey.pem'
+    #ssl_ciphers = 'HIGH:MEDIUM:+3DES:!aNULL' # allowed SSL ciphers
+    ssl_ciphers = 'ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM'
+    #ssl_prefer_server_ciphers = on
+    ssl_prefer_server_ciphers = on
+    #ssl_ecdh_curve = 'prime256v1'
+    #ssl_min_protocol_version = 'TLSv1.2'
+    #ssl_max_protocol_version = ''
+    #ssl_dh_params_file = ''
+    #ssl_passphrase_command = ''
+    #ssl_passphrase_command_supports_reload = off
+    
+    ...
+    
+    ```
+
+  * Test connection
+
+    ```Bash
+    psql -h ::1 -U postgres
+    Password for user postgres: 
+    psql (16.4 (Ubuntu 16.4-1.pgdg24.04+1))
+    SSL connection (protocol: TLSv1.3, cipher: TLS_AES_256_GCM_SHA384, compression: off)
+    Type "help" for help.
+
+    postgres=#
+    ```
+
 
 ## Setup PostgreSQL on FreeBSD
 
