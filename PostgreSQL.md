@@ -262,9 +262,9 @@ Latest PostgreSQL versions can automatically installed with the [PostgreSQL Apt 
 > * [How to Secure Your PostgreSQL Server?](https://www.cherryservers.com/blog/how-to-secure-your-postgresql-server)
 >
 
-## Secure access
+### Secure access
 
-### Restrict connections to _localhost_ only
+#### Restrict connections to _localhost_ only
 
 ```PLSQL
 psql -U postgres
@@ -274,7 +274,7 @@ listen_addresses = 'localhost';
 \q
 ```
 
-### Enforce password for the _postgres_ user
+#### Enforce password for the _postgres_ user
 
 Set a password for the DB superuser
 
@@ -333,17 +333,9 @@ Restart the DB service `sudo service postgresql restart`.
 ## Install [pgAdmin](https://www.pgadmin.org)
 
 * Download and install the [OSX package](https://www.pgadmin.org/download/pgadmin-4-macos/)
-* Create a new Server connection
-  * General settings
-        
-    <img width="706" alt="pgAdmin - General" src="https://github.com/HVboom/HowTo-DigitalOcean/assets/817468/87a60578-a4c6-4ea0-a074-97cc01e04a8c">
+* Create a new Server connection using a SSH tunnel to connect from localhost to the database
 
-  * Connection settings
-    
-    <img width="706" alt="pgAdmin - Connection" src="https://github.com/HVboom/HowTo-DigitalOcean/assets/817468/14f6bdd4-2b7b-40b3-b18d-153584ca076a">
+> [!CAUTION]
+>   Ensure, that `sslmode = required` is selected
 
-  * SSH Tunnel settings
-    
-    <img width="706" alt="pgAdmin - SSH Tunnel" src="https://github.com/HVboom/HowTo-DigitalOcean/assets/817468/493ad0c3-f747-41a8-8172-d64df8601407">
-
-    
+  <img width="1810" alt="image" src="https://github.com/user-attachments/assets/6ab6f1fd-d0bd-4902-bae7-867a8bd57993">
