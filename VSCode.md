@@ -1,4 +1,30 @@
 # [VSCode](https://code.visualstudio.com)
+
+## Installation on Ubuntu
+To use VSCode on the iPad in a browser it is necessary to setup [code-server](https://github.com/coder/code-server) on the remote system. This self-hosted solution should be as isolated as possible to not harm the system. Therefore a dedicated user `vscode` is used. This user and all other developer user will use the same default group `develop` to share files more easily.
+
+### Setup the new user `vscode`
+* Create a new user group `sudo groupadd develop`
+* Create the new user `sudo useradd -m -G develop,sudo,www-data -s /bin/bash vscode`
+* Define a password `sudo passwd vscode`
+* Assign `develop` as default group `sudo usermod -g develop vscode`
+* Set sticky bit for the group `sudo chmod g+s /home/vscode`
+* Login `su - vscode`, which copies the skeleton files
+* Create SSH keys `ssh-keygen -t ed25519 -a 150 -b 521 -C"vscode@HVboom.biz"`
+* Add public keys of all your remote machines to the file `$HOME/.ssh/authorized_keys`
+  * permissions of that file has to be `chmod 600 $HOME/.ssh/authorized_keys`
+
+### Install `code-server`
+* Login as `vscode`
+* Get help for the installer script `curl -fsSL https://code-server.dev/install.sh | sh -s -- --help`
+* Give it a dry run `curl -fsSL https://code-server.dev/install.sh | sh -s -- --dry-run`
+* Run the installer `curl -fsSL https://code-server.dev/install.sh | sh`
+  * Cleanup after successful installation `rm -rf $HOME/.cache`
+
+### Setup [[Apache]] Proxy
+* ???
+
+
 ## Installation on OSX
 Just download the ZIP file and move it to the _Programm_ folder
 ## Useful extension
