@@ -71,6 +71,59 @@ I choose:
     | NS          | @                             | ns3.digitalocean.com.                                                            |                                |
 
 
+#### Enable IPv6 connections
+
+* To enable IPv6 connections for your existing droplet follow these [instructions](https://docs.digitalocean.com/products/networking/ipv6/how-to/enable/#on-existing-droplets)
+
+  * In the end my configuration file `/etc/netplan/50-cloud-init.yaml` has following content:
+
+    ```Yaml
+    # This file is generated from information provided by the datasource.  Changes
+    # to it will not persist across an instance reboot.  To disable cloud-init's
+    # network configuration capabilities, write a file
+    # /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg with the following:
+    # network: {config: disabled}
+    network:
+        version: 2
+        ethernets:
+            eth0:
+                addresses:
+                - 64.226.121.115/20
+                - 10.19.0.5/16
+                - 2a03:b0c0:3:d0::19fc:d001/64
+                match:
+                    macaddress: 72:7e:ac:86:e9:24
+                mtu: 1500
+                nameservers:
+                    addresses:
+                    - 67.207.67.2
+                    - 67.207.67.3
+                    - 2001:4860:4860::8844
+                    - 2001:4860:4860::8888
+                    search: []
+                routes:
+                -   to: 0.0.0.0/0
+                    via: 64.226.112.1
+                -   to: 2a03:b0c0:3:d0::1
+                    scope: link
+                -   to: default
+                    via: 2a03:b0c0:3:d0::1
+                    on-link: true
+                set-name: eth0
+            eth1:
+                addresses:
+                - 10.135.54.29/16
+                match:
+                    macaddress: 66:a8:20:23:27:47
+                mtu: 1500
+                nameservers:
+                    addresses:
+                    - 67.207.67.2
+                    - 67.207.67.3
+                    search: []
+                set-name: eth1
+    ```
+
 ### Basic setup
 
 * Follow the instructions for the [Initial Server Setup](https://www.digitalocean.com/community/tutorials/initial-server-setup-with-ubuntu)
