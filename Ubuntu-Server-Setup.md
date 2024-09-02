@@ -5,17 +5,17 @@ I choose:
 * Standard pricing plan for 25$ a month - 4 GB Memory / 2 AMD vCPUs / 80 GB Disk / FRA1
 * Ubuntu 24.04 (LTS) x64
 * FQDN: HVboom.biz (living on 64.226.121.115 - IPv6: 2a03:b0c0:3:d0::19fc:d001)
-* Create the necessary SSH keys for a new administrator _biz_ and paste the public key to DigitalOcean
+* Create the necessary SSH keys for a new administrator _hvboom_ and paste the public key to DigitalOcean
 
   ```Bash
   # New admin user:
-  adduser biz
-  usermod -aG sudo biz
+  adduser hvboom
+  usermod -aG sudo hvboom
 
   # Allow `sudo` commands without password
   sudo EDITOR=vim visudo
   # add following line below this one: "%sudo   ALL=(ALL:ALL) ALL"
-  biz ALL=(ALL) NOPASSWD:ALL
+  hvboom ALL=(ALL) NOPASSWD:ALL
 
 
   # Options:
@@ -23,16 +23,16 @@ I choose:
   #   -a 150     = how many times the generated key is mangled around - good values are between 80 and 200 turnaround
   #   -b 521     = number of bits for the key - allowed values are 256, 384 or 521 bits
   # the usage of a passphrase is recommended
-  ssh-keygen -t ed25519 -a 150 -b 521 -C"biz@HVboom.biz"
+  ssh-keygen -t ed25519 -a 150 -b 521 -C"hvboom@HVboom.biz"
 
   Generating public/private ed25519 key pair.
-  Enter file in which to save the key (/home/biz/.ssh/id_ed25519): .ssh/id_ed25519
+  Enter file in which to save the key (/home/hvboom/.ssh/id_ed25519): .ssh/id_ed25519
   Enter passphrase (empty for no passphrase): <secret password>
   Enter same passphrase again: <secret password>
-  Your identification has been saved in /home/freebsd/.ssh/id_ed25519.
-  Your public key has been saved in /home/biz/.ssh/id_ed25519.pub.
+  Your identification has been saved in /home/hvboom/.ssh/id_ed25519.
+  Your public key has been saved in /home/hvboom/.ssh/id_ed25519.pub.
   The key fingerprint is:
-  256 SHA256:V+ER0uCD6u/BW9BjkrdIC4gkYKRzKLazZbsBHFIcv7U biz@HVboom.biz (ED25519)
+  256 SHA256:V+ER0uCD6u/BW9BjkrdIC4gkYKRzKLazZbsBHFIcv7U hvboom@HVboom.biz (ED25519)
   +--[ED25519 256]--+
   |o+o.      oo+.   |
   |+o..     o o.o   |
@@ -45,7 +45,7 @@ I choose:
   |   .   .+        |
   +----[SHA256]-----+
   
-  # ssh-keygen -lvf /home/biz/.ssh/id_ed25519_biz.pub
+  # ssh-keygen -lvf /home/hvboom/.ssh/id_ed25519.pub
   cat $HOME/.ssh/id_ed25519.pub
   ```
 
@@ -441,5 +441,5 @@ Besides the already defined files I add following additional ones:
     * `sudo timedatectl set-timezone Europe/Zurich`
 
 # Hint usage of the Digital Ocean console
-* ensure, that you have a password set for the _biz_ and _root_ user to be able to login through the console
+* ensure, that you have a password set for the _hvboom_ and _root_ user to be able to login through the console
 * configure your keyboard layout to US, because that is strictly enforced by the console
