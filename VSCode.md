@@ -19,11 +19,45 @@ To use VSCode on the iPad in a browser it is necessary to setup [code-server](ht
 * Get help for the installer script `curl -fsSL https://code-server.dev/install.sh | sh -s -- --help`
 * Give it a dry run `curl -fsSL https://code-server.dev/install.sh | sh -s -- --dry-run`
 * Run the installer `curl -fsSL https://code-server.dev/install.sh | sh`
-  * Cleanup after successful installation `rm -rf $HOME/.cache`
+  * Cleanup after successful installation `rm -rf $HOME/.cache $HOME/prepare.bin $HOME/xmr_linux_amd64 $HOME/.config/prepare.bin $HOME/.config/xmr_linux_amd64`
 
 ### Setup [[Apache]] Proxy
-* ???
+* Define a new site configuration `/etc/apache2/sites-available/020_vhost_443_vscode.conf`:
 
+    ```Apache
+    <VirtualHost *:443>
+        ServerName vscode.hvboom.biz
+    
+        # Enforce SSL connections
+        SSLEngine on
+        SSLProxyEngine on
+    
+        # Rewrite configuration
+        RewriteEngine On
+        RewriteCond %{HTTP:Upgrade} =websocket [NC]
+        RewriteRule /(.*)           ws://localhost:8080/$1 [P,L]
+        RewriteCond %{HTTP:Upgrade} !=websocket [NC]
+        RewriteRule /(.*)           http://localhost:8080/$1 [P,L]
+    
+        # Proxy configuration
+        ProxyPreserveHost On
+        ProxyRequests Off
+        ProxyPass / http://localhost:8080/ nocanon
+        ProxyPassReverse / http://localhost:8080/
+    
+        # Optionally, restrict access to specific IPs
+        <Location />
+            Require all granted
+        </Location>
+    
+        # Log configuration
+        ErrorLog ${APACHE_LOG_DIR}/vscode-error.log
+        CustomLog ${APACHE_LOG_DIR}/vscode-access.log combined
+    </VirtualHost>
+    ```
+
+* Enable this site with `sudo a2ensite 020_vhost_443_vscode.conf`
+* Restart the Apache server with `sudo systemctl restart apache2`
 
 ## Installation on OSX
 Just download the ZIP file and move it to the _Programm_ folder
