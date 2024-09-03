@@ -14,12 +14,36 @@ To use VSCode on the iPad in a browser it is necessary to setup [code-server](ht
 * Add public keys of all your remote machines to the file `$HOME/.ssh/authorized_keys`
   * permissions of that file has to be `chmod 600 $HOME/.ssh/authorized_keys`
 
-### Install `code-server`
+### Install [code-server](https://github.com/coder/code-server)
 * Login as `vscode`
 * Get help for the installer script `curl -fsSL https://code-server.dev/install.sh | sh -s -- --help`
 * Give it a dry run `curl -fsSL https://code-server.dev/install.sh | sh -s -- --dry-run`
 * Run the installer `curl -fsSL https://code-server.dev/install.sh | sh`
   * Cleanup after successful installation `rm -rf $HOME/.cache $HOME/prepare.bin $HOME/xmr_linux_amd64 $HOME/.config/prepare.bin $HOME/.config/xmr_linux_amd64`
+* Start as a service `sudo systemctl enable --now code-server@vscode`
+* Check the status `sudo systemctl status code-server@vscode`
+
+#### Secure Password Login
+* Generate a secure hashed password
+
+    ```Bash
+    # add a space in front of the command to not add it to the history
+      echo -n "<secure password>" | argon2 "$(openssl rand -hex 32)" -id -p 2 -t 21 -l 64 -e
+
+    $argon2id$v=19$m=4096,t=21,p=2$NGI2OWE3....
+    ```
+
+* Adjust the configuration `$HOME/config/code-server/config.yaml`
+
+    ```Yaml
+    bind-addr: 127.0.0.1:8080
+    auth: password
+    hashed-password: $argon2id$v=19$m=4096,t=21,p=2$NGI2OWE3...
+    cert: false
+    ```
+
+* Restart the service `sudo systemctl restart code-server@vscode`
+
 
 ### Setup [[Apache]] Proxy
 * Define a new site configuration `/etc/apache2/sites-available/020_vhost_443_vscode.conf`:
