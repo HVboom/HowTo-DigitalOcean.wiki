@@ -1,4 +1,16 @@
-## Create a new user account
+## Create a new user account on Ubuntu
+
+> Man page [_useradd(8)_](https://manpages.ubuntu.com/manpages/noble/en/man8/useradd.8.html)
+
+```Bash
+# -G = <list of secondary groups> (optional): group _sudo_ allows _sudo_ commands
+# -m = create a home directory
+# -s = <login shell>: must be defined in _/etc/shells_
+sudo useradd -G develop,www-data -m -s /bin/bash <user name>
+sudo passwd <user name>
+```
+
+## Create a new user account on FreeBSD
 
 > Man page [_pw(8)_](https://www.freebsd.org/cgi/man.cgi?query=pw&sektion=8)
 
@@ -24,12 +36,13 @@ sudo pw useradd -n "<user name>" -G staff,www -m -k /var/empty -c "Rails develop
 See [ssh-keygen](https://www.ssh.com/academy/ssh/keygen) for further details.
 
 ```Bash
-# login as user <user name> or use `su - <user name>`
+# login with `su - <user name>`
 #   -t ed25519 = newest standard encryption algorithm
 #   -a 150     = how many times the generated key is mangled around - good values are between 80 and 200 turnaround
 #   -b 521     = number of bits for the key - allowed values are 256, 384 or 521 bits
+#   -C         = comment for easier key recognition 
 # the usage of a passphrase is recommended
-ssh-keygen -t ed25519 -a 150 -b 521
+ssh-keygen -t ed25519 -a 150 -b 521 -C"<user name>@HVboom.biz"
 ```
 
 * Add public keys of all your remote machines to the file _$HOME/.ssh/authorized_keys_
@@ -66,7 +79,14 @@ git config --global user.email "<user email>"
 git config --global push.followTags true
 ```
 
-### Create development directory
+### Create development directory for Ubuntu
+
+```Bash
+# create a directory and make sure Passenger could access it
+mkdir -p $HOME/RubyOnRails && chmod o+rx $HOME && chgrp www-data $HOME/RubyOnRails && chmod g+s $HOME/RubyOnRails
+```
+
+### Create development directory for FreeBSD
 
 ```Bash
 # create a directory and make sure Passenger could access it
