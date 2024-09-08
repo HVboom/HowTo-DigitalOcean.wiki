@@ -36,6 +36,7 @@ Latest PostgreSQL versions can automatically installed with the [PostgreSQL Apt 
     ```Bash
     sudo apt update && sudo apt upgrade
     sudo apt install postgresql
+    sudo apt install libpq-dev
     ```
 
 * Security check
