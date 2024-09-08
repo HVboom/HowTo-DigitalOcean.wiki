@@ -8,7 +8,7 @@
 ### Define an initial `Gemfile`
 
 ```Ruby
-#ruby=ruby-3.2.2
+#ruby=ruby-3.3.5
 #ruby-gemset=HVPlayground
 #
 source 'https://rubygems.org'
@@ -17,9 +17,9 @@ git_source(:github) do |repo_name|
   "https://github.com/#{repo_name}.git"
 end
 
-ruby '3.2.2'
+ruby '3.3.5'
 
-gem 'rails', '7.1.2'
+gem 'rails', '7.2.1'
 ```
 
 ### Create the new application
@@ -35,7 +35,7 @@ bundle exec rails new . --force --skip-bundle --skip-test --database=postgresql 
 #### Adjust the updated `Gemfile` to contain the Gemset definition again
 
 ```Ruby
-#ruby=ruby-3.2.2
+#ruby=ruby-3.3.5
 #ruby-gemset=HVPlayground
 #
 source 'https://rubygems.org'
@@ -44,7 +44,7 @@ git_source(:github) do |repo_name|
   "https://github.com/#{repo_name}.git"
 end
 
-ruby '3.2.2'
+ruby '3.3.5'
 
 ...
 ````
@@ -138,16 +138,112 @@ rails db:migrate
 
 ### Allow connections to the application running by [[Phusion Passenger]]
 
-Add following line to the end of `config/application.rb`
+* Add following line to the end of `config/application.rb`
 
-```Ruby
-...
+    ```Ruby
+    ...
+    
+        # Allow everything from my hosts
+        config.hosts << /\Ahv.*\.hvboom\.org\Z/
+      end
+    end
+    ```
 
-    # Allow everything from my hosts
-    config.hosts << /\Ahv.*\.hvboom\.org\Z/
-  end
-end
-```
+* Setup [[Apache]] configuration 
+
+    ```Apache
+    <Macro RailsProduction $user $application>
+      <VirtualHost *:443>
+        # Serve rails applications in production like mode
+ 
+        UseCanonicalName Off
+ 
+        ServerName $application.HVboom.biz
+        VirtualDocumentRoot "/home/$user/RubyOnRails/$application/public"
+ 
+        PassengerAppEnv "production"
+ 
+        RailsBaseURI "/"
+        <Directory "/home/$user/RubyOnRails/$application/public">
+          Require all granted
+          Options -MultiViews
+        </Directory>
+ 
+        SSLEngine on
+      </VirtualHost>
+    </Macro>
+ 
+    <Macro Rails $environment $user $application>
+      <VirtualHost *:443>
+        # Serve rails applications in production like mode
+ 
+        UseCanonicalName Off
+ 
+        ServerName $application.$user.HVboom.biz
+        VirtualDocumentRoot "/home/$user/RubyOnRails/$application/public"
+ 
+        PassengerAppEnv "$environment"
+ 
+        RailsBaseURI "/"
+        <Directory "/home/$user/RubyOnRails/$application/public">
+          Require all granted
+          Options -MultiViews
+        </Directory>
+      
+        SSLEngine on
+      </VirtualHost> 
+    </Macro>
+    
+    Use Rails development mario            HVDigitalSafe
+    Use Rails demo        demo             HVDigitalSafe
+    Use RailsProduction   hvdigitalsafe    HVDigitalSafe
+    
+    Use Rails development mario            HVKeyGuard
+    Use Rails demo        demo             HVKeyGuard
+    Use RailsProduction   hvkeyguard       HVKeyGuard
+    
+    Use Rails development mario            HVPlayground
+    Use Rails demo        demo             HVPlayground
+    Use RailsProduction   hvplayground     HVPlayground
+    
+    Use Rails development mario            HVMembership
+    Use Rails demo        demo             HVMembership
+    Use RailsProduction   hvmembership     HVMembership
+    
+    Use Rails development mario            HVControlTower
+    Use Rails demo        demo             HVControlTower
+    Use RailsProduction   hvcontroltower   HVControlTower
+    
+    Use Rails development mario            HVEntitlement
+    Use Rails demo        demo             HVEntitlement
+    Use RailsProduction   hventitlement    HVEntitlement
+    
+    Use Rails development mario            HVLogger
+    Use Rails demo        demo             HVLogger
+    Use Rails production  hvlogger         HVLogger
+    
+    Use Rails development mario            HVLookBook
+    Use Rails demo        demo             HVLookBook
+    Use Rails production  hvlookbook       HVLookBook
+    
+    Use Rails development mario            HVTurtleGraphics
+    Use Rails demo        demo             HVTurtleGraphics
+    Use Rails production  hvturtlegraphics HVTurtleGraphics
+    
+    UndefMacro RailsProduction
+    UndefMacro Rails
+    ```
+
+  * Enable necessary modules
+
+      ```Bash
+      sudo a2enmod macro
+      sudo a2enmod vhost_alias
+
+      sudo a2ensite 030_vhost_443_rails.conf  # enable Rails applications
+      sudo systemctl reload apache2.service
+      ```
+
 
 ### Visit your application
 
