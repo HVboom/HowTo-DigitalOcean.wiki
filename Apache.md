@@ -69,7 +69,7 @@ SSLCertificateKeyFile   /etc/letsencrypt/live/hvboom.biz/privkey.pem
     </VirtualHost>
     ```
 
-* Defining a _Home Page_ configuration `/etc/apache2/sites-available/010_vhost_443_default.conf`
+* Defining a _Home Page_ configuration `/etc/apache2/sites-available/999_vhost_443_default.conf`
 
     ```ApacheConf
     <VirtualHost *:443>
@@ -108,11 +108,10 @@ SSLCertificateKeyFile   /etc/letsencrypt/live/hvboom.biz/privkey.pem
     
     sudo a2dissite 000-default           # disable default page
     sudo a2ensite 000_vhost_080_default  # enable redirect to HTTPS
-    sudo a2ensite 010_vhost_443_default  # enable Home page located in /var/www/HVboom.biz
+    sudo a2ensite 999_vhost_443_default  # enable Home page located in /var/www/HVboom.biz
     ```
 
 * Restart Apache to use the new configuration files `sudo systemctl restart apache2`
-
 
 
 
