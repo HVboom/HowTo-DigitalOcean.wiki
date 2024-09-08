@@ -94,14 +94,15 @@ When creating files or directories with VSCode in the browser, then these files 
  
     # Get the owner of the directory where the file was created
     FILE_DIR=$(dirname "$1")
-    OWNER=$(stat -c "%U" "$FILE_DIR")
+    DIRECTORY_OWNER_GROUP=$(stat -c "%u:%g" "$FILE_DIR")
  
     # Set group read/write permissions and execute only if it's a directory or already executable
     chmod g+rwX "$1"
+    # Remove permissions for others
     chmod o-rwx "$1"
  
-    # Set ownership to the directory owner and group www-data
-    chown "$OWNER:www-data" "$1"
+    # Set ownership to the directory owner and group
+    chown "$DIRECTORY_OWNER_GROUP" "$1"
     ```
 
 * Set execution permission `sudo chmod a+x /usr/local/bin/set_group_permissions.sh`
