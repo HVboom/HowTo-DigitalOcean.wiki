@@ -8,7 +8,15 @@
 
 * [RVM.io](https://rvm.io/)
 
-## Setup RVM
+
+## Setup RVM on Ubuntu
+
+* Follow the instruction to setup [RVM](https://github.com/rvm/ubuntu_rvm) as suggested on the [RVM Homepage](https://rvm.io/rvm/install)
+  * In addition the Rails developer need to be in the groups `rvm` *and* `sudo` to be able to install [[Ruby]] versions
+
+* Install the latest ruby version `rvm install ruby-3.3.5`
+
+## Setup RVM on FreeBSD
 
 * Follow the instruction to setup [RVM](https://www.phusionpassenger.com/library/walkthroughs/deploy/ruby/digital_ocean/apache/oss/install_language_runtime.html):
 
