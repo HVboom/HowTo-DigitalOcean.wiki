@@ -166,6 +166,32 @@ When creating files or directories with VSCode in the browser, then these files 
     vscode ALL=(ALL) NOPASSWD: /usr/local/bin/set_group_permissions.sh
     ```
 
+#### Run as a Service
+
+* Create a new file `/etc/systemd/system/notify_file_creation.service`
+
+    ```Bash
+    [Unit]
+    Description=Inotify Watcher for Multiple Users' RubyOnRails Directories
+    After=network.target
+    
+    [Service]
+    ExecStart=/usr/local/bin/notify_file_creation.sh
+    Restart=always
+    UMask=0007
+    User=vscode
+    Group=www-data
+    StandardOutput=journal
+    StandardError=journal
+    
+    [Install]
+    WantedBy=multi-user.target
+    ```
+
+* Reload the configuration `sudo systemctl daemon-reload`
+* Start the service `sudo systemctl start notify_file_creation.service`
+* Watch the service output `sudo journalctl -u notify_file_creation.service -f`
+
 
 ## Installation on OSX
 Just download the ZIP file and move it to the _Programm_ folder
