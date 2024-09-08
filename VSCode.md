@@ -7,8 +7,6 @@ To use VSCode on the iPad in a browser it is necessary to setup [code-server](ht
 * Create a new user group `sudo groupadd develop`
 * Create the new user `sudo useradd -m -G develop,sudo,www-data -s /bin/bash vscode`
 * Define a password `sudo passwd vscode`
-* Assign `develop` as default group `sudo usermod -g develop vscode`
-* Set sticky bit for the group `sudo chmod g+s /home/vscode`
 * Login `su - vscode`, which copies the skeleton files
 * Create SSH keys `ssh-keygen -t ed25519 -a 150 -b 521 -C"vscode@HVboom.biz"`
 * Add public keys of all your remote machines to the file `$HOME/.ssh/authorized_keys`
@@ -82,6 +80,92 @@ To use VSCode on the iPad in a browser it is necessary to setup [code-server](ht
 
 * Enable this site with `sudo a2ensite 020_vhost_443_vscode.conf`
 * Restart the Apache server with `sudo systemctl restart apache2`
+
+
+### Ensure correct file permissions
+When creating files or directories with VSCode in the browser, then these files get _vscode_ as the owner. But the files should have the ownership of the parent directory and _vscode_ should only get access to the rights based on the group permissions. To mitigate this issue the file creation needs to be watched and then the appropriate access rights changes will be applied.
+
+#### Change permissions
+
+* Create a new shell script `/usr/local/bin/set_group_permissions.sh`
+
+    ```Bash
+    #!/bin/bash
+ 
+    # Get the owner of the directory where the file was created
+    FILE_DIR=$(dirname "$1")
+    OWNER=$(stat -c "%U" "$FILE_DIR")
+ 
+    # Set group read/write permissions and execute only if it's a directory or already executable
+    chmod g+rwX "$1"
+    chmod o-rwx "$1"
+ 
+    # Set ownership to the directory owner and group www-data
+    chown "$OWNER:www-data" "$1"
+    ```
+
+* Set execution permission `sudo chmod a+x /usr/local/bin/set_group_permissions.sh`
+
+#### File watcher
+
+* Install the necessary package `sudo apt-get install inotify-tools`
+* Create a new shell script `/usr/local/bin/notify_file_creation.sh`
+
+    ```Bash
+    #!/bin/bash
+ 
+    # List of users
+    # USERS=("mario" "demo")
+    USERS=("mario")
+ 
+    # Loop through each user and monitor their RubyOnRails directory
+    for USER in "${USERS[@]}"
+    do
+        WATCHED_DIR="/home/$USER/RubyOnRails"
+ 
+        # Get the owner and group of the watched directory
+        WATCHED_DIR_OWNER=$(stat -c "%u:%g" "$WATCHED_DIR")
+    
+        if [ -d "$WATCHED_DIR" ]; then
+            echo "Monitoring $WATCHED_DIR for new file creations..."
+ 
+            # inotifywait: The command being used to monitor filesystem events.
+            #   -m (monitor mode): Ensures that inotifywait continues running, so it captures all future events, not just one.
+            #   -r (recursive): Ensures that all subdirectories within /home/user/RubyOnRails are also watched.
+            #   -e create (event filter): Specifies that we only care about create events, which are triggered when new files or directories are created.
+            #   /home/<user>/RubyOnRails: The directory being monitored.
+            #   --format '%w%f': Customizes the output to give the full path of the newly created file or folder, making it easy to pass this path to your permission-setting script.
+ 
+            inotifywait -m -r -e create "$WATCHED_DIR" --format '%w%f' | while read NEW_FILE
+            do
+                # Get the owner and group of the new file
+                NEW_FILE_OWNER=$(stat -c "%u:%g" "$NEW_FILE")
+ 
+                # Compare ownership
+                if [ "$NEW_FILE_OWNER" != "$WATCHED_DIR_OWNER" ]; then
+                    # If ownership is different, trigger your action
+                    echo "File $NEW_FILE has a different owner than the watched directory."
+                    sudo /usr/local/bin/set_group_permissions.sh "$NEW_FILE"
+                else
+                    echo "Ownership of $NEW_FILE is aleady correct. Skipping..."
+                fi
+            done
+        else
+            echo "Directory $WATCHED_DIR does not exist. Skipping..."
+        fi
+    done
+    ```
+
+* Set execution permission `sudo chmod a+x /usr/local/bin/notify_file_creation.sh`
+
+##### Adjust `sudoers`
+
+* To allow _vscode_ to change the owner of the files the command has to be executed as _root_. Therefore following entry in the `/etc/sudoers` file is needed
+
+    ```Bash
+    vscode ALL=(ALL) NOPASSWD: /usr/local/bin/set_group_permissions.sh
+    ```
+
 
 ## Installation on OSX
 Just download the ZIP file and move it to the _Programm_ folder
