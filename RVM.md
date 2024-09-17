@@ -16,6 +16,38 @@
 
 * Install the latest ruby version `rvm install ruby-3.3.5`
 
+### Integration with [[VSCode]]
+
+* Add the `rvm` group to the `vscode` user: `sudo usermod -aG rvm vscode`
+* Adjust the `code-server` to run with group `rvm` by modifying the configuration `/usr/lib/systemd/system/code-server@.service`:
+
+    ```Bash
+    sudo vi /usr/lib/systemd/system/code-server@.service
+
+    ===
+
+    [Unit]
+    Description=code-server
+    After=network.target
+    
+    [Service]
+    Type=exec
+    ExecStart=/usr/bin/code-server
+    Restart=always
+    User=%i
+    Group=rvm
+    
+    [Install]
+    WantedBy=default.target
+
+    ===
+
+    sudo systemctl daemon-reload
+    sudo systemctl restart code-server@vscode
+    ``` 
+
+
+
 ## Setup RVM on FreeBSD
 
 * Follow the instruction to setup [RVM](https://www.phusionpassenger.com/library/walkthroughs/deploy/ruby/digital_ocean/apache/oss/install_language_runtime.html):
