@@ -46,6 +46,23 @@
     sudo systemctl restart code-server@vscode
     ``` 
 
+#### Set correct file permissions for the RVM directory
+
+This is necessary because otherwise VSCode extensions, like `Ruby LSP` or `RuboCop` cannot be installed correctly
+
+    ```Bash
+    # RVM installation directory
+    cd /usr/share
+    
+    # Access for User and Group only
+    sudo chmod -R o-rwx rvm
+    # Ensure write and execution rights for the group
+    sudo chmod -R g+rwX rvm
+    # All files belong to the group rvm
+    sudo chgrp -R rvm rvm
+    # Newly created files and directory automatically belong to group rvm as well
+    sudo chmod -R g+s rvm
+    ```
 
 
 ## Setup RVM on FreeBSD
