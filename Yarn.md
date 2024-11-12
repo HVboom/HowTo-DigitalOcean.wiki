@@ -6,8 +6,17 @@
 
 * [yarnpkg.com](https://yarnpkg.com/blog/)
 
+## Setup Yarn package manager on Ubuntu
 
-## Setup Yarn package manager
+* Install as normal package not as part of `cmdtest`
+
+    ```Bash
+    curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | sudo apt-key add -
+    echo "deb https://dl.yarnpkg.com/debian/ stable main" | sudo tee /etc/apt/sources.list.d/yarn.list
+    sudo apt update && sudo apt install yarn
+    ```
+
+## Setup Yarn package manager on FreeBSD
 
 * Install as normal package
 
