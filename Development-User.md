@@ -59,6 +59,9 @@ ssh-keygen -t ed25519 -a 150 -b 521 -C"<user name>@HVboom.biz"
 
 ### Install [RVM](RVM#setup-script-to-install-rvm-into-a-users-home-directory)
 
+> [!NOTE]
+> Not needed on Ubuntu due to centralised [RVM](RVM#setup-rvm-on-ubuntu) setup
+
 See [RVM Security](https://rvm.io/rvm/security) for further details.
 
 ```Bash
