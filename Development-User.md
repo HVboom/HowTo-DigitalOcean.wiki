@@ -6,8 +6,14 @@
 # -G = <list of secondary groups> (optional): group _sudo_ allows _sudo_ commands
 # -m = create a home directory
 # -s = <login shell>: must be defined in _/etc/shells_
-sudo useradd -G develop,www-data -m -s /bin/bash <user name>
+sudo useradd -G develop,www-data,rvm -m -s /bin/bash <user name>
 sudo passwd <user name>
+```
+
+### Add a user permanently to a user group
+
+```Bash
+sudo usermod -a -G <group name> <user name>
 ```
 
 ## Create a new user account on FreeBSD
